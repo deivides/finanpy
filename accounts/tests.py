@@ -3,12 +3,17 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
+from django.template import Context, Template
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.forms import AccountForm
-from accounts.models import Account, AccountType
+from accounts.forms import (
+    CURRENCY_CHANGE_UNCONFIRMED_MESSAGE,
+    AccountForm,
+)
+from accounts.models import Account, AccountType, Currency
+from accounts.templatetags.money import currency_symbol, money
 from categories.models import Category, CategoryType
 from transactions.models import Transaction
 
@@ -59,6 +64,7 @@ def account_data(**overrides):
         'name': 'Itaú Personnalité',
         'bank_name': 'Itaú',
         'account_type': AccountType.SAVINGS,
+        'currency': Currency.BRL,
         'initial_balance': '1500.50',
     }
     data.update(overrides)
@@ -185,6 +191,21 @@ class AccountBalanceWithTransactionsTests(TestCase):
         create_transaction(account, self.food, Decimal('0.10'))
         create_transaction(account, self.food, Decimal('0.20'))
         self.assertEqual(account.balance, Decimal('0.00'))
+
+    def test_balance_has_exactly_two_decimal_places(self):
+        # SQLite returns sums such as Decimal('2.67000000000'); the
+        # property rounds them back to the field's 2 places.
+        account = create_account(self.user, initial_balance=Decimal('10.00'))
+        create_transaction(account, self.salary, Decimal('3.90'))
+        create_transaction(account, self.food, Decimal('0.79'))
+        create_transaction(account, self.food, Decimal('10.44'))
+        self.assertEqual(account.balance, Decimal('2.67'))
+        self.assertEqual(str(account.balance), '2.67')
+        self.assertEqual(account.balance.as_tuple().exponent, -2)
+
+    def test_balance_without_transactions_has_two_decimal_places(self):
+        account = create_account(self.user, initial_balance=Decimal('70'))
+        self.assertEqual(str(account.balance), '70.00')
 
     def test_balance_can_go_negative(self):
         account = create_account(self.user, initial_balance=Decimal('50.00'))
@@ -423,7 +444,13 @@ class AccountCreateViewTests(TestCase):
     def test_form_does_not_expose_user_field(self):
         self.assertEqual(
             list(AccountForm().fields),
-            ['name', 'bank_name', 'account_type', 'initial_balance'],
+            [
+                'name',
+                'bank_name',
+                'account_type',
+                'currency',
+                'initial_balance',
+            ],
         )
 
     def test_valid_post_creates_account(self):
@@ -741,3 +768,181 @@ class AccountIsolationTests(TestCase):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get(self.update_url).status_code, 200)
         self.assertEqual(self.client.get(self.delete_url).status_code, 200)
+
+
+class MoneyFilterTests(TestCase):
+    """The `money` / `currency_symbol` template filters (pt-BR locale)."""
+
+    def render(self, template, **context):
+        return Template('{% load money %}' + template).render(
+            Context(context)
+        )
+
+    def test_formats_each_currency_with_its_symbol(self):
+        expected = {
+            Currency.BRL: 'R$ 1.234,56',
+            Currency.EUR: '€ 1.234,56',
+            Currency.USD: 'US$ 1.234,56',
+            Currency.GBP: '£ 1.234,56',
+        }
+        for currency, text in expected.items():
+            with self.subTest(currency=currency):
+                self.assertEqual(
+                    money(Decimal('1234.56'), currency), text,
+                )
+
+    def test_default_currency_is_brl(self):
+        self.assertEqual(money(Decimal('10')), 'R$ 10,00')
+
+    def test_negative_value_gets_minus_sign_before_symbol(self):
+        self.assertEqual(
+            money(Decimal('-50'), Currency.EUR), '\u2212€ 50,00',
+        )
+
+    def test_zero_has_no_sign(self):
+        self.assertEqual(money(Decimal('0'), Currency.EUR), '€ 0,00')
+        self.assertEqual(money(Decimal('-0.00')), 'R$ 0,00')
+
+    def test_large_values_are_grouped(self):
+        self.assertEqual(
+            money(Decimal('9999999999.99'), Currency.EUR),
+            '€ 9.999.999.999,99',
+        )
+
+    def test_rounds_half_up_to_cents(self):
+        self.assertEqual(money(Decimal('0.005')), 'R$ 0,01')
+        self.assertEqual(money(Decimal('1.004')), 'R$ 1,00')
+
+    def test_invalid_value_renders_empty(self):
+        self.assertEqual(money('abc'), '')
+        self.assertEqual(money(None), '')
+
+    def test_filter_in_template(self):
+        self.assertEqual(
+            self.render('{{ v|money:c }}', v=Decimal('2.5'), c='EUR'),
+            '€ 2,50',
+        )
+
+    def test_currency_symbol(self):
+        self.assertEqual(currency_symbol(Currency.EUR), '€')
+        self.assertEqual(currency_symbol(''), 'R$')
+        self.assertEqual(currency_symbol('JPY'), 'JPY')
+
+
+class AccountCurrencyTests(TestCase):
+    """Account.currency: default, form, list and currency change."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user()
+        cls.list_url = reverse('account_list')
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def test_default_currency_is_brl(self):
+        self.assertEqual(create_account(self.user).currency, Currency.BRL)
+
+    def test_create_account_in_euro(self):
+        self.client.post(
+            reverse('account_create'),
+            account_data(name='AIB', currency=Currency.EUR),
+        )
+        self.assertEqual(
+            Account.objects.get(name='AIB').currency, Currency.EUR,
+        )
+
+    def test_invalid_currency_is_rejected(self):
+        response = self.client.post(
+            reverse('account_create'), account_data(currency='XYZ'),
+        )
+        self.assertIn('currency', response.context['form'].errors)
+        self.assertFalse(Account.objects.exists())
+
+    def test_list_shows_balance_and_badge_in_account_currency(self):
+        create_account(
+            self.user,
+            name='AIB',
+            currency=Currency.EUR,
+            initial_balance=Decimal('1234.56'),
+        )
+        create_account(
+            self.user, name='Nubank', initial_balance=Decimal('-50'),
+        )
+        response = self.client.get(self.list_url)
+        self.assertContains(response, '€ 1.234,56')
+        self.assertContains(response, '\u2212R$ 50,00')
+        self.assertContains(response, '>EUR</span>')
+        self.assertContains(response, '>BRL</span>')
+
+    def test_hidden_balance_keeps_currency_symbol(self):
+        create_account(
+            self.user,
+            name='AIB',
+            currency=Currency.EUR,
+            initial_balance=Decimal('1234.56'),
+        )
+        self.client.post(reverse('toggle_balances'))
+        response = self.client.get(self.list_url)
+        self.assertContains(response, '€ ••••••')
+        self.assertNotContains(response, '1.234,56')
+
+    def test_account_without_transactions_changes_currency_freely(self):
+        account = create_account(self.user)
+        form = AccountForm(instance=account)
+        self.assertNotIn('confirm_currency_change', form.fields)
+        self.client.post(
+            reverse('account_update', args=[account.pk]),
+            account_data(currency=Currency.EUR),
+        )
+        account.refresh_from_db()
+        self.assertEqual(account.currency, Currency.EUR)
+
+    def test_currency_change_with_transactions_requires_confirmation(self):
+        account = create_account(self.user)
+        category = create_category(
+            self.user, 'Salário', CategoryType.INCOME,
+        )
+        create_transaction(account, category, Decimal('100.00'))
+        url = reverse('account_update', args=[account.pk])
+
+        response = self.client.post(
+            url, account_data(currency=Currency.EUR),
+        )
+        self.assertFormError(
+            response.context['form'],
+            'confirm_currency_change',
+            CURRENCY_CHANGE_UNCONFIRMED_MESSAGE,
+        )
+        account.refresh_from_db()
+        self.assertEqual(account.currency, Currency.BRL)
+
+        response = self.client.post(
+            url,
+            account_data(
+                currency=Currency.EUR, confirm_currency_change='on',
+            ),
+        )
+        self.assertRedirects(response, self.list_url)
+        account.refresh_from_db()
+        self.assertEqual(account.currency, Currency.EUR)
+        # Amounts are not converted, only read in the new currency.
+        self.assertEqual(account.balance, Decimal('1600.50'))
+
+    def test_other_edits_with_transactions_need_no_confirmation(self):
+        account = create_account(self.user)
+        category = create_category(
+            self.user, 'Salário', CategoryType.INCOME,
+        )
+        create_transaction(account, category, Decimal('100.00'))
+        response = self.client.get(
+            reverse('account_update', args=[account.pk])
+        )
+        self.assertContains(response, 'Confirmo a troca de moeda')
+        response = self.client.post(
+            reverse('account_update', args=[account.pk]),
+            account_data(name='Nubank PJ'),
+        )
+        self.assertRedirects(response, self.list_url)
+        account.refresh_from_db()
+        self.assertEqual(account.name, 'Nubank PJ')

@@ -6,8 +6,11 @@
 finanpy
 ├── agents/            # AI agents of the development team (index in agents/README.md)
 ├── accounts/          # bank accounts
+│   └── templatetags/
+│       └── money.py   # `money` and `currency_symbol` template filters
 ├── categories/        # transaction categories
 ├── core/              # global project settings
+│   ├── currency.py    # totals grouped by currency (dashboard, transaction list)
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
@@ -64,6 +67,7 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | `dashboard/` | `dashboard` | `DashboardView` |
 | `signup/`, `login/`, `logout/` | `signup`, `login`, `logout` | `users.urls` |
 | `profile/` | `profile` | `profiles.urls` |
+| `profile/toggle-balances/` (POST only; optional `next`) | `toggle_balances` | `profiles.urls` (flips `Profile.hide_balances`) |
 | `accounts/`, `accounts/new/`, `accounts/<pk>/edit/`, `accounts/<pk>/delete/` | `account_list`, `account_create`, `account_update`, `account_delete` | `accounts.urls` |
 | `categories/` (same pattern) | `category_list`, `category_create`, `category_update`, `category_delete` | `categories.urls` |
 | `transactions/` (same pattern; list accepts `?month=AAAA-MM&type=income\|expense&page=N`) | `transaction_list`, `transaction_create`, `transaction_update`, `transaction_delete` | `transactions.urls` |

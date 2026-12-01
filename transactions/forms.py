@@ -25,6 +25,14 @@ class CategoryChoiceField(forms.ModelChoiceField):
         return f'{obj.name} ({obj.get_category_type_display()})'
 
 
+class AccountChoiceField(forms.ModelChoiceField):
+    # Shows the currency next to each option, e.g. 'AIB (EUR)', so the user
+    # knows in which currency the amount is typed. Account.__str__ stays the
+    # plain name because it is used elsewhere.
+    def label_from_instance(self, obj):
+        return f'{obj.name} ({obj.currency})'
+
+
 class TransactionForm(StyledFormMixin, forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         # `user` is keyword-only, so it never reaches ModelForm.__init__.
@@ -57,6 +65,7 @@ class TransactionForm(StyledFormMixin, forms.ModelForm):
             'category',
         )
         field_classes = {
+            'account': AccountChoiceField,
             'category': CategoryChoiceField,
         }
         labels = {

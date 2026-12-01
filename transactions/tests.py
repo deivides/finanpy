@@ -74,6 +74,12 @@ def message_texts(response):
     return [m.message for m in get_messages(response.wsgi_request)]
 
 
+def single_currency_totals(context):
+    """The only row of context['currency_totals'] (one-currency tests)."""
+    (row,) = context['currency_totals']
+    return row
+
+
 class TransactionAmountValidationTests(TestCase):
     """PRD 9.5.1: the form rejects an amount lower than or equal to zero."""
 
@@ -514,8 +520,14 @@ class TransactionListFilterTests(TestCase):
         )
         self.assertEqual(response.context['current_month'], '')
         self.assertEqual(response.context['current_type'], '')
-        self.assertEqual(response.context['total_income'], Decimal('3500.00'))
-        self.assertEqual(response.context['total_expense'], Decimal('255.25'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('3500.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('255.25'),
+        )
 
     def test_month_filter_returns_only_that_month(self):
         response = self.client.get(self.url, {'month': '2026-01'})
@@ -530,8 +542,14 @@ class TransactionListFilterTests(TestCase):
         response = self.client.get(self.url, {'month': '2026-01'})
         self.assertEqual(response.context['current_month'], '2026-01')
         self.assertEqual(response.context['current_type'], '')
-        self.assertEqual(response.context['total_income'], Decimal('3000.00'))
-        self.assertEqual(response.context['total_expense'], Decimal('200.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('3000.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('200.00'),
+        )
         self.assertContains(response, 'value="2026-01"')
         self.assertContains(response, '+R$ 3.000,00')
         self.assertContains(response, '−R$ 200,00')
@@ -541,8 +559,14 @@ class TransactionListFilterTests(TestCase):
         self.assertQuerySetEqual(
             response.context['transactions'], [self.last_year],
         )
-        self.assertEqual(response.context['total_income'], Decimal('0'))
-        self.assertEqual(response.context['total_expense'], Decimal('10.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('10.00'),
+        )
 
     def test_type_filter_income(self):
         response = self.client.get(self.url, {'type': 'income'})
@@ -552,8 +576,14 @@ class TransactionListFilterTests(TestCase):
         )
         self.assertEqual(response.context['current_type'], 'income')
         self.assertEqual(response.context['current_month'], '')
-        self.assertEqual(response.context['total_income'], Decimal('3500.00'))
-        self.assertEqual(response.context['total_expense'], Decimal('0'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('3500.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('0'),
+        )
         self.assertContains(response, '<option value="income" selected>')
 
     def test_type_filter_expense(self):
@@ -566,8 +596,14 @@ class TransactionListFilterTests(TestCase):
             ],
         )
         self.assertEqual(response.context['current_type'], 'expense')
-        self.assertEqual(response.context['total_income'], Decimal('0'))
-        self.assertEqual(response.context['total_expense'], Decimal('255.25'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('255.25'),
+        )
 
     def test_month_and_type_filters_combined(self):
         response = self.client.get(
@@ -579,16 +615,28 @@ class TransactionListFilterTests(TestCase):
         )
         self.assertEqual(response.context['current_month'], '2026-01')
         self.assertEqual(response.context['current_type'], 'expense')
-        self.assertEqual(response.context['total_income'], Decimal('0'))
-        self.assertEqual(response.context['total_expense'], Decimal('200.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('200.00'),
+        )
 
     def test_filter_without_results_shows_filtered_empty_state(self):
         response = self.client.get(self.url, {'month': '2024-06'})
         self.assertEqual(response.status_code, 200)
         self.assertQuerySetEqual(response.context['transactions'], [])
         self.assertEqual(response.context['current_month'], '2024-06')
-        self.assertEqual(response.context['total_income'], Decimal('0'))
-        self.assertEqual(response.context['total_expense'], Decimal('0'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('0'),
+        )
         self.assertContains(response, EMPTY_FILTER_MESSAGE)
         self.assertNotContains(response, EMPTY_LIST_MESSAGE)
 
@@ -605,7 +653,10 @@ class TransactionListFilterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['current_type'], '')
         self.assertEqual(len(response.context['transactions']), 6)
-        self.assertEqual(response.context['total_income'], Decimal('3500.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('3500.00'),
+        )
 
     def test_invalid_month_does_not_disable_valid_type(self):
         response = self.client.get(
@@ -659,8 +710,14 @@ class TransactionListPaginationTests(TestCase):
 
     def test_totals_cover_all_pages(self):
         response = self.client.get(self.url, self.filters)
-        self.assertEqual(response.context['total_income'], Decimal('250.00'))
-        self.assertEqual(response.context['total_expense'], Decimal('0'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('250.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('0'),
+        )
 
     def test_next_link_keeps_filters(self):
         response = self.client.get(self.url, self.filters)
@@ -674,7 +731,10 @@ class TransactionListPaginationTests(TestCase):
         self.assertEqual(len(response.context['transactions']), 5)
         self.assertEqual(response.context['current_month'], '2026-03')
         self.assertEqual(response.context['current_type'], 'income')
-        self.assertEqual(response.context['total_income'], Decimal('250.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('250.00'),
+        )
         self.assertContains(
             response, 'href="?month=2026-03&amp;type=income&amp;page=1"',
         )
@@ -799,8 +859,14 @@ class TransactionListIsolationTests(TestCase):
 
     def test_totals_only_count_own_transactions(self):
         response = self.client.get(self.url)
-        self.assertEqual(response.context['total_income'], Decimal('1000.00'))
-        self.assertEqual(response.context['total_expense'], Decimal('150.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('1000.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('150.00'),
+        )
 
     def test_filters_do_not_reveal_other_users_transactions(self):
         response = self.client.get(
@@ -809,7 +875,10 @@ class TransactionListIsolationTests(TestCase):
         self.assertQuerySetEqual(
             response.context['transactions'], [self.income],
         )
-        self.assertEqual(response.context['total_income'], Decimal('1000.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('1000.00'),
+        )
 
     def test_other_user_sees_only_own_transactions(self):
         self.client.force_login(self.other_user)
@@ -818,8 +887,14 @@ class TransactionListIsolationTests(TestCase):
             response.context['transactions'],
             [self.foreign_expense, self.foreign_income],
         )
-        self.assertEqual(response.context['total_income'], Decimal('7777.00'))
-        self.assertEqual(response.context['total_expense'], Decimal('333.00'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('7777.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('333.00'),
+        )
         self.assertNotContains(response, 'Salário da Maria')
 
     def test_user_without_transactions_sees_empty_state(self):
@@ -827,8 +902,14 @@ class TransactionListIsolationTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertQuerySetEqual(response.context['transactions'], [])
-        self.assertEqual(response.context['total_income'], Decimal('0'))
-        self.assertEqual(response.context['total_expense'], Decimal('0'))
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['expense'],
+            Decimal('0'),
+        )
         self.assertContains(response, EMPTY_LIST_MESSAGE)
 
 
@@ -1150,3 +1231,63 @@ class TransactionDeleteViewTests(TestCase):
     def test_unknown_pk_returns_404(self):
         url = reverse('transaction_delete', args=[self.transaction.pk + 1000])
         self.assertEqual(self.client.post(url).status_code, 404)
+
+
+class TransactionMultiCurrencyTests(TestCase):
+    """Transaction list, form and delete page with accounts in EUR."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user()
+        cls.aib = create_account(cls.user, name='AIB', currency='EUR')
+        cls.nubank = create_account(cls.user, name='Nubank')
+        cls.salary = create_category(cls.user)
+        cls.income = create_transaction(
+            cls.aib, cls.salary, Decimal('3500.00'),
+        )
+        create_transaction(cls.nubank, cls.salary, Decimal('1200.00'))
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def test_list_totals_per_currency(self):
+        response = self.client.get(reverse('transaction_list'))
+        rows = response.context['currency_totals']
+        self.assertEqual(
+            rows,
+            [
+                {
+                    'currency': 'BRL',
+                    'income': Decimal('1200.00'),
+                    'expense': Decimal('0'),
+                },
+                {
+                    'currency': 'EUR',
+                    'income': Decimal('3500.00'),
+                    'expense': Decimal('0'),
+                },
+            ],
+        )
+        # Card and row of each currency.
+        self.assertContains(response, '+€ 3.500,00', count=2)
+        self.assertContains(response, '+R$ 1.200,00', count=2)
+
+    def test_filtered_out_currency_shows_zero(self):
+        response = self.client.get(
+            reverse('transaction_list'), {'type': 'expense'},
+        )
+        self.assertContains(response, '€ 0,00', count=2)
+        self.assertContains(response, 'R$ 0,00', count=2)
+
+    def test_account_options_show_currency(self):
+        form = TransactionForm(user=self.user)
+        labels = [label for _value, label in form.fields['account'].choices]
+        self.assertEqual(
+            labels, ['Selecione uma conta', 'AIB (EUR)', 'Nubank (BRL)'],
+        )
+
+    def test_delete_page_shows_amount_in_account_currency(self):
+        response = self.client.get(
+            reverse('transaction_delete', args=[self.income.pk])
+        )
+        self.assertContains(response, '+€ 3.500,00')

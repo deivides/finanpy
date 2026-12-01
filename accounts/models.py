@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.db import models
@@ -7,12 +7,31 @@ from django.db.models.functions import Coalesce
 
 from transactions.models import TransactionType
 
+CENT = Decimal('0.01')
+
 
 class AccountType(models.TextChoices):
     CHECKING = 'checking', 'Conta corrente'
     SAVINGS = 'savings', 'Poupança'
     WALLET = 'wallet', 'Carteira'
     INVESTMENT = 'investment', 'Investimento'
+
+
+class Currency(models.TextChoices):
+    """ISO 4217 codes. The declaration order is the display order."""
+
+    BRL = 'BRL', 'Real brasileiro (R$)'
+    EUR = 'EUR', 'Euro (€)'
+    USD = 'USD', 'Dólar americano (US$)'
+    GBP = 'GBP', 'Libra esterlina (£)'
+
+
+CURRENCY_SYMBOLS = {
+    Currency.BRL: 'R$',
+    Currency.EUR: '€',
+    Currency.USD: 'US$',
+    Currency.GBP: '£',
+}
 
 
 class Account(models.Model):
@@ -29,6 +48,14 @@ class Account(models.Model):
         max_length=20,
         choices=AccountType.choices,
         default=AccountType.CHECKING,
+    )
+    # Every amount of the account (initial balance, balance, transactions)
+    # is in this currency. Amounts of different currencies are never summed.
+    currency = models.CharField(
+        'moeda',
+        max_length=3,
+        choices=Currency.choices,
+        default=Currency.BRL,
     )
     initial_balance = models.DecimalField(
         'saldo inicial',
@@ -70,4 +97,7 @@ class Account(models.Model):
                 output_field=money,
             ),
         )
-        return self.initial_balance + totals['income'] - totals['expense']
+        balance = self.initial_balance + totals['income'] - totals['expense']
+        # SQLite returns the sums with extra decimal places
+        # (Decimal('2.67000000000')); keep the field's 2 places.
+        return balance.quantize(CENT, rounding=ROUND_HALF_UP)

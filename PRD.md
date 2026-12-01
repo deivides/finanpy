@@ -93,6 +93,7 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 |---|---|
 | RF11 | Um perfil deve ser criado automaticamente ao cadastrar um usuário (via signal). |
 | RF12 | O usuário deve poder visualizar e editar seu perfil (nome, sobrenome, telefone e data de nascimento). |
+| RF33 | O usuário deve poder ocultar ou exibir os saldos das contas (saldo total e saldo de cada conta) e os totais do mês (entradas, saídas e resultado) no dashboard e na listagem de contas. A preferência fica salva no perfil (`hide_balances`) e vale até ser alterada de novo. |
 
 ### 6.4 Contas bancárias (app `accounts`)
 
@@ -102,6 +103,10 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF14 | O usuário deve poder listar, editar e excluir suas contas. |
 | RF15 | O saldo atual de cada conta deve ser calculado como: saldo inicial + entradas − saídas. |
 | RF16 | Tipos de conta: Conta corrente, Poupança, Carteira, Investimento. |
+| RF34 | Cada conta tem uma moeda (código ISO 4217), escolhida no cadastro: Real brasileiro (BRL, padrão), Euro (EUR), Dólar americano (USD) ou Libra esterlina (GBP). O saldo inicial, o saldo atual e todas as transações da conta estão nessa moeda; a transação não tem moeda própria. |
+| RF35 | Todo valor é exibido com o símbolo da moeda da sua conta (`R$`, `€`, `US$`, `£`) e no formato numérico pt-BR (`€ 1.234,56`). |
+| RF36 | Totais nunca somam valores de moedas diferentes: o dashboard (saldo total, entradas, saídas e resultado do mês) e os totais filtrados da listagem de transações exibem uma linha por moeda das contas do usuário, sem conversão de câmbio. Sem contas, aparece uma linha em BRL zerada. |
+| RF37 | A moeda de uma conta pode ser trocada. Se a conta já tiver transações, a troca exige marcar a confirmação "Confirmo a troca de moeda": os valores não são convertidos, apenas passam a ser lidos na nova moeda (uso: corrigir uma conta cadastrada com a moeda errada). |
 
 ### 6.5 Categorias (app `categories`)
 
@@ -126,8 +131,8 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 
 | ID | Requisito |
 |---|---|
-| RF26 | Exibir o saldo total consolidado de todas as contas. |
-| RF27 | Exibir o total de entradas e o total de saídas do mês corrente. |
+| RF26 | Exibir o saldo total consolidado de todas as contas, por moeda (RF36). |
+| RF27 | Exibir o total de entradas e o total de saídas do mês corrente, por moeda (RF36). |
 | RF28 | Exibir o saldo de cada conta. |
 | RF29 | Exibir as 5 últimas transações. |
 | RF30 | Exibir atalhos para "Nova transação", "Nova conta" e "Nova categoria". |
@@ -309,6 +314,7 @@ finanpy
 | `/login/` | `UserLoginView` (LoginView) | `login` |
 | `/logout/` | `LogoutView` (POST) | `logout` |
 | `/profile/` | `ProfileUpdateView` | `profile` |
+| `/profile/toggle-balances/` | `BalanceVisibilityToggleView` (POST) | `toggle_balances` |
 | `/accounts/` | `AccountListView` | `account_list` |
 | `/accounts/new/` | `AccountCreateView` | `account_create` |
 | `/accounts/<pk>/edit/` | `AccountUpdateView` | `account_update` |
@@ -347,6 +353,7 @@ erDiagram
         int user_id FK "OneToOne"
         string phone "opcional"
         date birth_date "opcional"
+        boolean hide_balances "padrão False"
         datetime created_at
         datetime updated_at
     }
@@ -357,6 +364,7 @@ erDiagram
         string name
         string bank_name
         string account_type "checking | savings | wallet | investment"
+        string currency "BRL | EUR | USD | GBP (ISO 4217), padrão BRL"
         decimal initial_balance "max_digits=12, decimal_places=2"
         datetime created_at
         datetime updated_at
@@ -549,7 +557,7 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 
 - **Mensagens** (`_messages.html`): alertas no topo do conteúdo; sucesso `bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/30`, erro `bg-rose-500/10 text-rose-300 ring-1 ring-rose-500/30`, aviso `bg-amber-500/10 text-amber-300 ring-1 ring-amber-500/30` e informação `bg-cyan-500/10 text-cyan-300 ring-1 ring-cyan-500/30`. A cor segue `message.level_tag`.
 - **Estado vazio** (`_empty_state.html`): ícone, texto explicativo e, opcionalmente (`button_label` + `button_url`), um botão `btn-secondary` para criar o primeiro registro. Não é `btn-primary` porque a ação principal da tela já está no cabeçalho; nas listagens, em que o cabeçalho já tem a mesma ação, o estado vazio fica sem botão. O rótulo do botão é o mesmo da ação no cabeçalho/atalhos: "Nova conta", "Nova categoria", "Nova transação". No dashboard, sem transações: com conta e categoria, "Nova transação"; com conta mas sem categoria, "Nova categoria" (o formulário de transação seria inutilizável); sem conta, só o texto (o bloco "Minhas contas" já oferece "Nova conta").
-- **Valores**: entradas em `text-emerald-400` com prefixo `+`, saídas em `text-rose-400` com prefixo `−`, sempre `tabular-nums`. Valor exatamente zero em totais (entradas/saídas do mês, totais filtrados, resultado do mês) aparece neutro, `R$ 0,00` sem sinal, em `text-slate-100` (ou herdando a cor, no card de saldo). Valores negativos continuam com `−` e `cut:"-"`.
+- **Valores**: entradas em `text-emerald-400` com prefixo `+`, saídas em `text-rose-400` com prefixo `−`, sempre `tabular-nums`. Valor exatamente zero em totais (entradas/saídas do mês, totais filtrados, resultado do mês) aparece neutro, `R$ 0,00` sem sinal, em `text-slate-100` (ou herdando a cor, no card de saldo). Todo valor passa pelo filtro `money` (`{% load money %}`, `{{ valor|money:conta.currency }}`), que aplica o símbolo da moeda, o formato pt-BR e o `−` em valores negativos (`−€ 50,00`); os prefixos `+`/`−` de entradas e saídas continuam no template. Totais com mais de uma moeda mostram uma linha por moeda no mesmo card.
 - **Ação "Ver todas" no topo de uma tabela**: `btn-ghost` compacto (`px-3 py-1.5`) com `-mr-3`, para o texto alinhar com a borda direita da coluna "Valor" sem cortar o anel de foco.
 
 ---
@@ -585,6 +593,12 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 - [ ] Posso alterar nome, sobrenome, telefone e data de nascimento.
 - [ ] Vejo mensagem "Perfil atualizado com sucesso."
 
+**US14** — Como usuário, quero ocultar meus saldos para ter privacidade ao usar o sistema perto de outras pessoas.
+- [ ] No dashboard e na listagem de contas, há um botão "Ocultar saldos" / "Mostrar saldos".
+- [ ] Com os saldos ocultos, o saldo total, o saldo de cada conta e as entradas, saídas e resultado do mês aparecem como "R$ ••••••", em cor neutra (sem revelar valor negativo).
+- [ ] A preferência continua valendo depois de sair e entrar de novo.
+- [ ] Os valores das transações (últimas transações e listagem) continuam visíveis.
+
 ### Épico 3 — Contas bancárias
 
 **US06** — Como usuário, quero cadastrar minhas contas bancárias.
@@ -594,6 +608,15 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 **US07** — Como usuário, quero editar e excluir minhas contas.
 - [ ] Só vejo e altero contas minhas (acesso a conta de outro usuário retorna 404).
 - [ ] A exclusão exige confirmação e avisa que as transações da conta também serão excluídas.
+
+**US15** — Como usuário com contas em países diferentes, quero que cada conta tenha sua moeda.
+- [ ] Escolho a moeda (BRL, EUR, USD ou GBP) ao cadastrar ou editar a conta; o padrão é BRL.
+- [ ] A listagem de contas mostra a moeda (badge) e o saldo com o símbolo certo (`€ 1.234,56`).
+- [ ] No formulário de transação, cada conta aparece com a moeda ("AIB (EUR)").
+- [ ] Transações, saldos e totais aparecem com o símbolo da moeda da conta.
+- [ ] O dashboard e os totais da listagem de transações mostram uma linha por moeda; reais e euros nunca são somados.
+- [ ] Ao trocar a moeda de uma conta com transações, preciso confirmar, e vejo o aviso de que os valores não são convertidos.
+- [ ] Com os saldos ocultos, cada valor mascarado mantém o símbolo da sua moeda (`€ ••••••`).
 
 ### Épico 4 — Categorias
 
@@ -678,5 +701,17 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 | R8 | Limitação de concorrência do SQLite | Baixo | Uso pessoal com baixa concorrência; adequado ao escopo. |
 | R9 | Escopo crescer além do solicitado | Médio | Seguir estritamente este PRD; novas ideias vão para backlog futuro. |
 | R10 | Ausência de testes nas sprints iniciais | Médio | Testes manuais com checklist ao fim de cada sprint; testes automatizados na sprint 9. |
+| R11 | Somar valores de moedas diferentes | Alto | Totais sempre agrupados por moeda (`core/currency.py`); conversão de câmbio fica para o backlog (12.1). |
+| R12 | Contas existentes migradas como BRL mesmo sendo de outra moeda | Médio | A migração usa BRL como padrão; o usuário corrige a moeda na edição da conta, com confirmação (RF37). |
+
+### 12.1 Backlog futuro — multimoeda e idioma
+
+A moeda por conta (RF34–RF37) é a etapa 1 de um plano maior. As etapas abaixo **não fazem parte do escopo atual** e só entram após serem detalhadas neste PRD:
+
+| Etapa | Entrega |
+|---|---|
+| 2 | Preferências no perfil: idioma da interface (pt-BR / en-US, i18n nativo do Django), fuso horário (define o "mês corrente") e seletor rápido de idioma na sidebar; datas e números no formato do idioma escolhido. |
+| 3 | Transferências entre contas, inclusive entre moedas (valor enviado e valor recebido), sem contar como entrada ou saída. |
+| 4 | Moeda principal no perfil, cotações de câmbio por data e consolidado convertido ("≈ € 3.190,45"), sempre como informação secundária. |
 
 ---

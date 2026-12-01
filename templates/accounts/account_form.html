@@ -20,8 +20,13 @@
       {% include 'components/_form_field.html' with field=form.bank_name %}
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {% include 'components/_form_field.html' with field=form.account_type %}
-        {% include 'components/_form_field.html' with field=form.initial_balance %}
+        {% include 'components/_form_field.html' with field=form.currency %}
       </div>
+      {% include 'components/_form_field.html' with field=form.initial_balance %}
+      {# Só existe ao editar uma conta com transações: trocar a moeda não converte os valores. #}
+      {% if form.confirm_currency_change %}
+        {% include 'components/_form_field.html' with field=form.confirm_currency_change %}
+      {% endif %}
 
       <div class="flex justify-end gap-3">
         <a href="{{ account_list_url }}" class="btn-secondary">Cancelar</a>

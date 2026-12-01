@@ -11,6 +11,7 @@ class Profile(models.Model):
     )
     phone = models.CharField('telefone', max_length=20, blank=True)
     birth_date = models.DateField('data de nascimento', null=True, blank=True)
+    hide_balances = models.BooleanField('ocultar saldos', default=False)
     created_at = models.DateTimeField('criado em', auto_now_add=True)
     updated_at = models.DateTimeField('atualizado em', auto_now=True)
 

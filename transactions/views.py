@@ -1,14 +1,16 @@
 from datetime import datetime
-from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import DecimalField, Q, Sum, Value
-from django.db.models.functions import Coalesce
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
+from core.currency import (
+    ZERO,
+    transaction_totals_by_currency,
+    user_currencies,
+)
 from core.views import UserFormKwargsMixin, UserQuerySetMixin
 
 from .forms import TransactionForm
@@ -60,28 +62,14 @@ class TransactionListView(LoginRequiredMixin, UserQuerySetMixin, ListView):
         context = super().get_context_data(**kwargs)
         # Totals cover the whole filtered queryset, not only the current
         # page (self.object_list is set by ListView.get() before paging).
-        money = DecimalField(max_digits=12, decimal_places=2)
-        zero = Value(Decimal('0'), output_field=money)
-        totals = self.object_list.aggregate(
-            income=Coalesce(
-                Sum(
-                    'amount',
-                    filter=Q(transaction_type=TransactionType.INCOME),
-                ),
-                zero,
-                output_field=money,
-            ),
-            expense=Coalesce(
-                Sum(
-                    'amount',
-                    filter=Q(transaction_type=TransactionType.EXPENSE),
-                ),
-                zero,
-                output_field=money,
-            ),
-        )
-        context['total_income'] = totals['income']
-        context['total_expense'] = totals['expense']
+        # One row per currency of the user's accounts: amounts of different
+        # currencies are never summed together.
+        totals = transaction_totals_by_currency(self.object_list)
+        empty = {'income': ZERO, 'expense': ZERO}
+        context['currency_totals'] = [
+            {'currency': currency, **totals.get(currency, empty)}
+            for currency in user_currencies(self.request.user)
+        ]
         context['current_month'] = self.current_month
         context['current_type'] = self.current_type
         context['type_choices'] = TransactionType.choices

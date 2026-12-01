@@ -1,4 +1,5 @@
 {% extends 'base_app.html' %}
+{% load money %}
 
 {% block title %}Excluir transação | Finanpy{% endblock %}
 
@@ -21,9 +22,9 @@
           <dt class="text-xs text-slate-400">Valor</dt>
           <dd class="mt-0.5 font-semibold tabular-nums">
             {% if object.transaction_type == 'income' %}
-              <span class="text-emerald-400">+R$ {{ object.amount|floatformat:"2g" }}</span>
+              <span class="text-emerald-400">+{{ object.amount|money:object.account.currency }}</span>
             {% else %}
-              <span class="text-rose-400">−R$ {{ object.amount|floatformat:"2g" }}</span>
+              <span class="text-rose-400">−{{ object.amount|money:object.account.currency }}</span>
             {% endif %}
             <span class="sr-only">({{ object.get_transaction_type_display }})</span>
           </dd>

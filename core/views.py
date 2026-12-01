@@ -1,13 +1,15 @@
-from decimal import Decimal
-
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import DecimalField, Q, Sum, Value
-from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.views.generic import TemplateView
 
 from accounts.models import Account
-from transactions.models import Transaction, TransactionType
+from core.currency import (
+    ZERO,
+    transaction_totals_by_currency,
+    user_currencies,
+)
+from profiles.models import Profile
+from transactions.models import Transaction
 
 
 class UserQuerySetMixin:
@@ -37,58 +39,65 @@ class UserFormKwargsMixin:
         return kwargs
 
 
+class BalanceVisibilityMixin:
+    """Add `hide_balances` (the user's preference) to the template context.
+
+    Templates that show account balances mask them when it is True. A user
+    without a profile sees the balances (the field defaults to False).
+    """
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['hide_balances'] = Profile.objects.filter(
+            user=self.request.user, hide_balances=True
+        ).exists()
+        return context
+
+
 class HomeView(TemplateView):
     template_name = 'home.html'
 
 
-class DashboardView(LoginRequiredMixin, TemplateView):
+class DashboardView(LoginRequiredMixin, BalanceVisibilityMixin, TemplateView):
     template_name = 'dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         today = timezone.localdate()
+        currencies = user_currencies(user)
 
         # Account.balance runs one aggregate query per account, so compute
         # it once here and keep it on the instance for the template.
         accounts = list(Account.objects.filter(user=user))
-        total_balance = Decimal('0')
+        balances = dict.fromkeys(currencies, ZERO)
         for account in accounts:
             account.current_balance = account.balance
-            total_balance += account.current_balance
+            balances[account.currency] += account.current_balance
 
         transactions = Transaction.objects.filter(user=user)
-
-        money = DecimalField(max_digits=12, decimal_places=2)
-        zero = Value(Decimal('0'), output_field=money)
-        totals = transactions.filter(
-            date__year=today.year,
-            date__month=today.month,
-        ).aggregate(
-            income=Coalesce(
-                Sum(
-                    'amount',
-                    filter=Q(transaction_type=TransactionType.INCOME),
-                ),
-                zero,
-                output_field=money,
-            ),
-            expense=Coalesce(
-                Sum(
-                    'amount',
-                    filter=Q(transaction_type=TransactionType.EXPENSE),
-                ),
-                zero,
-                output_field=money,
-            ),
+        month_totals = transaction_totals_by_currency(
+            transactions.filter(date__year=today.year, date__month=today.month)
         )
+
+        # One row per currency: amounts of different currencies are never
+        # summed together.
+        currency_totals = []
+        for currency in currencies:
+            month = month_totals.get(
+                currency, {'income': ZERO, 'expense': ZERO}
+            )
+            currency_totals.append({
+                'currency': currency,
+                'balance': balances[currency],
+                'income': month['income'],
+                'expense': month['expense'],
+                'result': month['income'] - month['expense'],
+            })
 
         context['today'] = today
         context['accounts'] = accounts
-        context['total_balance'] = total_balance
-        context['month_income'] = totals['income']
-        context['month_expense'] = totals['expense']
-        context['month_result'] = totals['income'] - totals['expense']
+        context['currency_totals'] = currency_totals
         context['recent_transactions'] = transactions.select_related(
             'account', 'category'
         )[:5]

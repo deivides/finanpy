@@ -1,13 +1,18 @@
 import datetime
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.db.models.signals import post_save
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
+from accounts.models import Account
+from categories.models import Category, CategoryType
 from profiles.forms import ProfileForm, UserNameForm
 from profiles.models import Profile
+from transactions.models import Transaction
 
 User = get_user_model()
 
@@ -438,3 +443,121 @@ class ProfileUpdateViewMissingProfileTests(TestCase):
         self.client.get(self.url)
         self.client.get(self.url)
         self.assertEqual(Profile.objects.filter(user=self.user).count(), 1)
+
+
+class BalanceVisibilityToggleViewTests(TestCase):
+    """Show/hide balances: Profile.hide_balances + toggle_balances view."""
+
+    HIDDEN_LABEL = 'Saldo oculto'
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.url = reverse('toggle_balances')
+        cls.user = create_user()
+        Account.objects.create(
+            user=cls.user, name='Nubank', initial_balance=Decimal('1234.56')
+        )
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def hide_balances(self):
+        return Profile.objects.get(user=self.user).hide_balances
+
+    def test_balances_are_visible_by_default(self):
+        self.assertFalse(self.hide_balances())
+
+    def test_post_toggles_preference(self):
+        self.client.post(self.url)
+        self.assertTrue(self.hide_balances())
+        self.client.post(self.url)
+        self.assertFalse(self.hide_balances())
+
+    def test_get_is_not_allowed(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 405)
+        self.assertFalse(self.hide_balances())
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        self.client.logout()
+        response = self.client.post(self.url)
+        self.assertRedirects(
+            response,
+            f'{reverse("login")}?next={self.url}',
+            fetch_redirect_response=False,
+        )
+
+    def test_redirects_to_safe_next_url(self):
+        next_url = reverse('account_list')
+        response = self.client.post(self.url, {'next': next_url})
+        self.assertRedirects(response, next_url)
+
+    def test_external_next_url_falls_back_to_dashboard(self):
+        response = self.client.post(
+            self.url, {'next': 'https://evil.example.com/'}
+        )
+        self.assertRedirects(response, reverse('dashboard'))
+
+    def test_missing_next_redirects_to_dashboard(self):
+        response = self.client.post(self.url)
+        self.assertRedirects(response, reverse('dashboard'))
+
+    def test_creates_profile_when_missing(self):
+        Profile.objects.filter(user=self.user).delete()
+        self.client.post(self.url)
+        self.assertTrue(self.hide_balances())
+
+    def test_only_changes_own_profile(self):
+        other = create_user(email='joao@example.com')
+        self.client.post(self.url)
+        self.assertFalse(Profile.objects.get(user=other).hide_balances)
+
+    def test_dashboard_and_account_list_show_balances_by_default(self):
+        for name in ('dashboard', 'account_list'):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, 'R$ 1.234,56')
+            self.assertContains(response, 'Ocultar saldos')
+            self.assertNotContains(response, self.HIDDEN_LABEL)
+
+    def test_dashboard_and_account_list_hide_balances(self):
+        self.client.post(self.url)
+        for name in ('dashboard', 'account_list'):
+            response = self.client.get(reverse(name))
+            self.assertNotContains(response, '1.234,56')
+            self.assertContains(response, self.HIDDEN_LABEL)
+            self.assertContains(response, 'Mostrar saldos')
+
+    def test_dashboard_hides_month_totals(self):
+        account = Account.objects.get(user=self.user)
+        income = Category.objects.create(
+            user=self.user, name='Salário', category_type=CategoryType.INCOME
+        )
+        expense = Category.objects.create(
+            user=self.user, name='Mercado', category_type=CategoryType.EXPENSE
+        )
+        for category, amount in ((income, '789.10'), (expense, '456.20')):
+            Transaction.objects.create(
+                user=self.user,
+                account=account,
+                category=category,
+                description='Lançamento',
+                amount=Decimal(amount),
+                transaction_type=category.category_type,
+                date=timezone.localdate(),
+            )
+        url = reverse('dashboard')
+
+        # Visible: each amount shows in its month card and in the
+        # latest-transactions table; the result (332,90) in its card.
+        response = self.client.get(url)
+        self.assertContains(response, '789,10', count=2)
+        self.assertContains(response, '456,20', count=2)
+        self.assertContains(response, '332,90')
+
+        # Hidden: only the table keeps the amounts; the cards are masked.
+        self.client.post(self.url)
+        response = self.client.get(url)
+        self.assertContains(response, '789,10', count=1)
+        self.assertContains(response, '456,20', count=1)
+        self.assertNotContains(response, '332,90')
+        self.assertContains(response, 'Valor oculto', count=3)

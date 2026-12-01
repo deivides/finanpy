@@ -147,6 +147,14 @@
   - [X] 4.4.5 Criar `profiles/urls.py` com rota `profile/` e incluir em `core/urls.py`.
   - [X] 4.4.6 Criar `profiles/profile_form.html` com card, e-mail exibido como somente leitura e botão "Salvar".
   - [X] 4.4.7 Adicionar link "Perfil" na sidebar.
+- [X] **4.5 Ocultar saldos (RF33 / US14)**
+  - [X] 4.5.1 Adicionar `hide_balances` (`BooleanField`, `default=False`) ao `Profile` e rodar `makemigrations profiles` e `migrate`.
+  - [X] 4.5.2 Criar `BalanceVisibilityToggleView(LoginRequiredMixin, View)` (somente POST) que inverte a preferência e volta para `next` (validado com `url_has_allowed_host_and_scheme`) ou para o dashboard.
+  - [X] 4.5.3 Criar a rota `profile/toggle-balances/` (`toggle_balances`).
+  - [X] 4.5.4 Criar `BalanceVisibilityMixin` em `core/views.py` (coloca `hide_balances` no contexto) e usar em `DashboardView` e `AccountListView`.
+  - [X] 4.5.5 Criar os partials `components/_balance_toggle.html` (botão `btn-ghost` com ícone de olho) e `components/_hidden_balance.html` (`R$ ••••••` em cor neutra).
+  - [X] 4.5.6 Mascarar o saldo total, o saldo por conta e as entradas, saídas e resultado do mês no dashboard e o saldo na listagem de contas.
+  - [X] 4.5.7 Testes em `profiles/tests.py` (alternância, POST obrigatório, login, `next` seguro, isolamento por usuário, máscara no dashboard, incluindo os totais do mês, e na listagem).
 
 ### Sprint 5 — Contas bancárias
 
@@ -362,3 +370,26 @@
 - [ ] **10.4 Documentação**
   - [ ] 10.4.1 Atualizar o `README.md` com instruções de execução via Docker.
   - [ ] 10.4.2 Validar a subida completa do sistema com `docker compose up`.
+
+### Sprint 11 — Multimoeda, etapa 1 (RF34–RF37 / US15)
+
+- [X] **11.1 Moeda da conta**
+  - [X] 11.1.1 Criar `Currency` (`TextChoices`: BRL, EUR, USD, GBP) e `CURRENCY_SYMBOLS` em `accounts/models.py`.
+  - [X] 11.1.2 Adicionar `Account.currency` (`CharField(max_length=3)`, `default=BRL`), rodar `makemigrations accounts` e `migrate`.
+  - [X] 11.1.3 Exibir `currency` em `list_display` e `list_filter` do admin.
+- [X] **11.2 Formulários**
+  - [X] 11.2.1 Adicionar o campo "Moeda" ao `AccountForm`.
+  - [X] 11.2.2 Exigir a confirmação `confirm_currency_change` ao trocar a moeda de uma conta com transações (campo só existe nesse caso).
+  - [X] 11.2.3 Mostrar a moeda nas opções de conta do `TransactionForm` (`AccountChoiceField`: "AIB (EUR)").
+- [X] **11.3 Formatação**
+  - [X] 11.3.1 Criar os filtros `money` e `currency_symbol` em `accounts/templatetags/money.py`.
+  - [X] 11.3.2 Trocar todo `R$` fixo dos templates pelo filtro `money` (dashboard, contas, transações, exclusão de transação).
+  - [X] 11.3.3 Manter o símbolo da moeda nos valores ocultos (`_hidden_balance.html` recebe `currency`).
+  - [X] 11.3.4 Mostrar a moeda como badge na listagem de contas.
+- [X] **11.4 Totais por moeda**
+  - [X] 11.4.1 Criar `core/currency.py` (`user_currencies`, `transaction_totals_by_currency`).
+  - [X] 11.4.2 Dashboard: `currency_totals` com saldo, entradas, saídas e resultado do mês por moeda.
+  - [X] 11.4.3 Listagem de transações: totais filtrados por moeda.
+- [X] **11.5 Testes e documentação**
+  - [X] 11.5.1 Testes dos filtros, da moeda da conta, da confirmação de troca, do dashboard e da listagem multimoeda; adaptar os testes existentes a `currency_totals`.
+  - [X] 11.5.2 Atualizar PRD (RF34–RF37, RF26/RF27, US15, schema, riscos R11/R12 e backlog 12.1) e `docs/`.

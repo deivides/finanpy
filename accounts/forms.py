@@ -12,22 +12,65 @@ BALANCE_MIN = '-9999999999.99'
 BALANCE_MAX = '9999999999.99'
 
 
+CURRENCY_CHANGE_UNCONFIRMED_MESSAGE = (
+    'Esta conta já tem transações. Confirme a troca de moeda para salvar.'
+)
+
+
 class AccountForm(StyledFormMixin, forms.ModelForm):
+    # Only offered when editing an account that has transactions (see
+    # __init__): changing the currency does not convert any amount, it
+    # only changes how they are read, so the user must confirm it.
+    confirm_currency_change = forms.BooleanField(
+        label='Confirmo a troca de moeda',
+        required=False,
+        help_text=(
+            'Os valores da conta e das transações não são convertidos: '
+            'passam a ser lidos na nova moeda. Use para corrigir a moeda '
+            'de uma conta cadastrada com a moeda errada.'
+        ),
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['initial_balance'].widget.attrs.update(
             {'min': BALANCE_MIN, 'max': BALANCE_MAX, 'step': '0.01'}
         )
+        if not (self.instance.pk and self.instance.transactions.exists()):
+            del self.fields['confirm_currency_change']
 
     class Meta:
         model = Account
-        fields = ('name', 'bank_name', 'account_type', 'initial_balance')
+        fields = (
+            'name',
+            'bank_name',
+            'account_type',
+            'currency',
+            'initial_balance',
+        )
         labels = {
             'name': 'Nome',
             'bank_name': 'Banco',
             'account_type': 'Tipo',
+            'currency': 'Moeda',
             'initial_balance': 'Saldo inicial',
         }
         help_texts = {
             'initial_balance': 'Saldo da conta no momento do cadastro.',
         }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if (
+            'confirm_currency_change' in self.fields
+            and 'currency' in self.changed_data
+            and not cleaned_data.get('confirm_currency_change')
+        ):
+            self.add_error(
+                'confirm_currency_change',
+                forms.ValidationError(
+                    CURRENCY_CHANGE_UNCONFIRMED_MESSAGE,
+                    code='currency_change_unconfirmed',
+                ),
+            )
+        return cleaned_data

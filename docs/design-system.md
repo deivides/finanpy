@@ -103,6 +103,10 @@ Every interactive element has a visible keyboard focus ring: a solid `focus-visi
 
 `components/_empty_state.html` renders an icon, a text and, optionally (`button_label` + `button_url`), a `btn-secondary` call to action. List pages pass no button, because the header already has the same action. The button label matches the header/shortcut action: "Nova conta", "Nova categoria", "Nova transação". On the dashboard, the transactions block offers "Nova transação" when the user has accounts and categories, "Nova categoria" when they have accounts but no category (the transaction form would be unusable), and only text when they have no account (the "Minhas contas" block already offers "Nova conta").
 
+## Hidden balances
+
+The dashboard header and the account list header (when there are accounts) have a POST button, `components/_balance_toggle.html`. It is a `btn-ghost` with an eye icon, labeled "Ocultar saldos" or "Mostrar saldos". It sends `next` with the current URL so the user returns to the same page. When `hide_balances` is in the context and true, the total balance, each account balance and the month income, expenses and result render as `R$ ••••••`, with the symbol of each currency (`€ ••••••`) (through `components/_hidden_balance.html`, which takes `currency` and a `label` read by screen readers: "Saldo oculto" by default, "Valor oculto" for the month totals). The masked value always uses the neutral color (`text-slate-100`, or white on the gradient card), with no sign, so it does not reveal a negative value or the income/expense color. Transaction amounts (latest transactions and the transaction list) stay visible.
+
 ## Missing prerequisites
 
 When a required select has no options (for example, "Nova transação" with no account or no category), the form shows a box at the top: `rounded-xl bg-amber-500/10 p-3 text-sm text-amber-300 ring-1 ring-amber-500/30`. The box links to "Nova conta" and/or "Nova categoria". These are plain underlined links with the standard focus ring, not buttons, so the screen keeps a single `btn-primary`.
@@ -139,5 +143,7 @@ Colors follow `message.level_tag`:
 - Income in `text-emerald-400` with a `+` prefix.
 - Expenses in `text-rose-400` with a `−` prefix.
 - Always `tabular-nums`.
-- A total that is exactly zero (month income/expenses, filtered totals, month result) is neutral: `R$ 0,00` with no sign, in `text-slate-100` (or the inherited white on the balance card). Negative values keep the `−` prefix via `cut:"-"`.
+- A total that is exactly zero (month income/expenses, filtered totals, month result) is neutral: `R$ 0,00` with no sign, in `text-slate-100` (or the inherited white on the balance card).
+- Every amount goes through the `money` filter (`{% load money %}`, then `{{ value|money:account.currency }}`). It adds the symbol of the account currency (`R$`, `€`, `US$`, `£`), formats the number in pt-BR (`€ 1.234,56`) and puts `−` before negative values (`−€ 50,00`). The `+`/`−` prefixes of income and expense rows stay in the template, because those amounts are always positive. Never write `R$` by hand in a template.
+- Amounts of different currencies are never summed. Totals (dashboard cards, filtered totals) show one line per currency of the user's accounts, in `Currency` order (BRL, EUR, USD, GBP), built by `core/currency.py`. The account list shows the currency code as a second `badge-neutral` next to the account type.
 - A "Ver todas" action above a table is a compact `btn-ghost` (`px-3 py-1.5`) with `-mr-3`, so its text lines up with the right edge of the "Valor" column while the focus ring stays whole.

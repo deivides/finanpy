@@ -4,13 +4,15 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from core.views import UserQuerySetMixin
+from core.views import BalanceVisibilityMixin, UserQuerySetMixin
 
 from .forms import AccountForm
 from .models import Account
 
 
-class AccountListView(LoginRequiredMixin, UserQuerySetMixin, ListView):
+class AccountListView(
+    LoginRequiredMixin, UserQuerySetMixin, BalanceVisibilityMixin, ListView
+):
     model = Account
     template_name = 'accounts/account_list.html'
     context_object_name = 'accounts'

@@ -7,7 +7,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import Account, AccountType
+from accounts.models import Account, AccountType, Currency
 from categories.models import Category, CategoryType
 from core.forms import BLANK_CHOICE_LABEL, CHECKBOX_CLASS, StyledFormMixin
 from transactions.models import Transaction
@@ -69,6 +69,12 @@ def month_dates():
         'next_month': next_month,
         'last_year': first_day.replace(year=first_day.year - 1),
     }
+
+
+def single_currency_totals(context):
+    """The only row of context['currency_totals'] (one-currency tests)."""
+    (row,) = context['currency_totals']
+    return row
 
 
 class HomeViewTests(TestCase):
@@ -209,7 +215,9 @@ class DashboardTotalsTests(TestCase):
     def test_total_balance_sums_every_account_balance(self):
         # Nubank: 1000 + 3000 - 1200.25 + 700 - 40 - 60 + 900 = 4299.75
         # Carteira: -50 + 500.50 - 99.75 - 10 = 340.75
-        total_balance = self.response.context['total_balance']
+        total_balance = single_currency_totals(
+            self.response.context
+        )['balance']
         self.assertEqual(total_balance, Decimal('4640.50'))
         self.assertEqual(
             total_balance, self.bank.balance + self.wallet.balance,
@@ -217,18 +225,21 @@ class DashboardTotalsTests(TestCase):
         self.assertIsInstance(total_balance, Decimal)
 
     def test_month_income_only_counts_current_month(self):
-        month_income = self.response.context['month_income']
+        month_income = single_currency_totals(self.response.context)['income']
         self.assertEqual(month_income, Decimal('3500.50'))
         self.assertIsInstance(month_income, Decimal)
 
     def test_month_expense_only_counts_current_month(self):
-        month_expense = self.response.context['month_expense']
+        month_expense = single_currency_totals(
+            self.response.context
+        )['expense']
         self.assertEqual(month_expense, Decimal('1300.00'))
         self.assertIsInstance(month_expense, Decimal)
 
     def test_month_result_is_income_minus_expense(self):
         self.assertEqual(
-            self.response.context['month_result'], Decimal('2200.50'),
+            single_currency_totals(self.response.context)['result'],
+            Decimal('2200.50'),
         )
 
     def test_today_is_in_context(self):
@@ -274,13 +285,23 @@ class DashboardNegativeResultTests(TestCase):
 
     def test_month_result_is_negative(self):
         context = self.response.context
-        self.assertEqual(context['month_income'], Decimal('200.00'))
-        self.assertEqual(context['month_expense'], Decimal('550.40'))
-        self.assertEqual(context['month_result'], Decimal('-350.40'))
+        self.assertEqual(
+            single_currency_totals(context)['income'],
+            Decimal('200.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['expense'],
+            Decimal('550.40'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['result'],
+            Decimal('-350.40'),
+        )
 
     def test_total_balance_is_negative(self):
         self.assertEqual(
-            self.response.context['total_balance'], Decimal('-250.40'),
+            single_currency_totals(self.response.context)['balance'],
+            Decimal('-250.40'),
         )
 
     def test_negative_values_are_rendered_with_minus_sign(self):
@@ -345,12 +366,13 @@ class DashboardEmptyStateTests(TestCase):
 
     def test_totals_are_decimal_zero(self):
         response = self.client.get(self.url)
-        for key in (
-            'total_balance', 'month_income', 'month_expense', 'month_result',
-        ):
+        # Without accounts there is one row, in the default currency (BRL).
+        totals = single_currency_totals(response.context)
+        self.assertEqual(totals['currency'], Currency.BRL)
+        for key in ('balance', 'income', 'expense', 'result'):
             with self.subTest(key=key):
-                self.assertEqual(response.context[key], Decimal('0'))
-                self.assertIsInstance(response.context[key], Decimal)
+                self.assertEqual(totals[key], Decimal('0'))
+                self.assertIsInstance(totals[key], Decimal)
 
     def test_lists_are_empty(self):
         response = self.client.get(self.url)
@@ -381,8 +403,14 @@ class DashboardEmptyStateTests(TestCase):
         create_category(self.user)
         response = self.client.get(self.url)
         self.assertContains(response, NO_TRANSACTIONS_MESSAGE)
-        self.assertEqual(response.context['total_balance'], Decimal('75.00'))
-        self.assertEqual(response.context['month_income'], Decimal('0'))
+        self.assertEqual(
+            single_currency_totals(response.context)['balance'],
+            Decimal('75.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(response.context)['income'],
+            Decimal('0'),
+        )
 
 
 class DashboardIsolationTests(TestCase):
@@ -432,10 +460,22 @@ class DashboardIsolationTests(TestCase):
     def test_totals_only_count_own_data(self):
         self.client.force_login(self.user)
         context = self.client.get(self.url).context
-        self.assertEqual(context['total_balance'], Decimal('950.00'))
-        self.assertEqual(context['month_income'], Decimal('1000.00'))
-        self.assertEqual(context['month_expense'], Decimal('150.00'))
-        self.assertEqual(context['month_result'], Decimal('850.00'))
+        self.assertEqual(
+            single_currency_totals(context)['balance'],
+            Decimal('950.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['income'],
+            Decimal('1000.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['expense'],
+            Decimal('150.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['result'],
+            Decimal('850.00'),
+        )
 
     def test_lists_only_have_own_data(self):
         self.client.force_login(self.user)
@@ -464,9 +504,18 @@ class DashboardIsolationTests(TestCase):
         response = self.client.get(self.url)
         context = response.context
         self.assertEqual(context['accounts'], [self.foreign_account])
-        self.assertEqual(context['total_balance'], Decimal('17443.00'))
-        self.assertEqual(context['month_income'], Decimal('7777.00'))
-        self.assertEqual(context['month_expense'], Decimal('333.00'))
+        self.assertEqual(
+            single_currency_totals(context)['balance'],
+            Decimal('17443.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['income'],
+            Decimal('7777.00'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['expense'],
+            Decimal('333.00'),
+        )
         self.assertQuerySetEqual(
             context['recent_transactions'],
             [self.foreign_income, self.foreign_expense],
@@ -481,10 +530,22 @@ class DashboardIsolationTests(TestCase):
         context = response.context
         self.assertEqual(context['accounts'], [])
         self.assertQuerySetEqual(context['recent_transactions'], [])
-        self.assertEqual(context['total_balance'], Decimal('0'))
-        self.assertEqual(context['month_income'], Decimal('0'))
-        self.assertEqual(context['month_expense'], Decimal('0'))
-        self.assertEqual(context['month_result'], Decimal('0'))
+        self.assertEqual(
+            single_currency_totals(context)['balance'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['income'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['expense'],
+            Decimal('0'),
+        )
+        self.assertEqual(
+            single_currency_totals(context)['result'],
+            Decimal('0'),
+        )
         self.assertContains(response, NO_ACCOUNTS_MESSAGE)
         self.assertNotContains(response, 'Conta da Maria')
         self.assertNotContains(response, 'Conta Secreta do João')
@@ -543,3 +604,79 @@ class StyledFormMixinTests(SimpleTestCase):
         self.assertEqual(
             list(self.form.fields['fixed_kind'].choices), [('a', 'Opção A')],
         )
+
+
+class DashboardMultiCurrencyTests(TestCase):
+    """Totals per currency: amounts of different currencies never mix."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.url = reverse('dashboard')
+        cls.user = create_user()
+        # Declared EUR first: the rows still follow Currency order (BRL).
+        cls.aib = create_account(
+            cls.user,
+            name='AIB',
+            currency=Currency.EUR,
+            initial_balance=Decimal('1000.00'),
+        )
+        cls.nubank = create_account(
+            cls.user, name='Nubank', initial_balance=Decimal('500.00'),
+        )
+        salary = create_category(cls.user)
+        market = create_category(
+            cls.user, name='Mercado', category_type=CategoryType.EXPENSE,
+        )
+        create_transaction(cls.aib, salary, Decimal('3500.00'))
+        create_transaction(cls.aib, market, Decimal('180.40'))
+        create_transaction(cls.nubank, market, Decimal('640.00'))
+        # Last month: counts in the balance, not in the month totals.
+        create_transaction(
+            cls.nubank,
+            salary,
+            Decimal('100.00'),
+            date=month_dates()['previous_month'],
+        )
+
+    def setUp(self):
+        self.client.force_login(self.user)
+        self.response = self.client.get(self.url)
+
+    def test_one_row_per_currency_in_currency_order(self):
+        rows = self.response.context['currency_totals']
+        self.assertEqual(
+            [row['currency'] for row in rows],
+            [Currency.BRL, Currency.EUR],
+        )
+
+    def test_totals_are_computed_per_currency(self):
+        brl, eur = self.response.context['currency_totals']
+        self.assertEqual(brl['balance'], Decimal('-40.00'))
+        self.assertEqual(brl['income'], Decimal('0'))
+        self.assertEqual(brl['expense'], Decimal('640.00'))
+        self.assertEqual(brl['result'], Decimal('-640.00'))
+        self.assertEqual(eur['balance'], Decimal('4319.60'))
+        self.assertEqual(eur['income'], Decimal('3500.00'))
+        self.assertEqual(eur['expense'], Decimal('180.40'))
+        self.assertEqual(eur['result'], Decimal('3319.60'))
+
+    def test_values_render_with_their_currency(self):
+        self.assertContains(self.response, '\u2212R$ 40,00')
+        self.assertContains(self.response, '€ 4.319,60', count=2)
+        self.assertContains(self.response, '+€ 3.500,00', count=2)
+        self.assertContains(self.response, '\u2212€ 180,40', count=2)
+        self.assertContains(self.response, '+€ 3.319,60')
+        self.assertContains(self.response, '\u2212R$ 640,00', count=3)
+
+    def test_currencies_without_accounts_are_not_shown(self):
+        self.assertNotContains(self.response, 'US$')
+        self.assertNotContains(self.response, '£')
+
+    def test_hidden_values_keep_currency_symbols(self):
+        self.client.post(reverse('toggle_balances'))
+        response = self.client.get(self.url)
+        # Total balance, result, income and expense per currency plus
+        # the two account balances.
+        self.assertContains(response, 'R$ ••••••', count=5)
+        self.assertContains(response, '€ ••••••', count=5)
+        self.assertNotContains(response, '4.319,60')

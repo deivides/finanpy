@@ -9,10 +9,11 @@ class AccountAdmin(admin.ModelAdmin):
         'name',
         'bank_name',
         'account_type',
+        'currency',
         'initial_balance',
         'user',
     )
-    list_filter = ('account_type',)
+    list_filter = ('account_type', 'currency')
     list_select_related = ('user',)
     search_fields = ('name', 'bank_name', 'user__email')
     readonly_fields = ('created_at', 'updated_at')

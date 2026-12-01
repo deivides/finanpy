@@ -1,4 +1,5 @@
 {% extends 'base_app.html' %}
+{% load money %}
 
 {% block title %}Transações | Finanpy{% endblock %}
 
@@ -35,24 +36,28 @@
     </div>
   </form>
 
-  {# Totais de todo o resultado filtrado (não só da página atual). #}
+  {# Totais de todo o resultado filtrado (não só da página atual), uma linha por moeda. #}
   <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
     <section class="card" aria-labelledby="total-income-title">
       <h2 id="total-income-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">Entradas</h2>
-      {# Valor zero fica neutro (slate-100, sem sinal). #}
-      {% if total_income %}
-        <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-emerald-400">+R$ {{ total_income|floatformat:"2g" }}</p>
-      {% else %}
-        <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100">R$ {{ total_income|floatformat:"2g" }}</p>
-      {% endif %}
+      {% for row in currency_totals %}
+        {# Valor zero fica neutro (slate-100, sem sinal). #}
+        {% if row.income %}
+          <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-emerald-400">+{{ row.income|money:row.currency }}</p>
+        {% else %}
+          <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100">{{ row.income|money:row.currency }}</p>
+        {% endif %}
+      {% endfor %}
     </section>
     <section class="card" aria-labelledby="total-expense-title">
       <h2 id="total-expense-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">Saídas</h2>
-      {% if total_expense %}
-        <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-rose-400">−R$ {{ total_expense|floatformat:"2g" }}</p>
-      {% else %}
-        <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100">R$ {{ total_expense|floatformat:"2g" }}</p>
-      {% endif %}
+      {% for row in currency_totals %}
+        {% if row.expense %}
+          <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-rose-400">−{{ row.expense|money:row.currency }}</p>
+        {% else %}
+          <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100">{{ row.expense|money:row.currency }}</p>
+        {% endif %}
+      {% endfor %}
     </section>
   </div>
 
@@ -88,9 +93,9 @@
               <td class="hidden min-w-28 wrap-anywhere xl:table-cell">{{ transaction.account.name }}</td>
               <td class="whitespace-nowrap px-2 text-right font-semibold tabular-nums sm:px-4">
                 {% if transaction.transaction_type == 'income' %}
-                  <span class="text-emerald-400">+R$ {{ transaction.amount|floatformat:"2g" }}</span>
+                  <span class="text-emerald-400">+{{ transaction.amount|money:transaction.account.currency }}</span>
                 {% else %}
-                  <span class="text-rose-400">−R$ {{ transaction.amount|floatformat:"2g" }}</span>
+                  <span class="text-rose-400">−{{ transaction.amount|money:transaction.account.currency }}</span>
                 {% endif %}
                 <span class="sr-only">({{ transaction.get_transaction_type_display }})</span>
               </td>
