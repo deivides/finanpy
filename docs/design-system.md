@@ -115,6 +115,7 @@ When a required select has no options (for example, "Nova transação" with no a
 
 - **Public navbar** (`components/_navbar_public.html`): gradient logo on the left; "Entrar" (`btn-ghost`) and "Cadastre-se" (`btn-secondary`) on the right. Logged-in users see only "Ir para o dashboard" (`btn-secondary`).
 - **Sidebar** (`components/_sidebar.html`): menu items use `nav-link`; the current page uses `nav-link-active`, based on `request.resolver_match.url_name`. "Sair" is a POST form at the bottom.
+- **Language switcher** (`components/_language_switcher.html`): compact segmented control with "PT" and "EN" submit buttons in a POST form that sends `next` (current URL). In the sidebar footer, above "Sair", it posts to `language_update` (saved in the profile); in the public navbar (left of "Entrar") and centered below the card on login and sign up, it posts to `set_language` (cookie). The active language uses `bg-slate-800 text-white` and `aria-current="true"`; the other uses `text-slate-400 hover:text-white`. Each button has `lang` and an `aria-label` with the full language name. It never uses `btn-primary`. `<html lang>` follows the active language.
 
 ## Messages
 
@@ -144,6 +145,6 @@ Colors follow `message.level_tag`:
 - Expenses in `text-rose-400` with a `−` prefix.
 - Always `tabular-nums`.
 - A total that is exactly zero (month income/expenses, filtered totals, month result) is neutral: `R$ 0,00` with no sign, in `text-slate-100` (or the inherited white on the balance card).
-- Every amount goes through the `money` filter (`{% load money %}`, then `{{ value|money:account.currency }}`). It adds the symbol of the account currency (`R$`, `€`, `US$`, `£`), formats the number in pt-BR (`€ 1.234,56`) and puts `−` before negative values (`−€ 50,00`). The `+`/`−` prefixes of income and expense rows stay in the template, because those amounts are always positive. Never write `R$` by hand in a template.
+- Every amount goes through the `money` filter (`{% load money %}`, then `{{ value|money:account.currency }}`). It adds the symbol of the account currency (`R$`, `€`, `US$`, `£`), formats the number in the active language (`€ 1.234,56` in pt-BR, `€ 1,234.56` in en-GB) and puts `−` before negative values (`−€ 50,00`). The `+`/`−` prefixes of income and expense rows stay in the template, because those amounts are always positive. Never write `R$` by hand in a template.
 - Amounts of different currencies are never summed. Totals (dashboard cards, filtered totals) show one line per currency of the user's accounts, in `Currency` order (BRL, EUR, USD, GBP), built by `core/currency.py`. The account list shows the currency code as a second `badge-neutral` next to the account type.
 - A "Ver todas" action above a table is a compact `btn-ghost` (`px-3 py-1.5`) with `-mr-3`, so its text lines up with the right edge of the "Valor" column while the focus ring stays whole.

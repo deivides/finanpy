@@ -1,5 +1,8 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+DEFAULT_TIMEZONE = 'America/Sao_Paulo'
 
 
 class Profile(models.Model):
@@ -7,17 +10,30 @@ class Profile(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='profile',
-        verbose_name='usuário',
+        verbose_name=_('usuário'),
     )
-    phone = models.CharField('telefone', max_length=20, blank=True)
-    birth_date = models.DateField('data de nascimento', null=True, blank=True)
-    hide_balances = models.BooleanField('ocultar saldos', default=False)
-    created_at = models.DateTimeField('criado em', auto_now_add=True)
-    updated_at = models.DateTimeField('atualizado em', auto_now=True)
+    phone = models.CharField(_('telefone'), max_length=20, blank=True)
+    birth_date = models.DateField(
+        _('data de nascimento'), null=True, blank=True,
+    )
+    hide_balances = models.BooleanField(_('ocultar saldos'), default=False)
+    # Interface language (PRD RF38) and time zone (RF41). The time zone is
+    # an IANA name validated by ProfileForm against zoneinfo.
+    language = models.CharField(
+        _('idioma'),
+        max_length=10,
+        choices=settings.LANGUAGES,
+        default=settings.LANGUAGE_CODE,
+    )
+    timezone = models.CharField(
+        _('fuso horário'), max_length=64, default=DEFAULT_TIMEZONE,
+    )
+    created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 
     class Meta:
-        verbose_name = 'perfil'
-        verbose_name_plural = 'perfis'
+        verbose_name = _('perfil')
+        verbose_name_plural = _('perfis')
 
     def __str__(self):
         return f'Perfil de {self.user}'

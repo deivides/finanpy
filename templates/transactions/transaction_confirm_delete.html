@@ -1,25 +1,26 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 {% load money %}
 
-{% block title %}Excluir transação | Finanpy{% endblock %}
+{% block title %}{% translate 'Excluir transação' %} | Finanpy{% endblock %}
 
 {% block content %}
   {% url 'transaction_list' as transaction_list_url %}
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="min-w-0">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">Excluir transação</h1>
-      <p class="mt-1 text-sm md:text-base text-slate-400">Esta ação não pode ser desfeita.</p>
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Excluir transação' %}</h1>
+      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Esta ação não pode ser desfeita.' %}</p>
     </div>
   </div>
 
   <div class="card max-w-xl">
     <form method="post" class="space-y-5">
       {% csrf_token %}
-      <p class="break-words text-sm md:text-base text-slate-300">Tem certeza de que deseja excluir a transação <strong class="font-semibold text-slate-100">{{ object.description }}</strong>?</p>
+      <p class="break-words text-sm md:text-base text-slate-300">{% blocktranslate with description=object.description %}Tem certeza de que deseja excluir a transação <strong class="font-semibold text-slate-100">{{ description }}</strong>?{% endblocktranslate %}</p>
 
       <dl class="grid grid-cols-2 gap-4 rounded-xl border border-slate-800 bg-slate-800/40 p-4">
         <div>
-          <dt class="text-xs text-slate-400">Valor</dt>
+          <dt class="text-xs text-slate-400">{% translate 'Valor' %}</dt>
           <dd class="mt-0.5 font-semibold tabular-nums">
             {% if object.transaction_type == 'income' %}
               <span class="text-emerald-400">+{{ object.amount|money:object.account.currency }}</span>
@@ -30,18 +31,18 @@
           </dd>
         </div>
         <div>
-          <dt class="text-xs text-slate-400">Data</dt>
-          <dd class="mt-0.5 font-semibold tabular-nums text-slate-100">{{ object.date|date:"d/m/Y" }}</dd>
+          <dt class="text-xs text-slate-400">{% translate 'Data' %}</dt>
+          <dd class="mt-0.5 font-semibold tabular-nums text-slate-100">{{ object.date|date:"SHORT_DATE_FORMAT" }}</dd>
         </div>
       </dl>
 
       <div class="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-300 ring-1 ring-amber-500/30" role="note">
-        O saldo da conta {{ object.account.name }} será recalculado sem esta transação.
+        {% blocktranslate with account=object.account.name %}O saldo da conta {{ account }} será recalculado sem esta transação.{% endblocktranslate %}
       </div>
 
       <div class="flex justify-end gap-3">
-        <a href="{{ transaction_list_url }}" class="btn-secondary">Cancelar</a>
-        <button type="submit" class="btn-danger">Excluir</button>
+        <a href="{{ transaction_list_url }}" class="btn-secondary">{% translate 'Cancelar' %}</a>
+        <button type="submit" class="btn-danger">{% translate 'Excluir' %}</button>
       </div>
     </form>
   </div>

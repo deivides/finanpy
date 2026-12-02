@@ -2,7 +2,13 @@ from django.contrib.auth import login
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils.translation import (
+    get_language,
+    get_supported_language_variant,
+)
 from django.views.generic import CreateView
+
+from profiles.models import Profile
 
 from .forms import LoginForm, SignUpForm
 
@@ -19,6 +25,11 @@ class SignUpView(CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        # The profile (created by the signal) starts in the language the
+        # visitor was using: cookie or Accept-Language (PRD RF40).
+        Profile.objects.filter(user=self.object).update(
+            language=get_supported_language_variant(get_language()),
+        )
         login(self.request, self.object)
         return response
 

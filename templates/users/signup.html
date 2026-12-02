@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Crie sua conta | Finanpy{% endblock %}
+{% block title %}{% translate 'Crie sua conta' %} | Finanpy{% endblock %}
 
 {% block body %}
   {% url 'home' as home_url %}
@@ -14,8 +15,8 @@
 
       <div class="card space-y-6">
         <div class="space-y-1 text-center">
-          <h1 class="text-2xl md:text-3xl font-bold text-slate-100">Crie sua conta</h1>
-          <p class="text-sm md:text-base text-slate-400">Comece a organizar suas finanças em poucos minutos.</p>
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Crie sua conta' %}</h1>
+          <p class="text-sm md:text-base text-slate-400">{% translate 'Comece a organizar suas finanças em poucos minutos.' %}</p>
         </div>
 
         {% include 'components/_messages.html' %}
@@ -32,13 +33,17 @@
           {% include 'components/_form_field.html' with field=form.password1 %}
           {% include 'components/_form_field.html' with field=form.password2 %}
 
-          <button type="submit" class="btn-primary w-full">Cadastrar</button>
+          <button type="submit" class="btn-primary w-full">{% translate 'Cadastrar' %}</button>
         </form>
 
         <p class="border-t border-slate-800 pt-5 text-center text-sm text-slate-400">
-          Já tem conta?
-          <a href="{{ login_url }}" class="rounded font-medium text-cyan-400 hover:text-cyan-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900">Entrar</a>
+          {% translate 'Já tem conta?' %}
+          <a href="{{ login_url }}" class="rounded font-medium text-cyan-400 hover:text-cyan-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900">{% translate 'Entrar' %}</a>
         </p>
+      </div>
+      {# Seletor de idioma (PRD RF40): estas telas não têm a navbar pública. #}
+      <div class="mt-6 flex justify-center">
+        {% include 'components/_language_switcher.html' %}
       </div>
     </main>
   </div>

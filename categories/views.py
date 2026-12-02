@@ -4,6 +4,7 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import RestrictedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from core.views import UserFormKwargsMixin, UserQuerySetMixin
@@ -36,7 +37,7 @@ class CategoryCreateView(
     form_class = CategoryForm
     template_name = 'categories/category_form.html'
     success_url = reverse_lazy('category_list')
-    success_message = 'Categoria criada com sucesso.'
+    success_message = _('Categoria criada com sucesso.')
 
     def form_valid(self, form):
         form.instance.user = self.request.user
@@ -54,7 +55,7 @@ class CategoryUpdateView(
     form_class = CategoryForm
     template_name = 'categories/category_form.html'
     success_url = reverse_lazy('category_list')
-    success_message = 'Categoria atualizada com sucesso.'
+    success_message = _('Categoria atualizada com sucesso.')
 
 
 class CategoryDeleteView(LoginRequiredMixin, UserQuerySetMixin, DeleteView):
@@ -72,8 +73,8 @@ class CategoryDeleteView(LoginRequiredMixin, UserQuerySetMixin, DeleteView):
         except RestrictedError:
             messages.error(
                 self.request,
-                'Esta categoria possui transações e não pode ser excluída.',
+                _('Esta categoria possui transações e não pode ser excluída.'),
             )
             return redirect('category_list')
-        messages.success(self.request, 'Categoria excluída com sucesso.')
+        messages.success(self.request, _('Categoria excluída com sucesso.'))
         return response

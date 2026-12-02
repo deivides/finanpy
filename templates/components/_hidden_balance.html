@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load money %}
 {# Valor mascarado. Cor neutra (sem emerald/rose/sinal) para não revelar o valor. `classes` = classes do <p>; `currency` = código ISO da moeda (padrão BRL); `label` = texto para leitores de tela. #}
-<p class="{{ classes }}"><span aria-hidden="true">{{ currency|currency_symbol }} ••••••</span><span class="sr-only">{{ label|default:'Saldo oculto' }}</span></p>
+<p class="{{ classes }}"><span aria-hidden="true">{{ currency|currency_symbol }} ••••••</span><span class="sr-only">{% if label %}{{ label }}{% else %}{% translate 'Saldo oculto' %}{% endif %}</span></p>

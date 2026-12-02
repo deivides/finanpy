@@ -1,6 +1,7 @@
 import datetime
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.db.models.signals import post_save
@@ -34,6 +35,8 @@ def profile_data(**overrides):
         'last_name': 'Souza',
         'phone': '(11) 98888-7777',
         'birth_date': '1990-05-20',
+        'language': 'pt-br',
+        'timezone': 'America/Sao_Paulo',
     }
     data.update(overrides)
     return data
@@ -133,11 +136,21 @@ class ProfileFormTests(TestCase):
         )
 
     def test_profile_form_fields_are_optional(self):
-        form = ProfileForm(data={'phone': '', 'birth_date': ''})
+        # Phone and birth date are optional; language and time zone are
+        # preferences with a value always selected.
+        form = ProfileForm(data={
+            'phone': '',
+            'birth_date': '',
+            'language': 'pt-br',
+            'timezone': 'America/Sao_Paulo',
+        })
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_profile_form_does_not_expose_user(self):
-        self.assertEqual(list(ProfileForm().fields), ['phone', 'birth_date'])
+        self.assertEqual(
+            list(ProfileForm().fields),
+            ['phone', 'birth_date', 'language', 'timezone'],
+        )
 
     def test_profile_form_rejects_invalid_date(self):
         form = ProfileForm(data={'phone': '', 'birth_date': '2023-02-30'})
@@ -561,3 +574,140 @@ class BalanceVisibilityToggleViewTests(TestCase):
         self.assertContains(response, '456,20', count=1)
         self.assertNotContains(response, '332,90')
         self.assertContains(response, 'Valor oculto', count=3)
+
+
+class LanguageUpdateViewTests(TestCase):
+    """Sidebar language switcher (PRD RF38, RF39)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.url = reverse('language_update')
+        cls.user = create_user()
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def language(self, user=None):
+        return Profile.objects.get(user=user or self.user).language
+
+    def test_profile_starts_in_portuguese_and_sao_paulo(self):
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.language, 'pt-br')
+        self.assertEqual(profile.timezone, 'America/Sao_Paulo')
+
+    def test_post_saves_language_and_cookie(self):
+        next_url = reverse('account_list')
+        response = self.client.post(
+            self.url, {'language': 'en-gb', 'next': next_url},
+        )
+        self.assertRedirects(
+            response, next_url, fetch_redirect_response=False,
+        )
+        self.assertEqual(self.language(), 'en-gb')
+        cookie = response.cookies[settings.LANGUAGE_COOKIE_NAME]
+        self.assertEqual(cookie.value, 'en-gb')
+
+    def test_unknown_language_changes_nothing(self):
+        response = self.client.post(self.url, {'language': 'de'})
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertEqual(self.language(), 'pt-br')
+        self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
+
+    def test_get_is_not_allowed(self):
+        response = self.client.get(self.url, {'language': 'en-gb'})
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(self.language(), 'pt-br')
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        self.client.logout()
+        response = self.client.post(self.url, {'language': 'en-gb'})
+        self.assertRedirects(
+            response,
+            f'{reverse("login")}?next={self.url}',
+            fetch_redirect_response=False,
+        )
+
+    def test_external_next_url_falls_back_to_dashboard(self):
+        response = self.client.post(
+            self.url,
+            {'language': 'en-gb', 'next': 'https://evil.example.com/'},
+        )
+        self.assertRedirects(
+            response, reverse('dashboard'), fetch_redirect_response=False,
+        )
+
+    def test_creates_profile_when_missing(self):
+        Profile.objects.filter(user=self.user).delete()
+        self.client.post(self.url, {'language': 'en-gb'})
+        self.assertEqual(self.language(), 'en-gb')
+
+    def test_only_changes_own_profile(self):
+        other = create_user(email='joao@example.com')
+        self.client.post(self.url, {'language': 'en-gb'})
+        self.assertEqual(self.language(other), 'pt-br')
+
+    def test_sidebar_switcher_posts_to_profile_language(self):
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, f'action="{self.url}"')
+        self.assertContains(response, 'aria-label="English (UK)"')
+        self.assertContains(response, 'aria-label="Português (Brasil)"')
+        self.assertContains(response, 'aria-current="true">PT</button>')
+
+    def test_public_switcher_posts_to_set_language(self):
+        self.client.logout()
+        for name in ('home', 'login', 'signup'):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(
+                    response, f'action="{reverse("set_language")}"',
+                )
+
+
+class ProfilePreferencesTests(TestCase):
+    """Language and time zone in the profile form (PRD RF38, RF41)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.url = reverse('profile')
+        cls.user = create_user()
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def test_saves_language_and_time_zone(self):
+        response = self.client.post(
+            self.url,
+            profile_data(language='en-gb', timezone='Europe/Dublin'),
+        )
+        self.assertRedirects(response, self.url)
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.language, 'en-gb')
+        self.assertEqual(profile.timezone, 'Europe/Dublin')
+        cookie = response.cookies[settings.LANGUAGE_COOKIE_NAME]
+        self.assertEqual(cookie.value, 'en-gb')
+
+    def test_rejects_unknown_language_and_time_zone(self):
+        form = ProfileForm(data={
+            'phone': '',
+            'birth_date': '',
+            'language': 'de',
+            'timezone': 'Mars/Olympus_Mons',
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('language', form.errors)
+        self.assertIn('timezone', form.errors)
+
+    def test_time_zone_choices_are_sorted_iana_names(self):
+        field = ProfileForm().fields['timezone']
+        names = [value for value, _label in field.choices]
+        self.assertEqual(names, sorted(names))
+        for name in ('America/Sao_Paulo', 'Europe/Dublin', 'UTC'):
+            self.assertIn(name, names)
+
+    def test_form_shows_preferences_section(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Preferências')
+        self.assertContains(response, 'name="language"')
+        self.assertContains(
+            response, '<option value="America/Sao_Paulo" selected>',
+        )

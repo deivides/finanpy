@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.formats import date_format
 from django.views.generic import TemplateView
 
 from accounts.models import Account
@@ -37,6 +38,17 @@ class UserFormKwargsMixin:
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
         return kwargs
+
+
+def month_label(day):
+    """Month and year in the active language: 'dezembro de 2026' in pt-br
+    (month names are lowercase in Portuguese sentences) and
+    'December 2026' in English.
+    """
+    label = date_format(day, 'YEAR_MONTH_FORMAT')
+    if translation.get_language().startswith('pt'):
+        return label.lower()
+    return label
 
 
 class BalanceVisibilityMixin:
@@ -96,6 +108,7 @@ class DashboardView(LoginRequiredMixin, BalanceVisibilityMixin, TemplateView):
             })
 
         context['today'] = today
+        context['month_label'] = month_label(today)
         context['accounts'] = accounts
         context['currency_totals'] = currency_totals
         context['recent_transactions'] = transactions.select_related(

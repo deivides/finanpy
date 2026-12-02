@@ -1,3 +1,4 @@
+{% load i18n %}
 {% comment %}
   Item da lista de categorias. Uso dentro de um <ul>: {% include 'categories/_category_item.html' %} (lê "category" do contexto).
   Nome + badge ficam em uma linha e as ações abaixo; só a partir de xl (colunas largas o bastante) tudo fica em uma linha.
@@ -9,7 +10,7 @@
     <span class="shrink-0 {% if category.category_type == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ category.get_category_type_display }}</span>
   </div>
   <div class="flex shrink-0 justify-end gap-2">
-    <a href="{% url 'category_update' category.pk %}" class="btn-ghost" aria-label="Editar categoria {{ category.name }}">Editar</a>
-    <a href="{% url 'category_delete' category.pk %}" class="btn-danger" aria-label="Excluir categoria {{ category.name }}">Excluir</a>
+    <a href="{% url 'category_update' category.pk %}" class="btn-ghost" aria-label="{% blocktranslate with name=category.name %}Editar categoria {{ name }}{% endblocktranslate %}">{% translate 'Editar' %}</a>
+    <a href="{% url 'category_delete' category.pk %}" class="btn-danger" aria-label="{% blocktranslate with name=category.name %}Excluir categoria {{ name }}{% endblocktranslate %}">{% translate 'Excluir' %}</a>
   </div>
 </li>

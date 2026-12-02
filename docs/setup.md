@@ -60,6 +60,20 @@ coverage run manage.py test
 coverage report -m
 ```
 
+## Translations (gettext)
+
+Portuguese is the source language of every text; English (`en-gb`) is a translation in `locale/en_GB/LC_MESSAGES/django.po`, compiled to `django.mo`. Both files are versioned. `makemessages` and `compilemessages` need the GNU gettext tools, a development tool that is not listed in `requirements.txt`:
+
+- Windows: install the "gettext-iconv-windows" package (by mlocati; it goes to `C:\Program Files\gettext-iconv\bin`) and open a new terminal so `msgfmt` is on the `PATH`.
+- Linux: `sudo apt install gettext`. macOS: `brew install gettext`.
+
+```bash
+python manage.py makemessages -l en_GB --ignore=.venv   # extract the marked texts into the .po
+python manage.py compilemessages --ignore=.venv         # compile the .po into the .mo
+```
+
+After changing or adding a text, run `makemessages`, translate the new `msgid` entries in the `.po` and run `compilemessages`. Commit both the `.po` and the `.mo` (the `.gitignore` ignores `*.mo` except under `locale/`). Without the `.mo`, the English pages show the Portuguese texts.
+
 ## Lint (PEP 8)
 
 `ruff` is a development tool and is not listed in `requirements.txt`. The configuration is in `ruff.toml` at the project root (line length 79, rules `E`, `W`, `F`, `I` and `Q` with single quotes).
@@ -80,6 +94,8 @@ ruff check .
 | `coverage run manage.py test` | Run the tests and measure coverage |
 | `coverage report -m` | Show the coverage report with the missing lines |
 | `ruff check .` | Check PEP 8, imports and quotes |
+| `python manage.py makemessages -l en_GB --ignore=.venv` | Update the English translation file |
+| `python manage.py compilemessages --ignore=.venv` | Compile the translations |
 | `pip freeze > requirements.txt` | Update the dependency list (do not include `ruff` or `coverage`) |
 
 ## Files ignored by git

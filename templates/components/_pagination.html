@@ -1,21 +1,22 @@
+{% load i18n %}
 {% comment %}
   Paginação (PRD 9.9). Usa page_obj/is_paginated do ListView. {% querystring %} parte de
   request.GET, troca só o parâmetro "page" e mantém os filtros (ex.: ?month=2026-01&type=income).
 {% endcomment %}
 {% if is_paginated and page_obj.paginator.num_pages > 1 %}
-  <nav class="mt-6 flex items-center justify-between gap-3" aria-label="Paginação">
+  <nav class="mt-6 flex items-center justify-between gap-3" aria-label="{% translate 'Paginação' %}">
     {% if page_obj.has_previous %}
-      <a href="{% querystring page=page_obj.previous_page_number %}" class="btn-secondary" rel="prev">Anterior</a>
+      <a href="{% querystring page=page_obj.previous_page_number %}" class="btn-secondary" rel="prev">{% translate 'Anterior' %}</a>
     {% else %}
-      <span class="btn-secondary pointer-events-none opacity-50" aria-disabled="true">Anterior</span>
+      <span class="btn-secondary pointer-events-none opacity-50" aria-disabled="true">{% translate 'Anterior' %}</span>
     {% endif %}
 
-    <p class="text-sm text-slate-400 tabular-nums" aria-current="page">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</p>
+    <p class="text-sm text-slate-400 tabular-nums" aria-current="page">{% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Página {{ number }} de {{ total }}{% endblocktranslate %}</p>
 
     {% if page_obj.has_next %}
-      <a href="{% querystring page=page_obj.next_page_number %}" class="btn-secondary" rel="next">Próxima</a>
+      <a href="{% querystring page=page_obj.next_page_number %}" class="btn-secondary" rel="next">{% translate 'Próxima' %}</a>
     {% else %}
-      <span class="btn-secondary pointer-events-none opacity-50" aria-disabled="true">Próxima</span>
+      <span class="btn-secondary pointer-events-none opacity-50" aria-disabled="true">{% translate 'Próxima' %}</span>
     {% endif %}
   </nav>
 {% endif %}

@@ -27,5 +27,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('categories/', include('categories.urls')),
     path('transactions/', include('transactions.urls')),
+    # set_language (POST), used by the public navbar language switcher.
+    path('i18n/', include('django.conf.urls.i18n')),
     path('admin/', admin.site.urls),
 ]

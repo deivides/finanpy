@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from core.currency import (
@@ -83,7 +84,7 @@ class TransactionCreateView(
     form_class = TransactionForm
     template_name = 'transactions/transaction_form.html'
     success_url = reverse_lazy('transaction_list')
-    success_message = 'Transação criada com sucesso.'
+    success_message = _('Transação criada com sucesso.')
 
     def form_valid(self, form):
         form.instance.user = self.request.user
@@ -101,7 +102,7 @@ class TransactionUpdateView(
     form_class = TransactionForm
     template_name = 'transactions/transaction_form.html'
     success_url = reverse_lazy('transaction_list')
-    success_message = 'Transação atualizada com sucesso.'
+    success_message = _('Transação atualizada com sucesso.')
 
 
 class TransactionDeleteView(LoginRequiredMixin, UserQuerySetMixin, DeleteView):
@@ -111,5 +112,5 @@ class TransactionDeleteView(LoginRequiredMixin, UserQuerySetMixin, DeleteView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, 'Transação excluída com sucesso.')
+        messages.success(self.request, _('Transação excluída com sucesso.'))
         return response

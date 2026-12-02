@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Account
 from categories.models import Category
@@ -7,7 +8,7 @@ from core.forms import StyledFormMixin
 from .models import Transaction
 
 CATEGORY_TYPE_MISMATCH_MESSAGE = (
-    'A categoria selecionada não corresponde ao tipo da transação.'
+    _('A categoria selecionada não corresponde ao tipo da transação.')
 )
 
 # Limits of DecimalField(max_digits=12, decimal_places=2). The amount is
@@ -48,8 +49,8 @@ class TransactionForm(StyledFormMixin, forms.ModelForm):
             categories = Category.objects.filter(user=user)
         self.fields['account'].queryset = accounts
         self.fields['category'].queryset = categories
-        self.fields['account'].empty_label = 'Selecione uma conta'
-        self.fields['category'].empty_label = 'Selecione uma categoria'
+        self.fields['account'].empty_label = _('Selecione uma conta')
+        self.fields['category'].empty_label = _('Selecione uma categoria')
         self.fields['amount'].widget.attrs.update(
             {'min': AMOUNT_MIN, 'max': AMOUNT_MAX, 'step': '0.01'}
         )
@@ -69,12 +70,12 @@ class TransactionForm(StyledFormMixin, forms.ModelForm):
             'category': CategoryChoiceField,
         }
         labels = {
-            'description': 'Descrição',
-            'amount': 'Valor',
-            'transaction_type': 'Tipo',
-            'date': 'Data',
-            'account': 'Conta',
-            'category': 'Categoria',
+            'description': _('Descrição'),
+            'amount': _('Valor'),
+            'transaction_type': _('Tipo'),
+            'date': _('Data'),
+            'account': _('Conta'),
+            'category': _('Categoria'),
         }
         widgets = {
             'date': forms.DateInput(

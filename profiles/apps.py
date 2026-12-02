@@ -1,9 +1,10 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class ProfilesConfig(AppConfig):
     name = 'profiles'
-    verbose_name = 'Perfis'
+    verbose_name = _('Perfis')
 
     def ready(self):
         from . import signals  # noqa: F401

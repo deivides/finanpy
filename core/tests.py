@@ -1,15 +1,22 @@
 import datetime
+import re
 from decimal import Decimal
+from unittest import mock
+from zoneinfo import ZoneInfo
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.formats import date_format
 
 from accounts.models import Account, AccountType, Currency
 from categories.models import Category, CategoryType
 from core.forms import BLANK_CHOICE_LABEL, CHECKBOX_CLASS, StyledFormMixin
+from core.views import month_label
+from profiles.models import Profile
 from transactions.models import Transaction
 
 User = get_user_model()
@@ -680,3 +687,298 @@ class DashboardMultiCurrencyTests(TestCase):
         self.assertContains(response, 'R$ ••••••', count=5)
         self.assertContains(response, '€ ••••••', count=5)
         self.assertNotContains(response, '4.319,60')
+
+
+class UserPreferencesMiddlewareTests(TestCase):
+    """Language and time zone (PRD RF38, RF40, RF41, RF42)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.home_url = reverse('home')
+        cls.dashboard_url = reverse('dashboard')
+        cls.user = create_user()
+
+    def set_profile(self, **fields):
+        Profile.objects.filter(user=self.user).update(**fields)
+
+    def html_lang(self, response):
+        return re.search(r'<html lang="([^"]+)"', response.content.decode())[1]
+
+    def test_visitor_without_preference_gets_portuguese(self):
+        response = self.client.get(self.home_url)
+        self.assertEqual(self.html_lang(response), 'pt-br')
+
+    def test_visitor_follows_accept_language(self):
+        for header in ('en-GB', 'en-US,en;q=0.9', 'en'):
+            with self.subTest(header=header):
+                response = self.client.get(
+                    self.home_url, HTTP_ACCEPT_LANGUAGE=header,
+                )
+                self.assertEqual(self.html_lang(response), 'en-gb')
+                self.assertEqual(response['Content-Language'], 'en-gb')
+
+    def test_visitor_with_unsupported_language_gets_portuguese(self):
+        response = self.client.get(self.home_url, HTTP_ACCEPT_LANGUAGE='de')
+        self.assertEqual(self.html_lang(response), 'pt-br')
+
+    def test_visitor_language_cookie_wins_over_accept_language(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en-gb'
+        response = self.client.get(self.home_url, HTTP_ACCEPT_LANGUAGE='pt')
+        self.assertEqual(self.html_lang(response), 'en-gb')
+
+    def test_profile_language_wins_over_browser_and_cookie(self):
+        self.set_profile(language='en-gb')
+        self.client.force_login(self.user)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'pt-br'
+        response = self.client.get(
+            self.dashboard_url, HTTP_ACCEPT_LANGUAGE='pt-BR',
+        )
+        self.assertEqual(self.html_lang(response), 'en-gb')
+
+        self.set_profile(language='pt-br')
+        response = self.client.get(
+            self.dashboard_url, HTTP_ACCEPT_LANGUAGE='en',
+        )
+        self.assertEqual(self.html_lang(response), 'pt-br')
+
+    def test_user_without_profile_follows_browser(self):
+        Profile.objects.filter(user=self.user).delete()
+        self.client.force_login(self.user)
+        response = self.client.get(
+            self.dashboard_url, HTTP_ACCEPT_LANGUAGE='en',
+        )
+        self.assertEqual(self.html_lang(response), 'en-gb')
+        self.assertEqual(
+            response.context['today'],
+            timezone.localdate(timezone=ZoneInfo(settings.TIME_ZONE)),
+        )
+
+    def test_numbers_and_month_follow_the_language(self):
+        create_account(
+            self.user,
+            name='AIB',
+            currency=Currency.EUR,
+            initial_balance=Decimal('1234.56'),
+        )
+        self.client.force_login(self.user)
+        month = month_dates()['today']
+
+        response = self.client.get(self.dashboard_url)
+        self.assertContains(response, '€ 1.234,56')
+        with translation.override('pt-br'):
+            self.assertContains(
+                response, date_format(month, 'YEAR_MONTH_FORMAT').lower(),
+            )
+
+        self.set_profile(language='en-gb')
+        response = self.client.get(self.dashboard_url)
+        self.assertContains(response, '€ 1,234.56')
+        self.assertNotContains(response, '1.234,56')
+        with translation.override('en-gb'):
+            self.assertContains(
+                response, date_format(month, 'YEAR_MONTH_FORMAT'),
+            )
+
+    def test_dates_are_day_first_in_both_languages(self):
+        account = create_account(self.user)
+        category = create_category(self.user)
+        create_transaction(
+            account, category, date=datetime.date(2026, 1, 5),
+        )
+        self.client.force_login(self.user)
+        url = reverse('transaction_list')
+        for language in ('pt-br', 'en-gb'):
+            with self.subTest(language=language):
+                self.set_profile(language=language)
+                response = self.client.get(url)
+                self.assertContains(response, '05/01/2026')
+                self.assertNotContains(response, '01/05/2026')
+
+    def test_time_zone_defines_today_and_current_month(self):
+        account = create_account(self.user)
+        category = create_category(self.user)
+        create_transaction(
+            account,
+            category,
+            Decimal('10.00'),
+            date=datetime.date(2026, 12, 1),
+        )
+        # 30/11 12:00 UTC: still 30/11 in Sao Paulo, already 01/12 in
+        # Auckland.
+        instant = datetime.datetime(
+            2026, 11, 30, 12, 0, tzinfo=datetime.timezone.utc,
+        )
+        self.client.force_login(self.user)
+        with mock.patch('django.utils.timezone.now', return_value=instant):
+            response = self.client.get(self.dashboard_url)
+            self.assertEqual(
+                response.context['today'], datetime.date(2026, 11, 30),
+            )
+            totals = single_currency_totals(response.context)
+            self.assertEqual(totals['income'], Decimal('0'))
+
+            self.set_profile(timezone='Pacific/Auckland')
+            response = self.client.get(self.dashboard_url)
+            self.assertEqual(
+                response.context['today'], datetime.date(2026, 12, 1),
+            )
+            totals = single_currency_totals(response.context)
+            self.assertEqual(totals['income'], Decimal('10.00'))
+
+            # The new transaction form starts on the user's "today".
+            response = self.client.get(reverse('transaction_create'))
+            self.assertContains(response, 'value="2026-12-01"')
+
+    def test_preferences_do_not_leak_after_the_response(self):
+        self.set_profile(language='en-gb', timezone='Pacific/Auckland')
+        self.client.force_login(self.user)
+        response = self.client.get(self.dashboard_url)
+        self.assertEqual(response['Content-Language'], 'en-gb')
+        self.assertEqual(translation.get_language(), settings.LANGUAGE_CODE)
+        self.assertEqual(
+            timezone.get_current_timezone_name(), settings.TIME_ZONE,
+        )
+
+    def test_unknown_time_zone_falls_back_to_default(self):
+        self.set_profile(timezone='Mars/Olympus_Mons')
+        self.client.force_login(self.user)
+        response = self.client.get(self.dashboard_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context['today'],
+            timezone.localdate(timezone=ZoneInfo(settings.TIME_ZONE)),
+        )
+
+
+class MonthLabelTests(SimpleTestCase):
+    def test_month_label_per_language(self):
+        day = datetime.date(2026, 12, 2)
+        with translation.override('pt-br'):
+            self.assertEqual(month_label(day), 'dezembro de 2026')
+        with translation.override('en-gb'):
+            self.assertEqual(month_label(day), 'December 2026')
+
+
+# Portuguese marks that must not appear in an English page: accented
+# letters and common words of the interface.
+PORTUGUESE_PATTERN = re.compile(
+    r'[ãõçáéíóúâêôà]|\b(?:de|da|do|uma|conta|contas|saldo|nova|novo|'
+    r'excluir|editar|salvar|cancelar|entrar|sair|entradas|saídas)\b',
+    re.IGNORECASE,
+)
+
+
+def visible_text(html):
+    """Visible text plus the accessible attributes of a page, without the
+    language switcher's Portuguese option and the IANA time zone names
+    (such as 'Africa/Porto-Novo').
+    """
+    html = re.sub(r'<(script|style)\b.*?</\1>', ' ', html, flags=re.S)
+    html = re.sub(
+        r'<select name="timezone".*?</select>', ' ', html, flags=re.S,
+    )
+    html = html.replace('Português (Brasil)', ' ')
+    attributes = re.findall(
+        r'(?:aria-label|title|placeholder|alt)="([^"]*)"', html,
+    )
+    text = re.sub(r'<[^>]+>', ' ', html)
+    return ' '.join([text, *attributes])
+
+
+class EnglishPagesTests(TestCase):
+    """Main pages in en-gb (PRD RF38, RF39, RF43; task 12.8.3)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user(first_name='Mary')
+        Profile.objects.filter(user=cls.user).update(language='en-gb')
+        cls.account = create_account(
+            cls.user,
+            name='AIB',
+            currency=Currency.EUR,
+            initial_balance=Decimal('1234.56'),
+        )
+        cls.category = create_category(cls.user, name='Salary')
+        cls.transaction = create_transaction(
+            cls.account,
+            cls.category,
+            description='Payslip',
+            date=datetime.date(2026, 1, 5),
+        )
+
+    def assertEnglish(self, response):
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn('<html lang="en-gb"', content)
+        found = PORTUGUESE_PATTERN.findall(visible_text(content))
+        self.assertEqual(found, [], response.request['PATH_INFO'])
+
+    def test_public_pages_in_english(self):
+        for name in ('home', 'login', 'signup'):
+            with self.subTest(page=name):
+                response = self.client.get(
+                    reverse(name), HTTP_ACCEPT_LANGUAGE='en-GB',
+                )
+                self.assertEnglish(response)
+
+    def test_app_pages_in_english(self):
+        self.client.force_login(self.user)
+        urls = [
+            reverse('dashboard'),
+            reverse('profile'),
+            reverse('account_list'),
+            reverse('account_create'),
+            reverse('account_update', args=[self.account.pk]),
+            reverse('account_delete', args=[self.account.pk]),
+            reverse('category_list'),
+            reverse('category_create'),
+            reverse('category_update', args=[self.category.pk]),
+            reverse('category_delete', args=[self.category.pk]),
+            reverse('transaction_list'),
+            reverse('transaction_create'),
+            reverse('transaction_update', args=[self.transaction.pk]),
+            reverse('transaction_delete', args=[self.transaction.pk]),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEnglish(self.client.get(url))
+
+    def test_key_texts_dates_and_numbers(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'Hello, Mary!')
+        self.assertContains(response, 'Total balance')
+        self.assertContains(response, 'Latest transactions')
+        self.assertContains(response, '€ 1,334.56')
+        self.assertContains(response, '05/01/2026')
+
+        response = self.client.get(reverse('transaction_list'))
+        self.assertContains(response, 'New transaction')
+        self.assertContains(response, '+€ 100.00')
+        self.assertContains(response, '05/01/2026')
+
+    def test_messages_and_errors_in_english(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse('account_create'),
+            {
+                'name': 'Revolut',
+                'bank_name': '',
+                'account_type': AccountType.CHECKING,
+                'currency': Currency.EUR,
+                'initial_balance': '0',
+            },
+            follow=True,
+        )
+        self.assertContains(response, 'Account created successfully.')
+
+        response = self.client.post(reverse('account_create'), {})
+        self.assertContains(response, 'This field is required.')
+
+    def test_portuguese_profile_keeps_portuguese(self):
+        Profile.objects.filter(user=self.user).update(language='pt-br')
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'Olá, Mary!')
+        self.assertContains(response, 'Saldo total')
+        self.assertContains(response, '€ 1.334,56')

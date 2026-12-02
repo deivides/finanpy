@@ -5,6 +5,7 @@ from django.contrib.auth.forms import (
     UserChangeForm,
     UserCreationForm,
 )
+from django.utils.translation import gettext_lazy as _
 
 from core.forms import StyledFormMixin
 
@@ -39,13 +40,13 @@ class SignUpForm(StyledFormMixin, UserCreationForm):
         fields = ('first_name', 'last_name', 'email')
         field_classes = {}
         labels = {
-            'first_name': 'Nome',
-            'last_name': 'Sobrenome',
-            'email': 'E-mail',
+            'first_name': _('Nome'),
+            'last_name': _('Sobrenome'),
+            'email': _('E-mail'),
         }
         error_messages = {
             'email': {
-                'unique': 'Já existe um usuário com este e-mail.',
+                'unique': _('Já existe um usuário com este e-mail.'),
             },
         }
 
@@ -60,8 +61,8 @@ class SignUpForm(StyledFormMixin, UserCreationForm):
         self.fields['email'].widget.attrs['autocomplete'] = 'email'
         self.fields['password1'].widget.attrs['autocomplete'] = 'new-password'
         self.fields['password2'].widget.attrs['autocomplete'] = 'new-password'
-        self.fields['password1'].label = 'Senha'
-        self.fields['password2'].label = 'Confirmação de senha'
+        self.fields['password1'].label = _('Senha')
+        self.fields['password2'].label = _('Confirmação de senha')
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
@@ -70,22 +71,22 @@ class SignUpForm(StyledFormMixin, UserCreationForm):
 
 class LoginForm(StyledFormMixin, AuthenticationForm):
     username = forms.EmailField(
-        label='E-mail',
+        label=_('E-mail'),
         widget=forms.EmailInput(
             attrs={'autofocus': True, 'autocomplete': 'email'},
         ),
     )
     password = forms.CharField(
-        label='Senha',
+        label=_('Senha'),
         strip=False,
         widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}),
     )
 
     error_messages = {
-        'invalid_login': (
+        'invalid_login': _(
             'E-mail ou senha inválidos. Verifique os dados e tente novamente.'
         ),
-        'inactive': 'Esta conta está inativa.',
+        'inactive': _('Esta conta está inativa.'),
     }
 
     def clean_username(self):

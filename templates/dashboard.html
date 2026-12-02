@@ -1,25 +1,25 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 {% load money %}
 
-{% block title %}Dashboard | Finanpy{% endblock %}
+{% block title %}{% translate 'Dashboard' %} | Finanpy{% endblock %}
 
 {% block content %}
   {% url 'transaction_create' as transaction_create_url %}
   {% url 'account_create' as account_create_url %}
   {% url 'category_create' as category_create_url %}
-  {% with month_label=today|date:'F \d\e Y'|lower %}
 
     {# 8.2.1 Saudação + 8.2.6 atalhos. "Nova transação" é o único btn-primary da tela. #}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div class="min-w-0">
-        <h1 class="break-words text-2xl md:text-3xl font-bold text-slate-100">Olá{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}!</h1>
-        <p class="mt-1 text-sm md:text-base text-slate-400">Resumo de <span class="text-slate-300">{{ month_label }}</span></p>
+        <h1 class="break-words text-2xl md:text-3xl font-bold text-slate-100">{% if request.user.first_name %}{% blocktranslate with name=request.user.first_name %}Olá, {{ name }}!{% endblocktranslate %}{% else %}{% translate 'Olá!' %}{% endif %}</h1>
+        <p class="mt-1 text-sm md:text-base text-slate-400">{% blocktranslate %}Resumo de <span class="text-slate-300">{{ month_label }}</span>{% endblocktranslate %}</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <nav class="flex flex-wrap gap-3" aria-label="Atalhos">
-          <a href="{{ transaction_create_url }}" class="btn-primary">Nova transação</a>
-          <a href="{{ account_create_url }}" class="btn-secondary">Nova conta</a>
-          <a href="{{ category_create_url }}" class="btn-secondary">Nova categoria</a>
+        <nav class="flex flex-wrap gap-3" aria-label="{% translate 'Atalhos' %}">
+          <a href="{{ transaction_create_url }}" class="btn-primary">{% translate 'Nova transação' %}</a>
+          <a href="{{ account_create_url }}" class="btn-secondary">{% translate 'Nova conta' %}</a>
+          <a href="{{ category_create_url }}" class="btn-secondary">{% translate 'Nova categoria' %}</a>
         </nav>
         {% include 'components/_balance_toggle.html' %}
       </div>
@@ -29,7 +29,7 @@
     <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       <section class="flex flex-col gap-4 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 p-5 md:p-6 text-white shadow-xl shadow-violet-900/40 sm:col-span-2 lg:col-span-1" aria-labelledby="total-balance-title">
         <div>
-          <h2 id="total-balance-title" class="text-sm font-medium uppercase tracking-wide text-violet-100">Saldo total</h2>
+          <h2 id="total-balance-title" class="text-sm font-medium uppercase tracking-wide text-violet-100">{% translate 'Saldo total' %}</h2>
           {% for row in currency_totals %}
             {% if hide_balances %}
               {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-3xl font-bold tabular-nums' currency=row.currency %}
@@ -40,22 +40,22 @@
         </div>
         {# Resultado do mês em branco: emerald/rose não têm contraste suficiente sobre o gradiente. #}
         <div class="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-white/20 pt-3 text-sm">
-          <span class="text-violet-100">Resultado do mês</span>
+          <span class="text-violet-100">{% translate 'Resultado do mês' %}</span>
           <span class="flex flex-col items-end">
             {% for row in currency_totals %}
               {# Zero sai sem sinal (R$ 0,00): não é ganho nem perda. #}
-              <span class="font-semibold tabular-nums">{% if hide_balances %}<span aria-hidden="true">{{ row.currency|currency_symbol }} ••••••</span><span class="sr-only">Valor oculto</span>{% elif row.result > 0 %}+{{ row.result|money:row.currency }}{% else %}{{ row.result|money:row.currency }}{% endif %}</span>
+              <span class="font-semibold tabular-nums">{% if hide_balances %}<span aria-hidden="true">{{ row.currency|currency_symbol }} ••••••</span><span class="sr-only">{% translate 'Valor oculto' %}</span>{% elif row.result > 0 %}+{{ row.result|money:row.currency }}{% else %}{{ row.result|money:row.currency }}{% endif %}</span>
             {% endfor %}
           </span>
         </div>
       </section>
 
       <section class="card" aria-labelledby="month-income-title">
-        <h2 id="month-income-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">Entradas do mês</h2>
+        <h2 id="month-income-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">{% translate 'Entradas do mês' %}</h2>
         {% for row in currency_totals %}
           {# Valor zero fica neutro (slate-100, sem sinal). #}
           {% if hide_balances %}
-            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100' currency=row.currency label='Valor oculto' %}
+            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100' currency=row.currency label=_('Valor oculto') %}
           {% elif row.income %}
             <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-emerald-400">+{{ row.income|money:row.currency }}</p>
           {% else %}
@@ -65,10 +65,10 @@
       </section>
 
       <section class="card" aria-labelledby="month-expense-title">
-        <h2 id="month-expense-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">Saídas do mês</h2>
+        <h2 id="month-expense-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">{% translate 'Saídas do mês' %}</h2>
         {% for row in currency_totals %}
           {% if hide_balances %}
-            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100' currency=row.currency label='Valor oculto' %}
+            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100' currency=row.currency label=_('Valor oculto') %}
           {% elif row.expense %}
             <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-rose-400">−{{ row.expense|money:row.currency }}</p>
           {% else %}
@@ -77,7 +77,6 @@
         {% endfor %}
       </section>
     </div>
-  {% endwith %}
 
   {# Dois blocos: transações (principal) e contas. #}
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -85,10 +84,10 @@
     {# 8.2.4 Últimas transações. #}
     <section class="card min-w-0 p-0 md:p-0 lg:col-span-2" aria-labelledby="recent-transactions-title">
       <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-3 md:px-6 md:pt-6">
-        <h2 id="recent-transactions-title" class="text-xl font-semibold text-slate-100">Últimas transações</h2>
+        <h2 id="recent-transactions-title" class="text-xl font-semibold text-slate-100">{% translate 'Últimas transações' %}</h2>
         {% if recent_transactions %}
           {# -mr-3 compensa o px-3: o texto alinha com a borda direita da coluna "Valor"; o anel de foco continua inteiro. #}
-          <a href="{% url 'transaction_list' %}" class="btn-ghost -mr-3 shrink-0 px-3 py-1.5" aria-label="Ver todas as transações">Ver todas</a>
+          <a href="{% url 'transaction_list' %}" class="btn-ghost -mr-3 shrink-0 px-3 py-1.5" aria-label="{% translate 'Ver todas as transações' %}">{% translate 'Ver todas' %}</a>
         {% endif %}
       </div>
 
@@ -98,20 +97,20 @@
           <table class="table">
             <thead>
               <tr>
-                <th scope="col" class="hidden sm:table-cell sm:pl-6">Data</th>
-                <th scope="col" class="pl-5 pr-2 sm:px-4">Descrição</th>
-                <th scope="col" class="hidden md:table-cell">Categoria</th>
-                <th scope="col" class="pl-2 pr-5 text-right sm:pr-6">Valor</th>
+                <th scope="col" class="hidden sm:table-cell sm:pl-6">{% translate 'Data' %}</th>
+                <th scope="col" class="pl-5 pr-2 sm:px-4">{% translate 'Descrição' %}</th>
+                <th scope="col" class="hidden md:table-cell">{% translate 'Categoria' %}</th>
+                <th scope="col" class="pl-2 pr-5 text-right sm:pr-6">{% translate 'Valor' %}</th>
               </tr>
             </thead>
             <tbody>
               {% for transaction in recent_transactions %}
                 <tr>
-                  <td class="hidden whitespace-nowrap tabular-nums sm:table-cell sm:pl-6">{{ transaction.date|date:"d/m/Y" }}</td>
+                  <td class="hidden whitespace-nowrap tabular-nums sm:table-cell sm:pl-6">{{ transaction.date|date:"SHORT_DATE_FORMAT" }}</td>
                   <td class="min-w-32 pl-5 pr-2 sm:px-4">
                     <span class="wrap-anywhere font-medium text-slate-100">{{ transaction.description }}</span>
                     {# Colunas ocultas viram uma linha aqui: a data abaixo de sm; a categoria abaixo de md. #}
-                    <span class="mt-0.5 block wrap-anywhere text-xs text-slate-400"><span class="tabular-nums sm:hidden">{{ transaction.date|date:"d/m/Y" }} · </span><span class="md:hidden">{{ transaction.category.name }} · </span>{{ transaction.account.name }}</span>
+                    <span class="mt-0.5 block wrap-anywhere text-xs text-slate-400"><span class="tabular-nums sm:hidden">{{ transaction.date|date:"SHORT_DATE_FORMAT" }} · </span><span class="md:hidden">{{ transaction.category.name }} · </span>{{ transaction.account.name }}</span>
                   </td>
                   <td class="hidden min-w-28 md:table-cell">
                     <span class="wrap-anywhere rounded-md {% if transaction.transaction_type == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ transaction.category.name }}</span>
@@ -135,11 +134,11 @@
         <div class="px-5 pb-5 md:px-6 md:pb-6">
           {# Sem categoria o formulário de transação fica inutilizável: aponta para "Nova categoria" antes. #}
           {% if accounts and request.user.categories.exists %}
-            {% include 'components/_empty_state.html' with text='Você ainda não registrou nenhuma transação.' button_label='Nova transação' button_url=transaction_create_url %}
+            {% include 'components/_empty_state.html' with text=_('Você ainda não registrou nenhuma transação.') button_label=_('Nova transação') button_url=transaction_create_url %}
           {% elif accounts %}
-            {% include 'components/_empty_state.html' with text='Cadastre uma categoria para registrar sua primeira transação.' button_label='Nova categoria' button_url=category_create_url %}
+            {% include 'components/_empty_state.html' with text=_('Cadastre uma categoria para registrar sua primeira transação.') button_label=_('Nova categoria') button_url=category_create_url %}
           {% else %}
-            {% include 'components/_empty_state.html' with text='Cadastre uma conta e uma categoria para registrar sua primeira transação.' %}
+            {% include 'components/_empty_state.html' with text=_('Cadastre uma conta e uma categoria para registrar sua primeira transação.') %}
           {% endif %}
         </div>
       {% endif %}
@@ -148,9 +147,9 @@
     {# 8.2.5 Minhas contas. #}
     <section class="card min-w-0" aria-labelledby="my-accounts-title">
       <div class="flex items-center justify-between gap-3">
-        <h2 id="my-accounts-title" class="text-xl font-semibold text-slate-100">Minhas contas</h2>
+        <h2 id="my-accounts-title" class="text-xl font-semibold text-slate-100">{% translate 'Minhas contas' %}</h2>
         {% if accounts %}
-          <a href="{% url 'account_list' %}" class="btn-ghost -mr-3 shrink-0 px-3 py-1.5" aria-label="Gerenciar contas">Gerenciar</a>
+          <a href="{% url 'account_list' %}" class="btn-ghost -mr-3 shrink-0 px-3 py-1.5" aria-label="{% translate 'Gerenciar contas' %}">{% translate 'Gerenciar' %}</a>
         {% endif %}
       </div>
 
@@ -171,7 +170,7 @@
           {% endfor %}
         </ul>
       {% else %}
-        {% include 'components/_empty_state.html' with text='Você ainda não cadastrou nenhuma conta.' button_label='Nova conta' button_url=account_create_url %}
+        {% include 'components/_empty_state.html' with text=_('Você ainda não cadastrou nenhuma conta.') button_label=_('Nova conta') button_url=account_create_url %}
       {% endif %}
     </section>
   </div>

@@ -28,7 +28,9 @@ LANGUAGE_CODE = "pt-br"
 | Where | Language |
 |---|---|
 | Code (variables, classes, functions, models, URLs) | English |
-| User-facing text (labels, messages, templates) | Brazilian Portuguese |
+| User-facing text (labels, messages, templates) | Brazilian Portuguese, marked for translation |
+
+Portuguese is the source language; English (`en-gb`) is a translation in `locale/`. In Python, wrap every user-facing text with `gettext_lazy as _` (models, forms, choices, class attributes) or `gettext` (inside views). In templates, use `{% load i18n %}`, `{% translate '...' %}`, `{% blocktranslate with name=obj.name %}...{{ name }}...{% endblocktranslate %}` for texts with variables, and `_('...')` for texts passed to includes (`text=_('...')`). Format dates with `date:"SHORT_DATE_FORMAT"` (never a fixed `d/m/Y`) and amounts with the `money` filter, so they follow the active language.
 
 ## Models
 

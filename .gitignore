@@ -71,6 +71,7 @@ cover/
 
 # Translations
 *.mo
+!locale/**/*.mo
 
 # Django stuff:
 

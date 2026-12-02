@@ -396,40 +396,40 @@
 
 ### Sprint 12 — Idioma e fuso horário, etapa 2 (RF38–RF43 / RNF19 / US16–US17)
 
-- [ ] **12.1 Configuração**
-  - [ ] 12.1.1 Instalar o gettext no Windows (ferramenta de desenvolvimento, fora do `requirements.txt`) e documentar em `docs/setup.md`.
-  - [ ] 12.1.2 Adicionar `django.middleware.locale.LocaleMiddleware` depois de `SessionMiddleware` e antes de `CommonMiddleware`.
-  - [ ] 12.1.3 Definir `LOCALE_PATHS = [BASE_DIR / 'locale']` e trocar o inglês de `LANGUAGES` para `('en-gb', 'English (UK)')` (hoje é `en-us`, definido na tarefa 0.3.1).
-  - [ ] 12.1.4 Incluir `path('i18n/', include('django.conf.urls.i18n'))` em `core/urls.py` (sem `i18n_patterns`).
-  - [ ] 12.1.5 Trocar o `<html lang="pt-br">` fixo do `base.html` por `{{ LANGUAGE_CODE }}`.
-- [ ] **12.2 Preferências no perfil**
-  - [ ] 12.2.1 Adicionar `Profile.language` (`CharField`, choices `settings.LANGUAGES`, padrão `pt-br`) e `Profile.timezone` (`CharField`, padrão `America/Sao_Paulo`); rodar `makemigrations profiles` e `migrate`.
-  - [ ] 12.2.2 Adicionar "Idioma" e "Fuso horário" ao `ProfileForm`, na seção "Preferências" do template; o fuso é um select com `zoneinfo.available_timezones()` em ordem alfabética, validado contra a mesma lista.
-  - [ ] 12.2.3 No cadastro (`SignUpView.form_valid`), gravar o idioma ativo (`get_language()`) no perfil criado pelo signal.
-- [ ] **12.3 Ativação por requisição**
-  - [ ] 12.3.1 Criar `core/middleware.py` com `UserPreferencesMiddleware`, depois de `AuthenticationMiddleware`: para usuário autenticado, ativa `Profile.language` (`translation.activate` + `request.LANGUAGE_CODE`) e `Profile.timezone` (`timezone.activate(ZoneInfo(...))`); usuário sem perfil fica nos padrões.
-  - [ ] 12.3.2 Conferir que dashboard e formulário de transação usam `timezone.localdate()` (fuso ativo) para "hoje" e "mês corrente".
-- [ ] **12.4 Troca de idioma**
-  - [ ] 12.4.1 Criar `LanguageUpdateView(LoginRequiredMixin, View)` (somente POST) em `profiles`: valida o idioma contra `LANGUAGES`, salva `Profile.language`, grava o cookie `settings.LANGUAGE_COOKIE_NAME` e volta para `next` validado com `url_has_allowed_host_and_scheme` (ou para o dashboard).
-  - [ ] 12.4.2 Criar a rota `profile/language/` (`language_update`).
-  - [ ] 12.4.3 Criar `components/_language_switcher.html` ("PT" / "EN") e usá-lo na sidebar (para `language_update`) e na navbar pública (para `set_language`).
-- [ ] **12.5 Marcação dos textos (português como origem)**
-  - [ ] 12.5.1 Templates: `{% load i18n %}`, `{% translate %}` e `{% blocktranslate %}` em todos os textos, inclusive `aria-label`, `title`, estados vazios e o JavaScript inline da sidebar.
-  - [ ] 12.5.2 Models: `verbose_name` e choices (`AccountType`, `CategoryType`, `TransactionType`, `Currency`) com `gettext_lazy`.
-  - [ ] 12.5.3 Forms: rótulos, ajudas e mensagens de erro com `gettext_lazy`, inclusive `BLANK_CHOICE_LABEL` do `StyledFormMixin` e os `empty_label` dos selects.
-  - [ ] 12.5.4 Views: mensagens de sucesso e de erro com `gettext` / `gettext_lazy`.
-- [ ] **12.6 Datas e números**
-  - [ ] 12.6.1 Trocar `date:"d/m/Y"` por `date:"SHORT_DATE_FORMAT"` nos templates (dashboard, listagem e exclusão de transação).
-  - [ ] 12.6.2 Trocar o rótulo do mês do dashboard (`'F \d\e Y'|lower`) por `date:"YEAR_MONTH_FORMAT"` dentro de um `{% blocktranslate %}`.
-  - [ ] 12.6.3 Conferir que o filtro `money` segue o idioma ativo (`€ 1.234,56` / `€ 1,234.56`).
-- [ ] **12.7 Traduções**
-  - [ ] 12.7.1 Rodar `makemessages -l en_GB`, traduzir o `locale/en_GB/LC_MESSAGES/django.po` e rodar `compilemessages`.
-  - [ ] 12.7.2 Versionar o `.po` e o `.mo` (RNF19).
-- [ ] **12.8 Testes**
-  - [ ] 12.8.1 Middleware: idioma e fuso do perfil ativados; visitante segue `Accept-Language`; usuário sem perfil fica nos padrões.
-  - [ ] 12.8.2 `LanguageUpdateView`: POST obrigatório, login, idioma inválido rejeitado, cookie gravado, `next` seguro, isolamento por usuário.
-  - [ ] 12.8.3 Telas principais renderizadas em `en-gb` (textos-chave, datas `d/m/Y`, números `1,234.56`) e em `pt-br` (comportamento atual).
-  - [ ] 12.8.4 Fuso: totais do mês na virada do mês com fusos diferentes; data padrão da nova transação.
-  - [ ] 12.8.5 Cadastro grava o idioma ativo no perfil; formulário de perfil valida idioma e fuso.
-- [ ] **12.9 Documentação**
-  - [ ] 12.9.1 Marcar US16–US17 e as tarefas desta sprint; atualizar `docs/` (setup do gettext, estrutura, design system) e o `CLAUDE.md` (convenção de textos com `gettext`).
+- [X] **12.1 Configuração**
+  - [X] 12.1.1 Instalar o gettext no Windows (ferramenta de desenvolvimento, fora do `requirements.txt`) e documentar em `docs/setup.md`.
+  - [X] 12.1.2 Adicionar `django.middleware.locale.LocaleMiddleware` depois de `SessionMiddleware` e antes de `CommonMiddleware`.
+  - [X] 12.1.3 Definir `LOCALE_PATHS = [BASE_DIR / 'locale']` e trocar o inglês de `LANGUAGES` para `('en-gb', 'English (UK)')` (hoje é `en-us`, definido na tarefa 0.3.1).
+  - [X] 12.1.4 Incluir `path('i18n/', include('django.conf.urls.i18n'))` em `core/urls.py` (sem `i18n_patterns`).
+  - [X] 12.1.5 Trocar o `<html lang="pt-br">` fixo do `base.html` por `{{ LANGUAGE_CODE }}`.
+- [X] **12.2 Preferências no perfil**
+  - [X] 12.2.1 Adicionar `Profile.language` (`CharField`, choices `settings.LANGUAGES`, padrão `pt-br`) e `Profile.timezone` (`CharField`, padrão `America/Sao_Paulo`); rodar `makemigrations profiles` e `migrate`.
+  - [X] 12.2.2 Adicionar "Idioma" e "Fuso horário" ao `ProfileForm`, na seção "Preferências" do template; o fuso é um select com `zoneinfo.available_timezones()` em ordem alfabética, validado contra a mesma lista.
+  - [X] 12.2.3 No cadastro (`SignUpView.form_valid`), gravar o idioma ativo (`get_language()`) no perfil criado pelo signal.
+- [X] **12.3 Ativação por requisição**
+  - [X] 12.3.1 Criar `core/middleware.py` com `UserPreferencesMiddleware`, depois de `AuthenticationMiddleware`: para usuário autenticado, ativa `Profile.language` (`translation.activate` + `request.LANGUAGE_CODE`) e `Profile.timezone` (`timezone.activate(ZoneInfo(...))`); usuário sem perfil fica nos padrões.
+  - [X] 12.3.2 Conferir que dashboard e formulário de transação usam `timezone.localdate()` (fuso ativo) para "hoje" e "mês corrente".
+- [X] **12.4 Troca de idioma**
+  - [X] 12.4.1 Criar `LanguageUpdateView(LoginRequiredMixin, View)` (somente POST) em `profiles`: valida o idioma contra `LANGUAGES`, salva `Profile.language`, grava o cookie `settings.LANGUAGE_COOKIE_NAME` e volta para `next` validado com `url_has_allowed_host_and_scheme` (ou para o dashboard).
+  - [X] 12.4.2 Criar a rota `profile/language/` (`language_update`).
+  - [X] 12.4.3 Criar `components/_language_switcher.html` ("PT" / "EN") e usá-lo na sidebar (para `language_update`) e na navbar pública (para `set_language`).
+- [X] **12.5 Marcação dos textos (português como origem)**
+  - [X] 12.5.1 Templates: `{% load i18n %}`, `{% translate %}` e `{% blocktranslate %}` em todos os textos, inclusive `aria-label`, `title`, estados vazios e o JavaScript inline da sidebar.
+  - [X] 12.5.2 Models: `verbose_name` e choices (`AccountType`, `CategoryType`, `TransactionType`, `Currency`) com `gettext_lazy`.
+  - [X] 12.5.3 Forms: rótulos, ajudas e mensagens de erro com `gettext_lazy`, inclusive `BLANK_CHOICE_LABEL` do `StyledFormMixin` e os `empty_label` dos selects.
+  - [X] 12.5.4 Views: mensagens de sucesso e de erro com `gettext` / `gettext_lazy`.
+- [X] **12.6 Datas e números**
+  - [X] 12.6.1 Trocar `date:"d/m/Y"` por `date:"SHORT_DATE_FORMAT"` nos templates (dashboard, listagem e exclusão de transação).
+  - [X] 12.6.2 Trocar o rótulo do mês do dashboard (`'F \d\e Y'|lower`) por `date:"YEAR_MONTH_FORMAT"` dentro de um `{% blocktranslate %}`.
+  - [X] 12.6.3 Conferir que o filtro `money` segue o idioma ativo (`€ 1.234,56` / `€ 1,234.56`).
+- [X] **12.7 Traduções**
+  - [X] 12.7.1 Rodar `makemessages -l en_GB`, traduzir o `locale/en_GB/LC_MESSAGES/django.po` e rodar `compilemessages`.
+  - [X] 12.7.2 Versionar o `.po` e o `.mo` (RNF19).
+- [X] **12.8 Testes**
+  - [X] 12.8.1 Middleware: idioma e fuso do perfil ativados; visitante segue `Accept-Language`; usuário sem perfil fica nos padrões.
+  - [X] 12.8.2 `LanguageUpdateView`: POST obrigatório, login, idioma inválido rejeitado, cookie gravado, `next` seguro, isolamento por usuário.
+  - [X] 12.8.3 Telas principais renderizadas em `en-gb` (textos-chave, datas `d/m/Y`, números `1,234.56`) e em `pt-br` (comportamento atual).
+  - [X] 12.8.4 Fuso: totais do mês na virada do mês com fusos diferentes; data padrão da nova transação.
+  - [X] 12.8.5 Cadastro grava o idioma ativo no perfil; formulário de perfil valida idioma e fuso.
+- [X] **12.9 Documentação**
+  - [X] 12.9.1 Marcar US16–US17 e as tarefas desta sprint; atualizar `docs/` (setup do gettext, estrutura, design system) e o `CLAUDE.md` (convenção de textos com `gettext`).

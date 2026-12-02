@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext_lazy as _
 
 from transactions.models import TransactionType
 
@@ -11,19 +12,19 @@ CENT = Decimal('0.01')
 
 
 class AccountType(models.TextChoices):
-    CHECKING = 'checking', 'Conta corrente'
-    SAVINGS = 'savings', 'Poupança'
-    WALLET = 'wallet', 'Carteira'
-    INVESTMENT = 'investment', 'Investimento'
+    CHECKING = 'checking', _('Conta corrente')
+    SAVINGS = 'savings', _('Poupança')
+    WALLET = 'wallet', _('Carteira')
+    INVESTMENT = 'investment', _('Investimento')
 
 
 class Currency(models.TextChoices):
     """ISO 4217 codes. The declaration order is the display order."""
 
-    BRL = 'BRL', 'Real brasileiro (R$)'
-    EUR = 'EUR', 'Euro (€)'
-    USD = 'USD', 'Dólar americano (US$)'
-    GBP = 'GBP', 'Libra esterlina (£)'
+    BRL = 'BRL', _('Real brasileiro (R$)')
+    EUR = 'EUR', _('Euro (€)')
+    USD = 'USD', _('Dólar americano (US$)')
+    GBP = 'GBP', _('Libra esterlina (£)')
 
 
 CURRENCY_SYMBOLS = {
@@ -39,12 +40,12 @@ class Account(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='accounts',
-        verbose_name='usuário',
+        verbose_name=_('usuário'),
     )
-    name = models.CharField('nome', max_length=100)
-    bank_name = models.CharField('banco', max_length=100, blank=True)
+    name = models.CharField(_('nome'), max_length=100)
+    bank_name = models.CharField(_('banco'), max_length=100, blank=True)
     account_type = models.CharField(
-        'tipo',
+        _('tipo'),
         max_length=20,
         choices=AccountType.choices,
         default=AccountType.CHECKING,
@@ -52,24 +53,24 @@ class Account(models.Model):
     # Every amount of the account (initial balance, balance, transactions)
     # is in this currency. Amounts of different currencies are never summed.
     currency = models.CharField(
-        'moeda',
+        _('moeda'),
         max_length=3,
         choices=Currency.choices,
         default=Currency.BRL,
     )
     initial_balance = models.DecimalField(
-        'saldo inicial',
+        _('saldo inicial'),
         max_digits=12,
         decimal_places=2,
         default=Decimal('0'),
     )
-    created_at = models.DateTimeField('criado em', auto_now_add=True)
-    updated_at = models.DateTimeField('atualizado em', auto_now=True)
+    created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 
     class Meta:
         ordering = ['name']
-        verbose_name = 'conta'
-        verbose_name_plural = 'contas'
+        verbose_name = _('conta')
+        verbose_name_plural = _('contas')
 
     def __str__(self):
         return self.name

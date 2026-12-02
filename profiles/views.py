@@ -1,19 +1,51 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, render
+from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 
 from .forms import ProfileForm, UserNameForm
 from .models import Profile
 
+LANGUAGE_CODES = {code for code, _name in settings.LANGUAGES}
+
+
+def redirect_to_next(request, fallback='dashboard'):
+    """Redirect to POST `next` when it is a safe URL of this site."""
+    next_url = request.POST.get('next', '')
+    if url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+    return redirect(fallback)
+
+
+def set_language_cookie(response, language):
+    """Keep the language after logout, like Django's set_language view."""
+    response.set_cookie(
+        settings.LANGUAGE_COOKIE_NAME,
+        language,
+        max_age=settings.LANGUAGE_COOKIE_AGE,
+        path=settings.LANGUAGE_COOKIE_PATH,
+        domain=settings.LANGUAGE_COOKIE_DOMAIN,
+        secure=settings.LANGUAGE_COOKIE_SECURE,
+        httponly=settings.LANGUAGE_COOKIE_HTTPONLY,
+        samesite=settings.LANGUAGE_COOKIE_SAMESITE,
+    )
+    return response
+
 
 class ProfileUpdateView(LoginRequiredMixin, View):
     template_name = 'profiles/profile_form.html'
-    success_message = 'Perfil atualizado com sucesso.'
+    success_message = _('Perfil atualizado com sucesso.')
 
     def get_profile(self):
-        profile, _ = Profile.objects.get_or_create(user=self.request.user)
+        profile = Profile.objects.get_or_create(user=self.request.user)[0]
         return profile
 
     def render_forms(self, user_form, profile_form):
@@ -33,9 +65,12 @@ class ProfileUpdateView(LoginRequiredMixin, View):
         profile_form = ProfileForm(request.POST, instance=self.get_profile())
         if all([user_form.is_valid(), profile_form.is_valid()]):
             user_form.save()
-            profile_form.save()
+            profile = profile_form.save()
+            # The message is shown on the next page, which already uses
+            # the language just chosen, so write it in that language.
+            translation.activate(profile.language)
             messages.success(request, self.success_message)
-            return redirect('profile')
+            return set_language_cookie(redirect('profile'), profile.language)
         return self.render_forms(user_form, profile_form)
 
 
@@ -49,14 +84,29 @@ class BalanceVisibilityToggleView(LoginRequiredMixin, View):
     http_method_names = ['post']
 
     def post(self, request, *args, **kwargs):
-        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile = Profile.objects.get_or_create(user=request.user)[0]
         profile.hide_balances = not profile.hide_balances
         profile.save(update_fields=['hide_balances', 'updated_at'])
-        next_url = request.POST.get('next', '')
-        if url_has_allowed_host_and_scheme(
-            next_url,
-            allowed_hosts={request.get_host()},
-            require_https=request.is_secure(),
-        ):
-            return redirect(next_url)
-        return redirect('dashboard')
+        return redirect_to_next(request)
+
+
+class LanguageUpdateView(LoginRequiredMixin, View):
+    """Change the interface language from the sidebar switcher (POST only).
+
+    Saves `Profile.language` (PRD RF38-RF39), which the
+    UserPreferencesMiddleware activates on every request, and the language
+    cookie, so pages after logout keep it. An unknown language changes
+    nothing. Returns to a safe `next` URL or to the dashboard.
+    """
+
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        language = request.POST.get('language', '')
+        response = redirect_to_next(request)
+        if language in LANGUAGE_CODES:
+            profile = Profile.objects.get_or_create(user=request.user)[0]
+            profile.language = language
+            profile.save(update_fields=['language', 'updated_at'])
+            set_language_cookie(response, language)
+        return response

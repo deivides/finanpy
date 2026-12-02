@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -402,3 +403,28 @@ class UserAdminEmailNormalizationTests(TestCase):
         self.assertFalse(response.context['adminform'].form.is_valid())
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, 'maria@example.com')
+
+
+class SignUpLanguageTests(TestCase):
+    """The visitor's language becomes the profile language (PRD RF40)."""
+
+    def test_signup_saves_active_language_in_profile(self):
+        cases = (
+            ({}, 'pt-br'),
+            ({'HTTP_ACCEPT_LANGUAGE': 'en-US,en;q=0.9'}, 'en-gb'),
+        )
+        for index, (headers, language) in enumerate(cases):
+            with self.subTest(language=language):
+                email = f'pessoa{index}@example.com'
+                self.client.post(
+                    reverse('signup'), signup_data(email=email), **headers,
+                )
+                user = User.objects.get(email=email)
+                self.assertEqual(user.profile.language, language)
+                self.client.logout()
+
+    def test_signup_uses_language_cookie(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en-gb'
+        self.client.post(reverse('signup'), signup_data())
+        user = User.objects.get(email='joao@example.com')
+        self.assertEqual(user.profile.language, 'en-gb')

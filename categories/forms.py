@@ -1,14 +1,15 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from core.forms import StyledFormMixin
 
 from .models import Category
 
 DUPLICATE_CATEGORY_MESSAGE = (
-    'Você já possui uma categoria com este nome e tipo.'
+    _('Você já possui uma categoria com este nome e tipo.')
 )
 TYPE_CHANGE_IN_USE_MESSAGE = (
-    'Não é possível alterar o tipo de uma categoria que possui transações.'
+    _('Não é possível alterar o tipo de uma categoria que possui transações.')
 )
 
 
@@ -22,8 +23,8 @@ class CategoryForm(StyledFormMixin, forms.ModelForm):
         model = Category
         fields = ('name', 'category_type')
         labels = {
-            'name': 'Nome',
-            'category_type': 'Tipo',
+            'name': _('Nome'),
+            'category_type': _('Tipo'),
         }
 
     def clean(self):

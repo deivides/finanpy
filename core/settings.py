@@ -58,9 +58,13 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # Language of visitors: cookie or Accept-Language (PRD RF40).
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # Language and time zone of the logged-in user's profile (RF38, RF41).
+    'core.middleware.UserPreferencesMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -75,6 +79,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
@@ -143,9 +148,12 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'pt-br'
 
 LANGUAGES = [
-    ('pt-br', 'PortuguÃªs (Brasil)'),
-    ('en-us', 'English (US)'),
+    ('pt-br', 'Português (Brasil)'),
+    ('en-gb', 'English (UK)'),
 ]
+
+# Translations of the Portuguese source texts (PRD RNF05, RNF19).
+LOCALE_PATHS = [BASE_DIR / 'locale']
 
 TIME_ZONE = 'America/Sao_Paulo'
 

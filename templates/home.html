@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Finanpy | Controle financeiro{% endblock %}
+{% block title %}Finanpy | {% translate 'Controle financeiro' %}{% endblock %}
 
 {% block body %}
   <div class="flex min-h-screen flex-col">
@@ -10,24 +11,26 @@
       {# Hero com o glow de fundo da PRD 9.2 #}
       <section class="border-b border-slate-800 bg-gradient-to-br from-violet-600/20 via-slate-950 to-cyan-500/10">
         <div class="mx-auto w-full max-w-7xl px-4 py-16 text-center md:px-8 md:py-24 lg:py-32">
-          <p class="text-xs font-medium uppercase tracking-wide text-cyan-400">Finanças pessoais sem complicação</p>
+          <p class="text-xs font-medium uppercase tracking-wide text-cyan-400">{% translate 'Finanças pessoais sem complicação' %}</p>
           <h1 class="mx-auto mt-4 max-w-3xl text-4xl font-bold text-slate-100 md:text-5xl lg:text-6xl">
-            Suas finanças sob controle com o
-            <span class="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Finanpy</span>
+            {% blocktranslate trimmed %}
+              Suas finanças sob controle com o
+              <span class="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Finanpy</span>
+            {% endblocktranslate %}
           </h1>
           <p class="mx-auto mt-6 max-w-2xl text-sm text-slate-300 md:text-base">
-            Cadastre suas contas, organize entradas e saídas por categoria e acompanhe o saldo do mês em um só lugar.
+            {% translate 'Cadastre suas contas, organize entradas e saídas por categoria e acompanhe o saldo do mês em um só lugar.' %}
           </p>
 
           <div class="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             {% if user.is_authenticated %}
               {% url 'dashboard' as dashboard_url %}
-              <a href="{{ dashboard_url }}" class="btn-primary">Ir para o dashboard</a>
+              <a href="{{ dashboard_url }}" class="btn-primary">{% translate 'Ir para o dashboard' %}</a>
             {% else %}
               {% url 'signup' as signup_url %}
               {% url 'login' as login_url %}
-              <a href="{{ signup_url }}" class="btn-primary">Cadastre-se</a>
-              <a href="{{ login_url }}" class="btn-secondary">Entrar</a>
+              <a href="{{ signup_url }}" class="btn-primary">{% translate 'Cadastre-se' %}</a>
+              <a href="{{ login_url }}" class="btn-secondary">{% translate 'Entrar' %}</a>
             {% endif %}
           </div>
         </div>
@@ -35,7 +38,7 @@
 
       {# Destaques #}
       <section class="mx-auto w-full max-w-7xl px-4 py-12 md:px-8 md:py-16" aria-labelledby="destaques-titulo">
-        <h2 id="destaques-titulo" class="text-center text-xl font-semibold text-slate-100">Tudo o que você precisa para organizar o seu dinheiro</h2>
+        <h2 id="destaques-titulo" class="text-center text-xl font-semibold text-slate-100">{% translate 'Tudo o que você precisa para organizar o seu dinheiro' %}</h2>
 
         <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
           <article class="card">
@@ -50,8 +53,8 @@
                 <path d="M12 3 3 8h18z"/>
               </svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-slate-100">Contas</h3>
-            <p class="mt-2 text-sm text-slate-400">Cadastre contas correntes, poupanças, carteiras e investimentos e veja o saldo de cada uma atualizado automaticamente.</p>
+            <h3 class="mt-4 text-lg font-semibold text-slate-100">{% translate 'Contas' %}</h3>
+            <p class="mt-2 text-sm text-slate-400">{% translate 'Cadastre contas correntes, poupanças, carteiras e investimentos e veja o saldo de cada uma atualizado automaticamente.' %}</p>
           </article>
 
           <article class="card">
@@ -61,8 +64,8 @@
                 <circle cx="7.5" cy="7.5" r="1.5"/>
               </svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-slate-100">Categorias</h3>
-            <p class="mt-2 text-sm text-slate-400">Organize seus gastos e ganhos com categorias próprias de entrada e de saída, do jeito que fizer sentido para você.</p>
+            <h3 class="mt-4 text-lg font-semibold text-slate-100">{% translate 'Categorias' %}</h3>
+            <p class="mt-2 text-sm text-slate-400">{% translate 'Organize seus gastos e ganhos com categorias próprias de entrada e de saída, do jeito que fizer sentido para você.' %}</p>
           </article>
 
           <article class="card">
@@ -74,8 +77,8 @@
                 <path d="m21 16-4 4-4-4"/>
               </svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-slate-100">Transações</h3>
-            <p class="mt-2 text-sm text-slate-400">Registre entradas e saídas, filtre por mês e por tipo e entenda para onde vai o seu dinheiro.</p>
+            <h3 class="mt-4 text-lg font-semibold text-slate-100">{% translate 'Transações' %}</h3>
+            <p class="mt-2 text-sm text-slate-400">{% translate 'Registre entradas e saídas, filtre por mês e por tipo e entenda para onde vai o seu dinheiro.' %}</p>
           </article>
         </div>
       </section>
@@ -84,7 +87,7 @@
     <footer class="border-t border-slate-800">
       <div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-center sm:flex-row md:px-8">
         <span class="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text font-semibold text-transparent">Finanpy</span>
-        <p class="text-xs text-slate-400">&copy; {% now 'Y' %} Finanpy. Controle financeiro pessoal.</p>
+        <p class="text-xs text-slate-400">&copy; {% now 'Y' %} Finanpy. {% translate 'Controle financeiro pessoal.' %}</p>
       </div>
     </footer>
   </div>

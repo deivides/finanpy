@@ -1,21 +1,22 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 {% load money %}
 
-{% block title %}Contas | Finanpy{% endblock %}
+{% block title %}{% translate 'Contas' %} | Finanpy{% endblock %}
 
 {% block content %}
   {% url 'account_create' as account_create_url %}
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="min-w-0">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">Contas</h1>
-      <p class="mt-1 text-sm md:text-base text-slate-400">Gerencie suas contas bancárias e carteiras.</p>
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Contas' %}</h1>
+      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Gerencie suas contas bancárias e carteiras.' %}</p>
     </div>
     <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
       {% if accounts %}
         {% include 'components/_balance_toggle.html' %}
       {% endif %}
       {# Único btn-primary da tela, sempre visível; o estado vazio não repete a ação. #}
-      <a href="{{ account_create_url }}" class="btn-primary shrink-0">Nova conta</a>
+      <a href="{{ account_create_url }}" class="btn-primary shrink-0">{% translate 'Nova conta' %}</a>
     </div>
   </div>
 
@@ -38,7 +39,7 @@
           </div>
 
           <div>
-            <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wide">Saldo</h3>
+            <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wide">{% translate 'Saldo' %}</h3>
             {% if hide_balances %}
               {# Saldo oculto: não calcula account.balance. #}
               {% include 'components/_hidden_balance.html' with classes='mt-1 text-2xl font-bold tabular-nums text-slate-100' currency=account.currency %}
@@ -50,15 +51,15 @@
           </div>
 
           <div class="mt-auto flex justify-end gap-2 border-t border-slate-800 pt-4">
-            <a href="{% url 'account_update' account.pk %}" class="btn-ghost" aria-label="Editar conta {{ account.name }}">Editar</a>
-            <a href="{% url 'account_delete' account.pk %}" class="btn-danger" aria-label="Excluir conta {{ account.name }}">Excluir</a>
+            <a href="{% url 'account_update' account.pk %}" class="btn-ghost" aria-label="{% blocktranslate with name=account.name %}Editar conta {{ name }}{% endblocktranslate %}">{% translate 'Editar' %}</a>
+            <a href="{% url 'account_delete' account.pk %}" class="btn-danger" aria-label="{% blocktranslate with name=account.name %}Excluir conta {{ name }}{% endblocktranslate %}">{% translate 'Excluir' %}</a>
           </div>
         </li>
       {% endfor %}
     </ul>
   {% else %}
     <div class="card">
-      {% include 'components/_empty_state.html' with text='Você ainda não cadastrou nenhuma conta.' %}
+      {% include 'components/_empty_state.html' with text=_('Você ainda não cadastrou nenhuma conta.') %}
     </div>
   {% endif %}
 {% endblock %}

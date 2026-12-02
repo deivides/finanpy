@@ -11,6 +11,7 @@ finanpy
 ├── categories/        # transaction categories
 ├── core/              # global project settings
 │   ├── currency.py    # totals grouped by currency (dashboard, transaction list)
+│   ├── middleware.py  # UserPreferencesMiddleware: activates the profile language and time zone
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
@@ -19,6 +20,7 @@ finanpy
 ├── transactions/      # income and expenses
 ├── users/             # system user
 ├── docs/              # this documentation
+├── locale/            # translations (en_GB/LC_MESSAGES/django.po and .mo); Portuguese is the source language
 ├── templates/         # project templates (base, home, dashboard, one folder per app)
 │   └── components/    # partials
 ├── .coveragerc        # test coverage configuration (coverage)
@@ -51,10 +53,12 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | `DATABASES` | SQLite at `BASE_DIR / 'db.sqlite3'` |
 | `TEMPLATES['DIRS']` | `[BASE_DIR / 'templates']` |
 | `LANGUAGE_CODE` | `'pt-br'` |
-| `LANGUAGES` | `pt-br` (default) and `en-us` |
-| `TIME_ZONE` | `'America/Sao_Paulo'` |
+| `LANGUAGES` | `pt-br` (default, source language of the texts) and `en-gb` (day-first dates, `1,234.56`) |
+| `LOCALE_PATHS` | `[BASE_DIR / 'locale']` |
+| `MIDDLEWARE` | Django defaults plus `LocaleMiddleware` (after `SessionMiddleware`) and `core.middleware.UserPreferencesMiddleware` (after `AuthenticationMiddleware`) |
+| `TIME_ZONE` | `'America/Sao_Paulo'` (default; each user picks a time zone in the profile) |
 | `USE_I18N` / `USE_TZ` | `True` |
-| `USE_THOUSAND_SEPARATOR` | `True` (pt-BR money as `1.234,56`) |
+| `USE_THOUSAND_SEPARATOR` | `True` (`1.234,56` in pt-BR, `1,234.56` in en-GB) |
 | `AUTH_PASSWORD_VALIDATORS` | native Django validators |
 | `MAILERS` | console backend |
 | `DEBUG` | `True` |
@@ -68,6 +72,8 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | `signup/`, `login/`, `logout/` | `signup`, `login`, `logout` | `users.urls` |
 | `profile/` | `profile` | `profiles.urls` |
 | `profile/toggle-balances/` (POST only; optional `next`) | `toggle_balances` | `profiles.urls` (flips `Profile.hide_balances`) |
+| `profile/language/` (POST only; `language`, optional `next`) | `language_update` | `profiles.urls` (saves `Profile.language` and the language cookie) |
+| `i18n/setlang/` (POST; `language`, optional `next`) | `set_language` | `django.conf.urls.i18n` (visitors: cookie only) |
 | `accounts/`, `accounts/new/`, `accounts/<pk>/edit/`, `accounts/<pk>/delete/` | `account_list`, `account_create`, `account_update`, `account_delete` | `accounts.urls` |
 | `categories/` (same pattern) | `category_list`, `category_create`, `category_update`, `category_delete` | `categories.urls` |
 | `transactions/` (same pattern; list accepts `?month=AAAA-MM&type=income\|expense&page=N`) | `transaction_list`, `transaction_create`, `transaction_update`, `transaction_delete` | `transactions.urls` |

@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from core.forms import StyledFormMixin
 
@@ -13,7 +14,7 @@ BALANCE_MAX = '9999999999.99'
 
 
 CURRENCY_CHANGE_UNCONFIRMED_MESSAGE = (
-    'Esta conta já tem transações. Confirme a troca de moeda para salvar.'
+    _('Esta conta já tem transações. Confirme a troca de moeda para salvar.')
 )
 
 
@@ -22,9 +23,9 @@ class AccountForm(StyledFormMixin, forms.ModelForm):
     # __init__): changing the currency does not convert any amount, it
     # only changes how they are read, so the user must confirm it.
     confirm_currency_change = forms.BooleanField(
-        label='Confirmo a troca de moeda',
+        label=_('Confirmo a troca de moeda'),
         required=False,
-        help_text=(
+        help_text=_(
             'Os valores da conta e das transações não são convertidos: '
             'passam a ser lidos na nova moeda. Use para corrigir a moeda '
             'de uma conta cadastrada com a moeda errada.'
@@ -49,14 +50,14 @@ class AccountForm(StyledFormMixin, forms.ModelForm):
             'initial_balance',
         )
         labels = {
-            'name': 'Nome',
-            'bank_name': 'Banco',
-            'account_type': 'Tipo',
-            'currency': 'Moeda',
-            'initial_balance': 'Saldo inicial',
+            'name': _('Nome'),
+            'bank_name': _('Banco'),
+            'account_type': _('Tipo'),
+            'currency': _('Moeda'),
+            'initial_balance': _('Saldo inicial'),
         }
         help_texts = {
-            'initial_balance': 'Saldo da conta no momento do cadastro.',
+            'initial_balance': _('Saldo da conta no momento do cadastro.'),
         }
 
     def clean(self):
