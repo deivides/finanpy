@@ -94,6 +94,12 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF11 | Um perfil deve ser criado automaticamente ao cadastrar um usuário (via signal). |
 | RF12 | O usuário deve poder visualizar e editar seu perfil (nome, sobrenome, telefone e data de nascimento). |
 | RF33 | O usuário deve poder ocultar ou exibir os saldos das contas (saldo total e saldo de cada conta) e os totais do mês (entradas, saídas e resultado) no dashboard e na listagem de contas. A preferência fica salva no perfil (`hide_balances`) e vale até ser alterada de novo. |
+| RF38 | O usuário deve poder escolher o idioma da interface: Português (Brasil) (`pt-br`, padrão e idioma de origem dos textos) ou English (UK) (`en-gb`). A preferência fica salva no perfil (`language`) e vale em todas as páginas autenticadas, em qualquer dispositivo, até ser alterada de novo. |
+| RF39 | A sidebar deve ter um seletor rápido de idioma ("PT" / "EN") que troca o idioma na hora e volta para a mesma página. O idioma também pode ser alterado no formulário de perfil. |
+| RF40 | Visitantes (home, login e cadastro) veem a interface no idioma do navegador (`Accept-Language`), com `pt-br` quando o navegador não pedir um idioma suportado, e podem trocá-lo por um seletor na navbar pública (guardado em cookie). No cadastro, o idioma ativo vira o idioma inicial do perfil. Ao entrar, vale o idioma salvo no perfil. |
+| RF41 | O usuário deve poder escolher seu fuso horário no perfil (nome IANA, por exemplo `Europe/Dublin`; padrão `America/Sao_Paulo`). Ele define o que é "hoje" e o "mês corrente": totais do mês no dashboard e data padrão de uma nova transação. |
+| RF42 | Datas e números seguem o formato do idioma ativo: em `pt-br`, `02/12/2026` e `1.234,56`; em `en-gb`, também `02/12/2026` (dia primeiro) e `1,234.56`. O idioma nunca muda a moeda: o símbolo continua vindo da conta (RF34–RF35), por exemplo `€ 1.234,56` em português e `€ 1,234.56` em inglês. |
+| RF43 | Todo texto da interface é traduzido: menus, títulos, botões, rótulos e ajudas de formulário, mensagens de sucesso, erros de validação, estados vazios, nomes de tipos de conta, categoria e transação e nomes de moedas. Os dados digitados pelo usuário (nomes de contas e categorias, descrições, banco) nunca são traduzidos. |
 
 ### 6.4 Contas bancárias (app `accounts`)
 
@@ -214,7 +220,7 @@ flowchart TD
 | RNF02 | Estilização exclusivamente com TailwindCSS. |
 | RNF03 | Interface responsiva (mobile first), com fundo escuro, gradientes e paleta harmônica. |
 | RNF04 | Todas as telas devem seguir o mesmo design system e componentes. |
-| RNF05 | Todo texto visível ao usuário em português brasileiro. |
+| RNF05 | Todo texto visível ao usuário é escrito em português brasileiro, que é o idioma de origem, e marcado para tradução (`gettext` / `{% translate %}`). A tradução para inglês britânico (`en-gb`) fica nos catálogos de `locale/` (RNF19). |
 | RNF06 | Todo o código (variáveis, classes, funções, models, URLs) em inglês. |
 | RNF07 | Código seguindo PEP 8 e utilizando aspas simples sempre que possível. |
 | RNF08 | Priorizar Class Based Views e recursos nativos do Django. |
@@ -225,9 +231,10 @@ flowchart TD
 | RNF13 | Proteção CSRF em todos os formulários (nativo do Django). |
 | RNF14 | Senhas validadas pelos `AUTH_PASSWORD_VALIDATORS` nativos. |
 | RNF15 | Valores monetários com `DecimalField` (nunca `float`). |
-| RNF16 | Formatação de datas e valores no padrão brasileiro (`pt-br`, `America/Sao_Paulo`). |
+| RNF16 | Formatação de datas e valores no padrão do idioma ativo e datas calculadas no fuso horário do usuário (RF41–RF42). Os padrões continuam `pt-br` e `America/Sao_Paulo`. |
 | RNF17 | Docker e testes automatizados somente nas sprints finais. |
 | RNF18 | Não adicionar dependências ou funcionalidades fora do escopo deste documento. |
+| RNF19 | Internacionalização somente com recursos nativos do Django (`gettext`, `LocaleMiddleware`, `zoneinfo` da biblioteca padrão com o `tzdata` já listado), sem bibliotecas novas. Os catálogos `.po` **e** `.mo` ficam versionados em `locale/`, para o sistema rodar sem o gettext instalado; o gettext é ferramenta de desenvolvimento, necessária só para atualizar traduções (`makemessages` / `compilemessages`). As URLs não têm prefixo de idioma (sem `i18n_patterns`). |
 
 ---
 
@@ -245,6 +252,7 @@ flowchart TD
 | Banco de dados | SQLite (padrão do Django) |
 | Autenticação | `django.contrib.auth` com model de usuário customizado (login por e-mail) |
 | Mensagens | `django.contrib.messages` |
+| Idioma e fuso | i18n/l10n nativos do Django: `LocaleMiddleware` + `core.middleware.UserPreferencesMiddleware` (ativa o idioma e o fuso do perfil), catálogos em `locale/`; gettext como ferramenta de desenvolvimento |
 | Admin | `django.contrib.admin` |
 
 ### 8.2 Estrutura de diretórios
@@ -254,6 +262,8 @@ finanpy
 ├── accounts            # contas bancárias
 │   ├── forms.py
 │   ├── models.py
+│   ├── templatetags
+│   │   └── money.py    # filtros money e currency_symbol
 │   ├── urls.py
 │   └── views.py
 ├── categories          # categorias de transações
@@ -262,7 +272,9 @@ finanpy
 │   ├── urls.py
 │   └── views.py
 ├── core                # configurações globais
+│   ├── currency.py     # totais agrupados por moeda
 │   ├── forms.py        # StyledFormMixin (classes Tailwind nos widgets)
+│   ├── middleware.py   # UserPreferencesMiddleware (idioma e fuso do perfil)
 │   ├── settings.py
 │   ├── urls.py
 │   └── views.py        # HomeView e DashboardView
@@ -300,6 +312,11 @@ finanpy
 │   ├── accounts/ ...
 │   ├── categories/ ...
 │   └── transactions/ ...
+├── locale
+│   └── en_GB
+│       └── LC_MESSAGES
+│           ├── django.po   # traduções para inglês (versionado)
+│           └── django.mo   # compilado (versionado, RNF19)
 ├── db.sqlite3
 └── manage.py
 ```
@@ -315,6 +332,8 @@ finanpy
 | `/logout/` | `LogoutView` (POST) | `logout` |
 | `/profile/` | `ProfileUpdateView` | `profile` |
 | `/profile/toggle-balances/` | `BalanceVisibilityToggleView` (POST) | `toggle_balances` |
+| `/profile/language/` | `LanguageUpdateView` (POST; salva `Profile.language`, grava o cookie de idioma e volta para `next`) | `language_update` |
+| `/i18n/setlang/` | `set_language` nativo do Django (POST; só cookie, usado na navbar pública) | `set_language` |
 | `/accounts/` | `AccountListView` | `account_list` |
 | `/accounts/new/` | `AccountCreateView` | `account_create` |
 | `/accounts/<pk>/edit/` | `AccountUpdateView` | `account_update` |
@@ -354,6 +373,8 @@ erDiagram
         string phone "opcional"
         date birth_date "opcional"
         boolean hide_balances "padrão False"
+        string language "pt-br | en-gb, padrão pt-br"
+        string timezone "nome IANA, padrão America/Sao_Paulo"
         datetime created_at
         datetime updated_at
     }
@@ -552,6 +573,8 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 - **Área pública** (`_navbar_public.html`): barra superior fixa, `backdrop-blur bg-slate-950/70 border-b border-slate-800`, logo em gradiente à esquerda e botões "Entrar" (`btn-ghost`) e "Cadastre-se" (`btn-secondary`) à direita. Usuário autenticado vê apenas "Ir para o dashboard" (`btn-secondary`). A navbar não usa `btn-primary` porque a home, o login e o cadastro já têm o seu próprio botão principal.
 - **Área autenticada** (`_sidebar.html`): sidebar fixa à esquerda em `lg` (`w-64 bg-slate-900 border-r border-slate-800`), com itens: Dashboard, Transações, Contas, Categorias, Perfil e, no rodapé, Sair (form POST). Em telas menores, a sidebar fica oculta e é aberta por um botão "menu" na topbar (toggle simples com poucas linhas de JavaScript inline).
 - Item ativo usa `nav-link-active` (comparação com `request.resolver_match.url_name`).
+- **Seletor de idioma** (`components/_language_switcher.html`): controle segmentado compacto com dois botões, "PT" e "EN", dentro de um form POST com `next` (URL atual). Fica no rodapé da sidebar, acima de "Sair", e envia para `language_update`; na navbar pública fica à esquerda de "Entrar" e envia para `set_language`. O idioma ativo usa `bg-slate-800 text-white` e `aria-current="true"`; o outro usa `text-slate-400 hover:text-white`. Cada botão tem `lang` e `aria-label` com o nome completo do idioma ("Português (Brasil)", "English (UK)"). Não usa `btn-primary`.
+- O `<html lang>` do `base.html` acompanha o idioma ativo (`{{ LANGUAGE_CODE }}`), em vez do `pt-br` fixo.
 
 ### 9.9 Feedback e estados
 
@@ -598,6 +621,19 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 - [ ] Com os saldos ocultos, o saldo total, o saldo de cada conta e as entradas, saídas e resultado do mês aparecem como "R$ ••••••", em cor neutra (sem revelar valor negativo).
 - [ ] A preferência continua valendo depois de sair e entrar de novo.
 - [ ] Os valores das transações (últimas transações e listagem) continuam visíveis.
+
+**US16** — Como usuário que vive fora do Brasil, quero usar o sistema em português ou em inglês.
+- [ ] No Perfil, há uma seção "Preferências" com "Idioma" (Português (Brasil) / English (UK)).
+- [ ] Na sidebar, o seletor "PT" / "EN" troca o idioma na hora e me mantém na mesma página.
+- [ ] Em inglês, menus, títulos, botões, formulários, mensagens, erros de validação, estados vazios e nomes de tipos e moedas aparecem em inglês.
+- [ ] Meus dados (nomes de contas e categorias, descrições, banco) aparecem exatamente como digitei, em qualquer idioma.
+- [ ] Em inglês e em português, as datas aparecem com o dia primeiro (`02/12/2026`); os números aparecem como `€ 1,234.56` em inglês e `€ 1.234,56` em português.
+- [ ] A escolha continua valendo depois de sair e entrar de novo, inclusive em outro dispositivo.
+- [ ] Na home, no login e no cadastro, o idioma segue o navegador e posso trocá-lo pela navbar; ao me cadastrar, esse idioma vira o do meu perfil.
+
+**US17** — Como usuário que vive em outro fuso horário, quero que o "mês corrente" siga o meu relógio.
+- [ ] No Perfil, em "Preferências", escolho o fuso horário (por exemplo `Europe/Dublin`); o padrão é `America/Sao_Paulo`.
+- [ ] Os totais do mês no dashboard e a data padrão de uma nova transação usam o "hoje" do meu fuso.
 
 ### Épico 3 — Contas bancárias
 
@@ -703,14 +739,17 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 | R10 | Ausência de testes nas sprints iniciais | Médio | Testes manuais com checklist ao fim de cada sprint; testes automatizados na sprint 9. |
 | R11 | Somar valores de moedas diferentes | Alto | Totais sempre agrupados por moeda (`core/currency.py`); conversão de câmbio fica para o backlog (12.1). |
 | R12 | Contas existentes migradas como BRL mesmo sendo de outra moeda | Médio | A migração usa BRL como padrão; o usuário corrige a moeda na edição da conta, com confirmação (RF37). |
+| R13 | Texto sem marcação de tradução aparece em português no modo inglês | Médio | Marcar todo texto novo com `gettext` / `{% translate %}`; rodar `makemessages` a cada mudança de texto; testes que renderizam as telas principais em `en-gb` e conferem textos-chave. |
+| R14 | Fuso horário errado muda o "mês corrente" e esconde transações dos totais do mês | Médio | Fuso salvo no perfil e ativado em toda requisição (RF41); padrão `America/Sao_Paulo`; testes na virada do mês em fusos diferentes. |
+| R15 | Gettext indisponível no Windows impede compilar traduções | Baixo | `.mo` versionado (RNF19): o sistema roda sem gettext; só quem atualiza traduções precisa instalá-lo. |
 
 ### 12.1 Backlog futuro — multimoeda e idioma
 
-A moeda por conta (RF34–RF37) é a etapa 1 de um plano maior. As etapas abaixo **não fazem parte do escopo atual** e só entram após serem detalhadas neste PRD:
+A moeda por conta (RF34–RF37) é a etapa 1 de um plano maior. A etapa 2 já está detalhada neste PRD; as etapas 3 e 4 **não fazem parte do escopo atual** e só entram após serem detalhadas aqui:
 
 | Etapa | Entrega |
 |---|---|
-| 2 | Preferências no perfil: idioma da interface (pt-BR / en-US, i18n nativo do Django), fuso horário (define o "mês corrente") e seletor rápido de idioma na sidebar; datas e números no formato do idioma escolhido. |
+| 2 | **Detalhada:** idioma da interface e fuso horário no perfil (RF38–RF43, RNF19, US16–US17; Sprint 12 no `TASKS.md`). Decisão: o português continua sendo o idioma de origem dos textos, e o inglês é uma tradução. |
 | 3 | Transferências entre contas, inclusive entre moedas (valor enviado e valor recebido), sem contar como entrada ou saída. |
 | 4 | Moeda principal no perfil, cotações de câmbio por data e consolidado convertido ("≈ € 3.190,45"), sempre como informação secundária. |
 
