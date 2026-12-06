@@ -19,8 +19,8 @@
 {% url 'logout' as logout_url %}
 {% with current=request.resolver_match.url_name|default:'' %}
   <div class="flex items-center justify-between gap-2 px-5 py-5">
-    <a href="{{ dashboard_url }}" class="rounded-lg bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-2xl font-bold text-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900">Finanpy</a>
-    <button type="button" id="sidebar-close" class="btn-ghost px-2.5 focus-visible:ring-offset-slate-900 lg:hidden" aria-label="{% translate 'Fechar menu' %}" aria-controls="sidebar">
+    {% include 'components/_logo.html' with url=dashboard_url ring_offset='focus-visible:ring-offset-surface' %}
+    <button type="button" id="sidebar-close" class="btn-ghost px-2.5 focus-visible:ring-offset-surface lg:hidden" aria-label="{% translate 'Fechar menu' %}" aria-controls="sidebar">
       <svg class="size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
       </svg>
@@ -81,9 +81,10 @@
     </ul>
   </nav>
 
-  <div class="border-t border-slate-800 p-3">
-    <div class="mb-2 px-3">
+  <div class="border-t border-line p-3">
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 px-3">
       {% include 'components/_language_switcher.html' %}
+      {% include 'components/_theme_switcher.html' %}
     </div>
     <form method="post" action="{{ logout_url }}">
       {% csrf_token %}

@@ -8,8 +8,8 @@
   {% url 'account_create' as account_create_url %}
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="min-w-0">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Contas' %}</h1>
-      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Gerencie suas contas bancárias e carteiras.' %}</p>
+      <h1 class="page-title">{% translate 'Contas' %}</h1>
+      <p class="page-subtitle">{% translate 'Gerencie suas contas bancárias e carteiras.' %}</p>
     </div>
     <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
       {% if accounts %}
@@ -21,41 +21,41 @@
   </div>
 
   {% if accounts %}
-    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+    {# 3 colunas só a partir de xl: em lg a sidebar fixa deixa ~700px, estreito demais para 3 cards. #}
+    <ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
       {% for account in accounts %}
         <li class="card flex flex-col gap-4">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h2 class="min-w-0 wrap-anywhere text-lg font-semibold text-slate-100">{{ account.name }}</h2>
-                {% if account.is_main %}
-                  <span class="badge-main" title="{% translate 'Conta usada por padrão em saídas e transferências' %}">{% translate 'Principal' %}</span>
-                {% endif %}
-              </div>
-              {% if account.bank_name %}
-                <p class="wrap-anywhere text-xs text-slate-400">{{ account.bank_name }}</p>
+          {# Nome em largura total (break-words: só quebra palavras maiores que a linha); tipo e moeda numa linha própria. #}
+          <div class="min-w-0">
+            <div class="flex items-start gap-2">
+              <h2 class="min-w-0 break-words text-lg font-semibold leading-snug text-ink">{{ account.name }}</h2>
+              {% if account.is_main %}
+                <span class="badge-main mt-0.5" title="{% translate 'Conta usada por padrão em saídas e transferências' %}">{% translate 'Principal' %}</span>
               {% endif %}
             </div>
+            {% if account.bank_name %}
+              <p class="break-words text-xs text-ink-2">{{ account.bank_name }}</p>
+            {% endif %}
             {# Badge neutro: o tipo de conta não é entrada nem saída. #}
-            <span class="flex shrink-0 gap-1.5">
+            <p class="mt-3 flex flex-wrap gap-1.5">
               <span class="badge-neutral">{{ account.get_account_type_display }}</span>
               <span class="badge-neutral" title="{{ account.get_currency_display }}">{{ account.currency }}</span>
-            </span>
+            </p>
           </div>
 
           <div>
-            <h3 class="text-sm font-medium text-slate-400 uppercase tracking-wide">{% translate 'Saldo' %}</h3>
+            <h3 class="stat-label">{% translate 'Saldo' %}</h3>
             {% if hide_balances %}
               {# Saldo oculto: não calcula account.balance. #}
-              {% include 'components/_hidden_balance.html' with classes='mt-1 text-2xl font-bold tabular-nums text-slate-100' currency=account.currency %}
+              {% include 'components/_hidden_balance.html' with classes='mt-1 text-2xl font-black tracking-tight tabular-nums text-ink' currency=account.currency %}
             {% else %}
               {% with balance=account.balance %}
-                <p class="mt-1 text-2xl font-bold tabular-nums {% if balance < 0 %}text-rose-400{% else %}text-slate-100{% endif %}">{{ balance|money:account.currency }}</p>
+                <p class="mt-1 text-2xl font-black tracking-tight tabular-nums {% if balance < 0 %}text-danger-ink{% else %}text-ink{% endif %}">{{ balance|money:account.currency }}</p>
               {% endwith %}
             {% endif %}
           </div>
 
-          <div class="mt-auto flex flex-wrap justify-end gap-2 border-t border-slate-800 pt-4">
+          <div class="mt-auto flex flex-wrap justify-end gap-2 border-t border-line pt-4">
             {% if accounts|length > 1 %}
               <a href="{% url 'transfer_create' %}?from_account={{ account.pk }}" class="btn-ghost" aria-label="{% blocktranslate with name=account.name %}Transferir da conta {{ name }}{% endblocktranslate %}">{% translate 'Transferir' %}</a>
             {% endif %}

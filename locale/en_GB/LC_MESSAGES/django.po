@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 08:29+0000\n"
+"POT-Creation-Date: 2026-12-06 09:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,9 @@ msgstr "This is the main account. To change it, mark another account as main."
 msgid ""
 "Esta conta já tem transações ou transferências. Confirme a troca de moeda "
 "para salvar."
-msgstr "This account already has transactions or transfers. Confirm the currency change to save."
+msgstr ""
+"This account already has transactions or transfers. Confirm the currency "
+"change to save."
 
 #: .\accounts\forms.py:37
 msgid "Confirmo a troca de moeda"
@@ -45,7 +47,10 @@ msgid ""
 "Os valores da conta, das transações e das transferências não são "
 "convertidos: passam a ser lidos na nova moeda. Use para corrigir a moeda de "
 "uma conta cadastrada com a moeda errada."
-msgstr "The account, transaction and transfer amounts are not converted: they are read in the new currency. Use this to fix the currency of an account created with the wrong currency."
+msgstr ""
+"The account, transaction and transfer amounts are not converted: they are "
+"read in the new currency. Use this to fix the currency of an account created "
+"with the wrong currency."
 
 #: .\accounts\forms.py:89 .\categories\forms.py:26 .\profiles\forms.py:18
 #: .\users\forms.py:43
@@ -81,7 +86,9 @@ msgstr "Account balance when it was added."
 msgid ""
 "Conta usada por padrão em saídas e transferências. Ao marcar, ela substitui "
 "a conta principal atual."
-msgstr "Account used by default for expenses and transfers. Checking it replaces the current main account."
+msgstr ""
+"Account used by default for expenses and transfers. Checking it replaces the "
+"current main account."
 
 #: .\accounts\models.py:15
 msgid "Conta corrente"
@@ -115,7 +122,7 @@ msgstr "US dollar (US$)"
 msgid "Libra esterlina (£)"
 msgstr "Pound sterling (£)"
 
-#: .\accounts\models.py:43 .\categories\models.py:16 .\profiles\models.py:13
+#: .\accounts\models.py:43 .\categories\models.py:16 .\profiles\models.py:23
 #: .\transactions\models.py:20 .\transfers\models.py:23 .\users\models.py:20
 msgid "usuário"
 msgstr "user"
@@ -145,12 +152,12 @@ msgstr "opening balance"
 msgid "conta principal"
 msgstr "main account"
 
-#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:31
+#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:44
 #: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:11
 msgid "criado em"
 msgstr "created at"
 
-#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:32
+#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:45
 #: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:12
 msgid "atualizado em"
 msgstr "updated at"
@@ -167,13 +174,15 @@ msgstr "accounts"
 msgid ""
 "Esta é a conta principal. Marque outra conta como principal antes de excluí-"
 "la."
-msgstr "This is the main account. Mark another account as main before deleting it."
+msgstr ""
+"This is the main account. Mark another account as main before deleting it."
 
 #: .\accounts\views.py:24
 msgid ""
 "Esta conta possui transferências e não pode ser excluída. Exclua as "
 "transferências antes."
-msgstr "This account has transfers and cannot be deleted. Delete the transfers first."
+msgstr ""
+"This account has transfers and cannot be deleted. Delete the transfers first."
 
 #: .\accounts\views.py:44
 msgid "Conta criada com sucesso."
@@ -265,31 +274,55 @@ msgstr "Date of birth"
 msgid "Idioma"
 msgstr "Language"
 
-#: .\profiles\models.py:15
+#: .\profiles\forms.py:50 .\templates\components\_theme_switcher.html:10
+msgid "Tema"
+msgstr "Theme"
+
+#: .\profiles\forms.py:54
+msgid "\"Sistema\" segue o modo claro ou escuro do dispositivo."
+msgstr "\"System\" follows the light or dark mode of the device."
+
+#: .\profiles\models.py:13 .\templates\components\_theme_switcher.html:11
+msgid "Sistema"
+msgstr "System"
+
+#: .\profiles\models.py:14 .\templates\components\_theme_switcher.html:16
+msgid "Claro"
+msgstr "Light"
+
+#: .\profiles\models.py:15 .\templates\components\_theme_switcher.html:21
+msgid "Escuro"
+msgstr "Dark"
+
+#: .\profiles\models.py:25
 msgid "telefone"
 msgstr "phone"
 
-#: .\profiles\models.py:17
+#: .\profiles\models.py:27
 msgid "data de nascimento"
 msgstr "date of birth"
 
-#: .\profiles\models.py:19
+#: .\profiles\models.py:29
 msgid "ocultar saldos"
 msgstr "hide balances"
 
-#: .\profiles\models.py:23
+#: .\profiles\models.py:33
 msgid "idioma"
 msgstr "language"
 
-#: .\profiles\models.py:29
+#: .\profiles\models.py:39
 msgid "fuso horário"
 msgstr "time zone"
 
-#: .\profiles\models.py:35
+#: .\profiles\models.py:42
+msgid "tema"
+msgstr "theme"
+
+#: .\profiles\models.py:48
 msgid "perfil"
 msgstr "profile"
 
-#: .\profiles\models.py:36
+#: .\profiles\models.py:49
 msgid "perfis"
 msgstr "profiles"
 
@@ -313,22 +346,22 @@ msgstr "This action cannot be undone."
 #, python-format
 msgid ""
 "Tem certeza de que deseja excluir a conta <strong class=\"font-semibold text-"
-"slate-100\">%(name)s</strong>?"
-msgstr ""
-"Are you sure you want to delete the account <strong class=\"font-semibold "
-"text-slate-100\">%(name)s</strong>?"
+"ink\">%(name)s</strong>?"
+msgstr "Are you sure you want to delete the account <strong class=\"font-semibold text-ink\">%(name)s</strong>?"
 
 #: .\templates\accounts\account_confirm_delete.html:27
 msgid ""
 "Todas as transações vinculadas a esta conta também serão excluídas. Uma "
 "conta com transferências só pode ser excluída depois delas."
-msgstr "All transactions linked to this account will also be deleted. An account with transfers can only be deleted after them."
+msgstr ""
+"All transactions linked to this account will also be deleted. An account "
+"with transfers can only be deleted after them."
 
 #: .\templates\accounts\account_confirm_delete.html:32
 #: .\templates\accounts\account_form.html:34
 #: .\templates\categories\category_confirm_delete.html:25
 #: .\templates\categories\category_form.html:24
-#: .\templates\profiles\profile_form.html:45
+#: .\templates\profiles\profile_form.html:46
 #: .\templates\transactions\transaction_confirm_delete.html:44
 #: .\templates\transactions\transaction_form.html:50
 #: .\templates\transfers\transfer_confirm_delete.html:42
@@ -337,7 +370,7 @@ msgid "Cancelar"
 msgstr "Cancel"
 
 #: .\templates\accounts\account_confirm_delete.html:34
-#: .\templates\accounts\account_list.html:61
+#: .\templates\accounts\account_list.html:63
 #: .\templates\categories\_category_item.html:14
 #: .\templates\categories\category_confirm_delete.html:26
 #: .\templates\transactions\transaction_confirm_delete.html:45
@@ -355,7 +388,7 @@ msgstr "Edit account"
 #: .\templates\accounts\account_form.html:4
 #: .\templates\accounts\account_form.html:10
 #: .\templates\accounts\account_list.html:19 .\templates\dashboard.html:22
-#: .\templates\dashboard.html:174
+#: .\templates\dashboard.html:179
 #: .\templates\transactions\transaction_form.html:27
 #: .\templates\transfers\transfer_form.html:24
 msgid "Nova conta"
@@ -372,7 +405,7 @@ msgstr "Add a bank, savings, wallet or investment account."
 
 #: .\templates\accounts\account_form.html:35
 #: .\templates\categories\category_form.html:25
-#: .\templates\profiles\profile_form.html:46
+#: .\templates\profiles\profile_form.html:47
 #: .\templates\transactions\transaction_form.html:51
 msgid "Salvar"
 msgstr "Save"
@@ -388,46 +421,46 @@ msgstr "Accounts"
 msgid "Gerencie suas contas bancárias e carteiras."
 msgstr "Manage your bank accounts and wallets."
 
-#: .\templates\accounts\account_list.html:37
+#: .\templates\accounts\account_list.html:32
 msgid "Conta usada por padrão em saídas e transferências"
 msgstr "Account used by default for expenses and transfers"
 
-#: .\templates\accounts\account_list.html:37 .\templates\dashboard.html:162
+#: .\templates\accounts\account_list.html:32 .\templates\dashboard.html:165
 msgid "Principal"
 msgstr "Main"
 
-#: .\templates\accounts\account_list.html:45
+#: .\templates\accounts\account_list.html:47
 msgid "Saldo"
 msgstr "Balance"
 
-#: .\templates\accounts\account_list.html:58
+#: .\templates\accounts\account_list.html:60
 #, python-format
 msgid "Transferir da conta %(name)s"
 msgstr "Transfer from account %(name)s"
 
-#: .\templates\accounts\account_list.html:58
+#: .\templates\accounts\account_list.html:60
 #: .\templates\transfers\transfer_form.html:41
 msgid "Transferir"
 msgstr "Transfer"
 
-#: .\templates\accounts\account_list.html:60
+#: .\templates\accounts\account_list.html:62
 #, python-format
 msgid "Editar conta %(name)s"
 msgstr "Edit account %(name)s"
 
-#: .\templates\accounts\account_list.html:60
+#: .\templates\accounts\account_list.html:62
 #: .\templates\categories\_category_item.html:13
 #: .\templates\transactions\transaction_list.html:109
 #: .\templates\transfers\transfer_list.html:48
 msgid "Editar"
 msgstr "Edit"
 
-#: .\templates\accounts\account_list.html:61
+#: .\templates\accounts\account_list.html:63
 #, python-format
 msgid "Excluir conta %(name)s"
 msgstr "Delete account %(name)s"
 
-#: .\templates\accounts\account_list.html:68 .\templates\dashboard.html:174
+#: .\templates\accounts\account_list.html:70 .\templates\dashboard.html:179
 msgid "Você ainda não cadastrou nenhuma conta."
 msgstr "You have not added any accounts yet."
 
@@ -458,10 +491,8 @@ msgstr "Delete category"
 #, python-format
 msgid ""
 "Tem certeza de que deseja excluir a categoria <strong class=\"font-semibold "
-"text-slate-100\">%(name)s</strong>?"
-msgstr ""
-"Are you sure you want to delete the category <strong class=\"font-semibold "
-"text-slate-100\">%(name)s</strong>?"
+"text-ink\">%(name)s</strong>?"
+msgstr "Are you sure you want to delete the category <strong class=\"font-semibold text-ink\">%(name)s</strong>?"
 
 #: .\templates\categories\category_confirm_delete.html:21
 msgid "Categorias com transações vinculadas não podem ser excluídas."
@@ -532,13 +563,13 @@ msgid "Ir para o dashboard"
 msgstr "Go to the dashboard"
 
 #: .\templates\components\_navbar_public.html:18 .\templates\home.html:33
-#: .\templates\users\login.html:4 .\templates\users\login.html:34
-#: .\templates\users\signup.html:41
+#: .\templates\users\login.html:4 .\templates\users\login.html:33
+#: .\templates\users\signup.html:40
 msgid "Entrar"
 msgstr "Log in"
 
 #: .\templates\components\_navbar_public.html:19 .\templates\home.html:32
-#: .\templates\users\login.html:39
+#: .\templates\users\login.html:38
 msgid "Cadastre-se"
 msgstr "Sign up"
 
@@ -591,9 +622,21 @@ msgstr "Transfers"
 msgid "Perfil"
 msgstr "Profile"
 
-#: .\templates\components\_sidebar.html:94
+#: .\templates\components\_sidebar.html:95
 msgid "Sair"
 msgstr "Log out"
+
+#: .\templates\components\_theme_switcher.html:11
+msgid "Tema do sistema"
+msgstr "System theme"
+
+#: .\templates\components\_theme_switcher.html:16
+msgid "Tema claro"
+msgstr "Light theme"
+
+#: .\templates\components\_theme_switcher.html:21
+msgid "Tema escuro"
+msgstr "Dark theme"
 
 #: .\templates\dashboard.html:15
 #, python-format
@@ -606,8 +649,8 @@ msgstr "Hello!"
 
 #: .\templates\dashboard.html:16
 #, python-format
-msgid "Resumo de <span class=\"text-slate-300\">%(month_label)s</span>"
-msgstr "Summary for <span class=\"text-slate-300\">%(month_label)s</span>"
+msgid "Resumo de <span class=\"text-ink-2\">%(month_label)s</span>"
+msgstr "Summary for <span class=\"text-ink-2\">%(month_label)s</span>"
 
 #: .\templates\dashboard.html:19
 msgid "Atalhos"
@@ -725,11 +768,8 @@ msgstr "Personal finance made simple"
 
 #: .\templates\home.html:16
 msgid ""
-"Suas finanças sob controle com o <span class=\"bg-gradient-to-r from-"
-"violet-400 to-cyan-400 bg-clip-text text-transparent\">Finanpy</span>"
-msgstr ""
-"Your finances under control with <span class=\"bg-gradient-to-r from-"
-"violet-400 to-cyan-400 bg-clip-text text-transparent\">Finanpy</span>"
+"Suas finanças sob controle com o <span class=\"text-mint-ink\">Finanpy</span>"
+msgstr "Your finances under control with <span class=\"text-mint-ink\">Finanpy</span>"
 
 #: .\templates\home.html:22
 msgid ""
@@ -797,10 +837,8 @@ msgstr "Delete transaction"
 #, python-format
 msgid ""
 "Tem certeza de que deseja excluir a transação <strong class=\"font-semibold "
-"text-slate-100\">%(description)s</strong>?"
-msgstr ""
-"Are you sure you want to delete the transaction <strong class=\"font-"
-"semibold text-slate-100\">%(description)s</strong>?"
+"text-ink\">%(description)s</strong>?"
+msgstr "Are you sure you want to delete the transaction <strong class=\"font-semibold text-ink\">%(description)s</strong>?"
 
 #: .\templates\transactions\transaction_confirm_delete.html:40
 #, python-format
@@ -886,9 +924,9 @@ msgstr "Delete transfer"
 #, python-format
 msgid ""
 "Tem certeza de que deseja excluir a transferência de <strong class=\"font-"
-"semibold text-slate-100\">%(source)s</strong> para <strong class=\"font-"
-"semibold text-slate-100\">%(target)s</strong>?"
-msgstr "Are you sure you want to delete the transfer from <strong class=\"font-semibold text-slate-100\">%(source)s</strong> to <strong class=\"font-semibold text-slate-100\">%(target)s</strong>?"
+"semibold text-ink\">%(source)s</strong> para <strong class=\"font-semibold "
+"text-ink\">%(target)s</strong>?"
+msgstr "Are you sure you want to delete the transfer from <strong class=\"font-semibold text-ink\">%(source)s</strong> to <strong class=\"font-semibold text-ink\">%(target)s</strong>?"
 
 #: .\templates\transfers\transfer_confirm_delete.html:27
 #: .\templates\transfers\transfer_list.html:43
@@ -900,7 +938,9 @@ msgstr "received:"
 msgid ""
 "Os saldos das contas %(source)s e %(target)s serão recalculados sem esta "
 "transferência."
-msgstr "The balances of the accounts %(source)s and %(target)s will be recalculated without this transfer."
+msgstr ""
+"The balances of the accounts %(source)s and %(target)s will be recalculated "
+"without this transfer."
 
 #: .\templates\transfers\transfer_form.html:4
 #: .\templates\transfers\transfer_form.html:10
@@ -911,7 +951,9 @@ msgstr "Edit transfer"
 msgid ""
 "Mova dinheiro entre suas contas. Transferências não contam como entrada nem "
 "saída."
-msgstr "Move money between your accounts. Transfers are not counted as income or expenses."
+msgstr ""
+"Move money between your accounts. Transfers are not counted as income or "
+"expenses."
 
 #: .\templates\transfers\transfer_form.html:23
 msgid "Para transferir, você precisa de pelo menos duas contas."
@@ -919,7 +961,9 @@ msgstr "To make a transfer, you need at least two accounts."
 
 #: .\templates\transfers\transfer_list.html:11
 msgid "Movimentações entre suas contas. Não contam como entrada nem saída."
-msgstr "Money moved between your accounts. Transfers are not counted as income or expenses."
+msgstr ""
+"Money moved between your accounts. Transfers are not counted as income or "
+"expenses."
 
 #: .\templates\transfers\transfer_list.html:34
 msgid "para"
@@ -939,31 +983,31 @@ msgstr "Delete transfer from %(source)s to %(target)s"
 msgid "Você ainda não fez nenhuma transferência."
 msgstr "You have not made any transfers yet."
 
-#: .\templates\users\login.html:18
+#: .\templates\users\login.html:17
 msgid "Bem-vindo de volta"
 msgstr "Welcome back"
 
-#: .\templates\users\login.html:19
+#: .\templates\users\login.html:18
 msgid "Entre com seu e-mail e senha para acessar sua conta."
 msgstr "Log in with your email and password to access your account."
 
-#: .\templates\users\login.html:38
+#: .\templates\users\login.html:37
 msgid "Ainda não tem conta?"
 msgstr "No account yet?"
 
-#: .\templates\users\signup.html:4 .\templates\users\signup.html:18
+#: .\templates\users\signup.html:4 .\templates\users\signup.html:17
 msgid "Crie sua conta"
 msgstr "Create your account"
 
-#: .\templates\users\signup.html:19
+#: .\templates\users\signup.html:18
 msgid "Comece a organizar suas finanças em poucos minutos."
 msgstr "Start organising your finances in a few minutes."
 
-#: .\templates\users\signup.html:36
+#: .\templates\users\signup.html:35
 msgid "Cadastrar"
 msgstr "Sign up"
 
-#: .\templates\users\signup.html:40
+#: .\templates\users\signup.html:39
 msgid "Já tem conta?"
 msgstr "Already have an account?"
 
@@ -1019,7 +1063,9 @@ msgstr "Choose a destination account other than the source."
 msgid ""
 "As contas têm moedas diferentes: informe o valor recebido na moeda da conta "
 "de destino."
-msgstr "The accounts have different currencies: enter the amount received in the destination account currency."
+msgstr ""
+"The accounts have different currencies: enter the amount received in the "
+"destination account currency."
 
 #: .\transfers\forms.py:59
 msgid "De"
@@ -1041,7 +1087,9 @@ msgstr "In the source account currency."
 msgid ""
 "Só para contas de moedas diferentes: o valor que chega na conta de destino, "
 "na moeda dela."
-msgstr "Only for accounts in different currencies: the amount that reaches the destination account, in its currency."
+msgstr ""
+"Only for accounts in different currencies: the amount that reaches the "
+"destination account, in its currency."
 
 #: .\transfers\forms.py:72
 msgid "Opcional. Ex.: reserva do aluguel."

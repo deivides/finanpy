@@ -1,0 +1,8 @@
+{% comment %}
+  Logo (PRD 9.4): marca verde com "F" + nome. Uso:
+  {% include 'components/_logo.html' with url=dashboard_url %}
+  `ring_offset` troca o offset do anel de foco quando o fundo não é o canvas
+  (ex.: 'focus-visible:ring-offset-surface' na sidebar). `text_class` vai no nome
+  (ex.: 'max-sm:sr-only' na navbar pública: em 375px só a marca aparece, o nome segue acessível).
+{% endcomment %}
+<a href="{{ url }}" class="brand-logo {{ ring_offset }}"><span class="brand-mark" aria-hidden="true">F</span><span class="{{ text_class }}">Finanpy</span></a>

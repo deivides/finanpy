@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.forms import StyledFormMixin
 
-from .models import Profile
+from .models import Profile, Theme
 
 
 class UserNameForm(StyledFormMixin, forms.ModelForm):
@@ -42,11 +42,17 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ('phone', 'birth_date', 'language', 'timezone')
+        fields = ('phone', 'birth_date', 'language', 'timezone', 'theme')
         labels = {
             'phone': _('Telefone'),
             'birth_date': _('Data de nascimento'),
             'language': _('Idioma'),
+            'theme': _('Tema'),
+        }
+        help_texts = {
+            'theme': _(
+                '"Sistema" segue o modo claro ou escuro do dispositivo.'
+            ),
         }
         widgets = {
             'birth_date': forms.DateInput(
@@ -54,3 +60,12 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
                 format='%Y-%m-%d',
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # A missing theme (e.g. an older form) keeps the default instead of
+        # failing: the select itself always sends one of the choices.
+        self.fields['theme'].required = False
+
+    def clean_theme(self):
+        return self.cleaned_data.get('theme') or Theme.SYSTEM

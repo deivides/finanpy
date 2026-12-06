@@ -10,12 +10,13 @@
   {% url 'category_create' as category_create_url %}
 
     {# 8.2.1 Saudação + 8.2.6 atalhos. "Nova transação" é o único btn-primary da tela. #}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    {# Título em cima e ações numa linha própria: quatro atalhos ao lado do título espremiam o subtítulo. #}
+    <div class="mb-6 flex flex-col gap-5">
       <div class="min-w-0">
-        <h1 class="break-words text-2xl md:text-3xl font-bold text-slate-100">{% if request.user.first_name %}{% blocktranslate with name=request.user.first_name %}Olá, {{ name }}!{% endblocktranslate %}{% else %}{% translate 'Olá!' %}{% endif %}</h1>
-        <p class="mt-1 text-sm md:text-base text-slate-400">{% blocktranslate %}Resumo de <span class="text-slate-300">{{ month_label }}</span>{% endblocktranslate %}</p>
+        <h1 class="break-words page-title">{% if request.user.first_name %}{% blocktranslate with name=request.user.first_name %}Olá, {{ name }}!{% endblocktranslate %}{% else %}{% translate 'Olá!' %}{% endif %}</h1>
+        <p class="page-subtitle">{% blocktranslate %}Resumo de <span class="text-ink-2">{{ month_label }}</span>{% endblocktranslate %}</p>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <nav class="flex flex-wrap gap-3" aria-label="{% translate 'Atalhos' %}">
           <a href="{{ transaction_create_url }}" class="btn-primary">{% translate 'Nova transação' %}</a>
           <a href="{% url 'transfer_create' %}" class="btn-secondary">{% translate 'Nova transferência' %}</a>
@@ -27,21 +28,22 @@
     </div>
 
     {# 8.2.2 / 8.2.3 Cards de resumo: uma linha por moeda (valores de moedas diferentes nunca são somados). #}
-    <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-      <section class="flex flex-col gap-4 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 p-5 md:p-6 text-white shadow-xl shadow-violet-900/40 sm:col-span-2 lg:col-span-1" aria-labelledby="total-balance-title">
+    {# 3 colunas só a partir de xl: em lg a sidebar fixa deixa ~700px e os valores quebravam. #}
+    <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+      <section class="flex flex-col gap-4 rounded-3xl bg-brand p-5 text-on-brand sm:col-span-2 md:rounded-[30px] md:p-6 xl:col-span-1" aria-labelledby="total-balance-title">
         <div>
-          <h2 id="total-balance-title" class="text-sm font-medium uppercase tracking-wide text-violet-100">{% translate 'Saldo total' %}</h2>
+          <h2 id="total-balance-title" class="text-sm font-semibold">{% translate 'Saldo total' %}</h2>
           {% for row in currency_totals %}
             {% if hide_balances %}
-              {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-3xl font-bold tabular-nums' currency=row.currency %}
+              {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-4xl font-black tracking-tight tabular-nums' currency=row.currency %}
             {% else %}
-              <p class="mt-1 break-words text-3xl font-bold tabular-nums">{{ row.balance|money:row.currency }}</p>
+              <p class="mt-1 break-words text-4xl font-black tracking-tight tabular-nums">{{ row.balance|money:row.currency }}</p>
             {% endif %}
           {% endfor %}
         </div>
-        {# Resultado do mês em branco: emerald/rose não têm contraste suficiente sobre o gradiente. #}
-        <div class="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-white/20 pt-3 text-sm">
-          <span class="text-violet-100">{% translate 'Resultado do mês' %}</span>
+        {# Resultado do mês no verde-escuro do card: as cores de entrada/saída não têm contraste sobre o verde. #}
+        <div class="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-on-brand/20 pt-3 text-sm">
+          <span class="font-medium">{% translate 'Resultado do mês' %}</span>
           <span class="flex flex-col items-end">
             {% for row in currency_totals %}
               {# Zero sai sem sinal (R$ 0,00): não é ganho nem perda. #}
@@ -52,40 +54,40 @@
       </section>
 
       <section class="card" aria-labelledby="month-income-title">
-        <h2 id="month-income-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">{% translate 'Entradas do mês' %}</h2>
+        <h2 id="month-income-title" class="stat-label">{% translate 'Entradas do mês' %}</h2>
         {% for row in currency_totals %}
-          {# Valor zero fica neutro (slate-100, sem sinal). #}
+          {# Valor zero fica neutro (text-ink, sem sinal). #}
           {% if hide_balances %}
-            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100' currency=row.currency label=_('Valor oculto') %}
+            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-black tracking-tight tabular-nums text-ink' currency=row.currency label=_('Valor oculto') %}
           {% elif row.income %}
-            <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-emerald-400">+{{ row.income|money:row.currency }}</p>
+            <p class="mt-1 break-words text-2xl md:text-3xl font-black tracking-tight tabular-nums text-positive">+{{ row.income|money:row.currency }}</p>
           {% else %}
-            <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100">{{ row.income|money:row.currency }}</p>
+            <p class="mt-1 break-words text-2xl md:text-3xl font-black tracking-tight tabular-nums text-ink">{{ row.income|money:row.currency }}</p>
           {% endif %}
         {% endfor %}
       </section>
 
       <section class="card" aria-labelledby="month-expense-title">
-        <h2 id="month-expense-title" class="text-sm font-medium text-slate-400 uppercase tracking-wide">{% translate 'Saídas do mês' %}</h2>
+        <h2 id="month-expense-title" class="stat-label">{% translate 'Saídas do mês' %}</h2>
         {% for row in currency_totals %}
           {% if hide_balances %}
-            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100' currency=row.currency label=_('Valor oculto') %}
+            {% include 'components/_hidden_balance.html' with classes='mt-1 break-words text-2xl md:text-3xl font-black tracking-tight tabular-nums text-ink' currency=row.currency label=_('Valor oculto') %}
           {% elif row.expense %}
-            <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-rose-400">−{{ row.expense|money:row.currency }}</p>
+            <p class="mt-1 break-words text-2xl md:text-3xl font-black tracking-tight tabular-nums text-danger-ink">−{{ row.expense|money:row.currency }}</p>
           {% else %}
-            <p class="mt-1 break-words text-2xl md:text-3xl font-bold tabular-nums text-slate-100">{{ row.expense|money:row.currency }}</p>
+            <p class="mt-1 break-words text-2xl md:text-3xl font-black tracking-tight tabular-nums text-ink">{{ row.expense|money:row.currency }}</p>
           {% endif %}
         {% endfor %}
       </section>
     </div>
 
   {# Dois blocos: transações (principal) e contas. #}
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
     {# 8.2.4 Últimas transações. #}
-    <section class="card min-w-0 p-0 md:p-0 lg:col-span-2" aria-labelledby="recent-transactions-title">
+    <section class="card min-w-0 p-0 md:p-0 xl:col-span-2" aria-labelledby="recent-transactions-title">
       <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-3 md:px-6 md:pt-6">
-        <h2 id="recent-transactions-title" class="text-xl font-semibold text-slate-100">{% translate 'Últimas transações' %}</h2>
+        <h2 id="recent-transactions-title" class="section-title">{% translate 'Últimas transações' %}</h2>
         {% if recent_transactions %}
           {# -mr-3 compensa o px-3: o texto alinha com a borda direita da coluna "Valor"; o anel de foco continua inteiro. #}
           <a href="{% url 'transaction_list' %}" class="btn-ghost -mr-3 shrink-0 px-3 py-1.5" aria-label="{% translate 'Ver todas as transações' %}">{% translate 'Ver todas' %}</a>
@@ -109,18 +111,18 @@
                 <tr>
                   <td class="hidden whitespace-nowrap tabular-nums sm:table-cell sm:pl-6">{{ transaction.date|date:"SHORT_DATE_FORMAT" }}</td>
                   <td class="min-w-32 pl-5 pr-2 sm:px-4">
-                    <span class="wrap-anywhere font-medium text-slate-100">{{ transaction.description }}</span>
+                    <span class="wrap-anywhere font-medium text-ink">{{ transaction.description }}</span>
                     {# Colunas ocultas viram uma linha aqui: a data abaixo de sm; a categoria abaixo de md. #}
-                    <span class="mt-0.5 block wrap-anywhere text-xs text-slate-400"><span class="tabular-nums sm:hidden">{{ transaction.date|date:"SHORT_DATE_FORMAT" }} · </span><span class="md:hidden">{{ transaction.category.name }} · </span>{{ transaction.account.name }}</span>
+                    <span class="mt-0.5 block break-words text-xs text-ink-2"><span class="tabular-nums sm:hidden">{{ transaction.date|date:"SHORT_DATE_FORMAT" }} · </span><span class="md:hidden">{{ transaction.category.name }} · </span>{{ transaction.account.name }}</span>
                   </td>
-                  <td class="hidden min-w-28 md:table-cell">
-                    <span class="wrap-anywhere rounded-md {% if transaction.transaction_type == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ transaction.category.name }}</span>
+                  <td class="hidden min-w-36 md:table-cell">
+                    <span class="break-words rounded-xl {% if transaction.transaction_type == 'income' %}badge-income{% else %}badge-expense{% endif %}">{{ transaction.category.name }}</span>
                   </td>
                   <td class="whitespace-nowrap pl-2 pr-5 text-right font-semibold tabular-nums sm:pr-6">
                     {% if transaction.transaction_type == 'income' %}
-                      <span class="text-emerald-400">+{{ transaction.amount|money:transaction.account.currency }}</span>
+                      <span class="text-positive">+{{ transaction.amount|money:transaction.account.currency }}</span>
                     {% else %}
-                      <span class="text-rose-400">−{{ transaction.amount|money:transaction.account.currency }}</span>
+                      <span class="text-danger-ink">−{{ transaction.amount|money:transaction.account.currency }}</span>
                     {% endif %}
                     <span class="sr-only">({{ transaction.get_transaction_type_display }})</span>
                   </td>
@@ -148,29 +150,29 @@
     {# 8.2.5 Minhas contas. #}
     <section class="card min-w-0" aria-labelledby="my-accounts-title">
       <div class="flex items-center justify-between gap-3">
-        <h2 id="my-accounts-title" class="text-xl font-semibold text-slate-100">{% translate 'Minhas contas' %}</h2>
+        <h2 id="my-accounts-title" class="section-title">{% translate 'Minhas contas' %}</h2>
         {% if accounts %}
           <a href="{% url 'account_list' %}" class="btn-ghost -mr-3 shrink-0 px-3 py-1.5" aria-label="{% translate 'Gerenciar contas' %}">{% translate 'Gerenciar' %}</a>
         {% endif %}
       </div>
 
       {% if accounts %}
-        <ul class="mt-3 divide-y divide-slate-800">
+        <ul class="mt-3 divide-y divide-line">
           {% for account in accounts %}
             <li class="flex items-center justify-between gap-3 py-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <p class="min-w-0 wrap-anywhere font-medium text-slate-100">{{ account.name }}</p>
+                  <p class="min-w-0 break-words font-medium text-ink">{{ account.name }}</p>
                   {% if account.is_main %}
                     <span class="badge-main">{% translate 'Principal' %}</span>
                   {% endif %}
                 </div>
-                <p class="wrap-anywhere text-xs text-slate-400">{{ account.get_account_type_display }}{% if account.bank_name %} · {{ account.bank_name }}{% endif %}</p>
+                <p class="wrap-anywhere text-xs text-ink-2">{{ account.get_account_type_display }}{% if account.bank_name %} · {{ account.bank_name }}{% endif %}</p>
               </div>
               {% if hide_balances %}
-                {% include 'components/_hidden_balance.html' with classes='shrink-0 whitespace-nowrap font-semibold tabular-nums text-slate-100' currency=account.currency %}
+                {% include 'components/_hidden_balance.html' with classes='shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink' currency=account.currency %}
               {% else %}
-                <p class="shrink-0 whitespace-nowrap font-semibold tabular-nums {% if account.current_balance < 0 %}text-rose-400{% else %}text-slate-100{% endif %}">{{ account.current_balance|money:account.currency }}</p>
+                <p class="shrink-0 whitespace-nowrap font-semibold tabular-nums {% if account.current_balance < 0 %}text-danger-ink{% else %}text-ink{% endif %}">{{ account.current_balance|money:account.currency }}</p>
               {% endif %}
             </li>
           {% endfor %}

@@ -4,6 +4,7 @@ from .views import (
     BalanceVisibilityToggleView,
     LanguageUpdateView,
     ProfileUpdateView,
+    ThemeUpdateView,
 )
 
 urlpatterns = [
@@ -17,5 +18,10 @@ urlpatterns = [
         'profile/language/',
         LanguageUpdateView.as_view(),
         name='language_update',
+    ),
+    path(
+        'profile/theme/',
+        ThemeUpdateView.as_view(),
+        name='theme_update',
     ),
 ]

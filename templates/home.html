@@ -8,21 +8,21 @@
     {% include 'components/_navbar_public.html' %}
 
     <main class="flex-1">
-      {# Hero com o glow de fundo da PRD 9.2 #}
-      <section class="border-b border-slate-800 bg-gradient-to-br from-violet-600/20 via-slate-950 to-cyan-500/10">
-        <div class="mx-auto w-full max-w-7xl px-4 py-16 text-center md:px-8 md:py-24 lg:py-32">
-          <p class="text-xs font-medium uppercase tracking-wide text-cyan-400">{% translate 'Finanças pessoais sem complicação' %}</p>
-          <h1 class="mx-auto mt-4 max-w-3xl text-4xl font-bold text-slate-100 md:text-5xl lg:text-6xl">
+      {# Hero: título display (900, entrelinha 0.85), alinhado à esquerda; o nome em verde-escuro (verde no modo escuro). #}
+      <section class="border-b border-line">
+        <div class="mx-auto w-full max-w-7xl px-4 py-16 md:px-8 md:py-24 lg:py-32">
+          <p class="eyebrow">{% translate 'Finanças pessoais sem complicação' %}</p>
+          <h1 class="mt-4 max-w-4xl text-5xl font-black leading-[0.85] tracking-tight text-ink md:text-7xl lg:text-8xl">
             {% blocktranslate trimmed %}
               Suas finanças sob controle com o
-              <span class="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Finanpy</span>
+              <span class="text-mint-ink">Finanpy</span>
             {% endblocktranslate %}
           </h1>
-          <p class="mx-auto mt-6 max-w-2xl text-sm text-slate-300 md:text-base">
+          <p class="mt-8 max-w-xl text-base text-ink-2 md:text-lg">
             {% translate 'Cadastre suas contas, organize entradas e saídas por categoria e acompanhe o saldo do mês em um só lugar.' %}
           </p>
 
-          <div class="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+          <div class="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
             {% if user.is_authenticated %}
               {% url 'dashboard' as dashboard_url %}
               <a href="{{ dashboard_url }}" class="btn-primary">{% translate 'Ir para o dashboard' %}</a>
@@ -38,11 +38,11 @@
 
       {# Destaques #}
       <section class="mx-auto w-full max-w-7xl px-4 py-12 md:px-8 md:py-16" aria-labelledby="destaques-titulo">
-        <h2 id="destaques-titulo" class="text-center text-xl font-semibold text-slate-100">{% translate 'Tudo o que você precisa para organizar o seu dinheiro' %}</h2>
+        <h2 id="destaques-titulo" class="max-w-2xl text-3xl font-black leading-[0.95] tracking-tight text-ink md:text-4xl">{% translate 'Tudo o que você precisa para organizar o seu dinheiro' %}</h2>
 
         <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
           <article class="card">
-            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400 ring-1 ring-violet-500/30">
+            <div class="feature-icon">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
                 <path d="M3 10h18"/>
                 <path d="M5 10v8"/>
@@ -53,23 +53,23 @@
                 <path d="M12 3 3 8h18z"/>
               </svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-slate-100">{% translate 'Contas' %}</h3>
-            <p class="mt-2 text-sm text-slate-400">{% translate 'Cadastre contas correntes, poupanças, carteiras e investimentos e veja o saldo de cada uma atualizado automaticamente.' %}</p>
+            <h3 class="card-title mt-5">{% translate 'Contas' %}</h3>
+            <p class="mt-2 text-base text-ink-2">{% translate 'Cadastre contas correntes, poupanças, carteiras e investimentos e veja o saldo de cada uma atualizado automaticamente.' %}</p>
           </article>
 
           <article class="card">
-            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 ring-1 ring-indigo-500/30">
+            <div class="feature-icon">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
                 <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/>
                 <circle cx="7.5" cy="7.5" r="1.5"/>
               </svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-slate-100">{% translate 'Categorias' %}</h3>
-            <p class="mt-2 text-sm text-slate-400">{% translate 'Organize seus gastos e ganhos com categorias próprias de entrada e de saída, do jeito que fizer sentido para você.' %}</p>
+            <h3 class="card-title mt-5">{% translate 'Categorias' %}</h3>
+            <p class="mt-2 text-base text-ink-2">{% translate 'Organize seus gastos e ganhos com categorias próprias de entrada e de saída, do jeito que fizer sentido para você.' %}</p>
           </article>
 
           <article class="card">
-            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/30">
+            <div class="feature-icon">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true">
                 <path d="M7 4v16"/>
                 <path d="m3 8 4-4 4 4"/>
@@ -77,17 +77,17 @@
                 <path d="m21 16-4 4-4-4"/>
               </svg>
             </div>
-            <h3 class="mt-4 text-lg font-semibold text-slate-100">{% translate 'Transações' %}</h3>
-            <p class="mt-2 text-sm text-slate-400">{% translate 'Registre entradas e saídas, filtre por mês e por tipo e entenda para onde vai o seu dinheiro.' %}</p>
+            <h3 class="card-title mt-5">{% translate 'Transações' %}</h3>
+            <p class="mt-2 text-base text-ink-2">{% translate 'Registre entradas e saídas, filtre por mês e por tipo e entenda para onde vai o seu dinheiro.' %}</p>
           </article>
         </div>
       </section>
     </main>
 
-    <footer class="border-t border-slate-800">
+    <footer class="border-t border-line">
       <div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-center sm:flex-row md:px-8">
-        <span class="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text font-semibold text-transparent">Finanpy</span>
-        <p class="text-xs text-slate-400">&copy; {% now 'Y' %} Finanpy. {% translate 'Controle financeiro pessoal.' %}</p>
+        <span class="font-black tracking-tight text-ink">Finanpy</span>
+        <p class="text-xs text-ink-2">&copy; {% now 'Y' %} Finanpy. {% translate 'Controle financeiro pessoal.' %}</p>
       </div>
     </footer>
   </div>

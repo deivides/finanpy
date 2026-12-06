@@ -101,6 +101,8 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF41 | O usuário deve poder escolher seu fuso horário no perfil (nome IANA, por exemplo `Europe/Dublin`; padrão `America/Sao_Paulo`). Ele define o que é "hoje" e o "mês corrente": totais do mês no dashboard e data padrão de uma nova transação. |
 | RF42 | Datas e números seguem o formato do idioma ativo: em `pt-br`, `02/12/2026` e `1.234,56`; em `en-gb`, também `02/12/2026` (dia primeiro) e `1,234.56`. O idioma nunca muda a moeda: o símbolo continua vindo da conta (RF34–RF35), por exemplo `€ 1.234,56` em português e `€ 1,234.56` em inglês. |
 | RF43 | Todo texto da interface é traduzido: menus, títulos, botões, rótulos e ajudas de formulário, mensagens de sucesso, erros de validação, estados vazios, nomes de tipos de conta, categoria e transação e nomes de moedas. Os dados digitados pelo usuário (nomes de contas e categorias, descrições, banco) nunca são traduzidos. |
+| RF54 | O usuário deve poder escolher o tema da interface no perfil (`Profile.theme`): "Sistema" (padrão, segue o modo claro/escuro do dispositivo via `prefers-color-scheme`), "Claro" ou "Escuro". A escolha vale em todas as páginas autenticadas, em qualquer dispositivo. |
+| RF55 | A sidebar tem um seletor rápido de tema (Sistema / Claro / Escuro) que salva a escolha e volta à página atual. Visitantes (home, login e cadastro) sempre seguem o tema do dispositivo. |
 
 ### 6.4 Contas bancárias (app `accounts`)
 
@@ -239,7 +241,7 @@ flowchart TD
 |---|---|
 | RNF01 | Utilizar Django full stack com templates DTL; sem frameworks JavaScript de frontend. |
 | RNF02 | Estilização exclusivamente com TailwindCSS. |
-| RNF03 | Interface responsiva (mobile first), com fundo escuro, gradientes e paleta harmônica. |
+| RNF03 | Interface responsiva (mobile first), com modo claro e modo escuro completos (design system da seção 9). |
 | RNF04 | Todas as telas devem seguir o mesmo design system e componentes. |
 | RNF05 | Todo texto visível ao usuário é escrito em português brasileiro, que é o idioma de origem, e marcado para tradução (`gettext` / `{% translate %}`). A tradução para inglês britânico (`en-gb`) fica nos catálogos de `locale/` (RNF19). |
 | RNF06 | Todo o código (variáveis, classes, funções, models, URLs) em inglês. |
@@ -360,6 +362,7 @@ finanpy
 | `/profile/` | `ProfileUpdateView` | `profile` |
 | `/profile/toggle-balances/` | `BalanceVisibilityToggleView` (POST) | `toggle_balances` |
 | `/profile/language/` | `LanguageUpdateView` (POST; salva `Profile.language`, grava o cookie de idioma e volta para `next`) | `language_update` |
+| `/profile/theme/` | `ThemeUpdateView` (POST; salva `Profile.theme` e volta para `next`) | `theme_update` |
 | `/i18n/setlang/` | `set_language` nativo do Django (POST; só cookie, usado na navbar pública) | `set_language` |
 | `/accounts/` | `AccountListView` | `account_list` |
 | `/accounts/new/` | `AccountCreateView` | `account_create` |
@@ -406,6 +409,7 @@ erDiagram
         boolean hide_balances "padrão False"
         string language "pt-br | en-gb, padrão pt-br"
         string timezone "nome IANA, padrão America/Sao_Paulo"
+        string theme "system | light | dark, padrão system"
         datetime created_at
         datetime updated_at
     }
@@ -473,164 +477,127 @@ erDiagram
 
 ## 9. Design system
 
+Linguagem visual inspirada no catálogo de tokens "Design System Inspired by Wise" (`design_system_lib/wise`, modos claro e escuro): verde de destaque, botões em pílula, cards com cantos amplos e bordas finas, sem sombras nem gradientes, títulos em peso 900. Só a linguagem visual é adotada: nome, logo e textos continuam sendo do Finanpy.
+
 ### 9.1 Princípios
 
-- **Escuro por padrão**: fundo quase preto azulado, superfícies em camadas.
-- **Gradiente como identidade**: violeta → índigo → ciano em elementos de destaque (logo, botões primários, títulos, cards de saldo).
-- **Semântica de cor**: verde-esmeralda para entradas, rosa para saídas.
-- **Consistência**: todos os componentes definidos uma única vez como classes em `base.html` e reutilizados em todas as telas.
+- **Claro e escuro**: os dois modos são completos. O usuário escolhe no perfil ou na sidebar "Sistema" (padrão, segue o dispositivo), "Claro" ou "Escuro" (RF54–RF55). Visitantes seguem o dispositivo.
+- **Tokens semânticos**: os templates só usam tokens (`bg-canvas`, `text-ink`, `bg-brand`...), nunca cores fixas do Tailwind nem a variante `dark:`. Cada token tem um valor em cada modo.
+- **Verde como identidade**: o verde (`brand`) marca a ação principal, a conta principal, o card de saldo e o item ativo do menu (em `mint`).
+- **Semântica de cor**: verde para entradas (`positive`), vermelho para saídas e exclusões (`danger-ink` / `danger`). Transferências são neutras (`ink`).
+- **Acessibilidade**: contraste WCAG AA conferido nos dois modos (texto ≥ 4,5:1; bordas de campo e anel de foco ≥ 3:1).
+- **Consistência**: componentes definidos uma única vez em `base.html` e reutilizados em todas as telas.
 
-### 9.2 Paleta de cores
+### 9.2 Tokens de cor
 
-| Token | Uso | Classe Tailwind | Hex |
+Definidos como variáveis CSS em `base.html` (`:root` = claro; `:root[data-theme="dark"]` e `@media (prefers-color-scheme: dark) :root[data-theme="system"]` = escuro) e expostos ao Tailwind por `@theme inline` como `--color-<token>`. Aceitam modificador de opacidade (`bg-ink/8`, `bg-danger/10`).
+
+| Token | Uso | Claro | Escuro |
 |---|---|---|---|
-| `bg-app` | Fundo da aplicação | `bg-slate-950` | `#020617` |
-| `bg-surface` | Cards, sidebar, modais | `bg-slate-900` | `#0F172A` |
-| `bg-surface-2` | Inputs, hover de linhas | `bg-slate-800` | `#1E293B` |
-| `border` | Bordas sutis | `border-slate-800` | `#1E293B` |
-| `primary` | Ações principais | `violet-500` / `violet-600` | `#8B5CF6` / `#7C3AED` |
-| `secondary` | Destaques secundários | `indigo-500` | `#6366F1` |
-| `accent` | Detalhes, links | `cyan-400` | `#22D3EE` |
-| `success` / entrada | Valores positivos | `emerald-400` | `#34D399` |
-| `danger` / saída | Valores negativos, exclusão | `rose-500` | `#F43F5E` |
-| `warning` | Alertas | `amber-400` | `#FBBF24` |
-| `text-primary` | Texto principal | `text-slate-100` | `#F1F5F9` |
-| `text-secondary` | Texto de apoio | `text-slate-400` | `#94A3B8` |
-| `text-muted` | Placeholders e texto desabilitado | `text-slate-500` | `#64748B` |
+| `canvas` | Fundo da página | `#ffffff` | `#0e0f0c` |
+| `surface` | Cards, sidebar, campos | `#ffffff` | `#161814` |
+| `ink` | Texto principal | `#0e0f0c` | `#e8ebe6` |
+| `ink-2` | Texto secundário (subtítulos, ajudas, células) | `#454745` | `#a0a39e` |
+| `muted` | Placeholder e borda de campo (só onde 3:1 basta) | `#868685` | `#6a6a69` |
+| `line` | Bordas e divisórias | `ink` a 12% | `ink` a 12% |
+| `brand` | `btn-primary`, `badge-main`, card de saldo | `#9fe870` | `#9fe870` |
+| `on-brand` | Texto sobre `brand` | `#163300` | `#163300` |
+| `mint` / `mint-ink` | Superfície verde suave e seu texto (item ativo, ícones, sucesso, badge de entrada) | `#e2f6d5` / `#163300` | `#1a2e10` / `#9fe870` |
+| `positive` | Valores de entrada | `#054d28` | `#9fe870` |
+| `danger` | Fundo do `btn-danger`, borda de campo inválido | `#d03238` | `#d03238` |
+| `danger-ink` | Texto de saídas e erros | `#b4262c` | `#ff7a7f` |
+| `warning` / `warning-ink` | Avisos | `#ffd11a` / `#4a3c00` | `#ffd11a` / `#ffd11a` |
+| `focus` | Anel de foco | `#163300` | `#9fe870` |
 
-**Gradientes:**
-
-| Nome | Classes |
-|---|---|
-| Gradiente principal | `bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-700` (termina em `cyan-700` para o texto branco do `btn-primary` manter contraste AA) |
-| Gradiente de texto | `bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent` |
-| Glow de fundo (hero) | `bg-gradient-to-br from-violet-600/20 via-slate-950 to-cyan-500/10` |
-| Card de saldo | `bg-gradient-to-br from-violet-600 to-indigo-700` |
+O verde `#9fe870` tem contraste 1,5:1 sobre branco: por isso, no claro, o anel de foco é verde-escuro e o nome em destaque da home usa `mint-ink`. O `#d03238` tem 3,6:1 sobre o fundo escuro: por isso o texto de saídas usa `danger-ink`. O `<html>` recebe `data-theme` (`request.theme`, ver 8.4) e a propriedade `color-scheme` acompanha o modo, para os controles nativos (datas, selects).
 
 ### 9.3 Tipografia
 
-- Fonte: **Inter** (pesos 400, 500, 600, 700) via Google Fonts, aplicada em `body` com `font-['Inter']`.
+Fonte **Inter** (Google Fonts, pesos 400, 500, 600, 700 e 900), com `font-feature-settings: "calt"`.
 
-| Elemento | Classes |
+| Elemento | Classe |
 |---|---|
-| H1 (página) | `text-2xl md:text-3xl font-bold text-slate-100` |
-| H2 (seção) | `text-xl font-semibold text-slate-100` |
-| H3 (card) | `text-sm font-medium text-slate-400 uppercase tracking-wide` |
-| Corpo | `text-sm md:text-base text-slate-300` |
-| Legenda | `text-xs text-slate-400` (`slate-500` não atinge o contraste AA sobre o fundo escuro) |
-| Valor monetário grande | `text-3xl font-bold tabular-nums` |
+| Display (home) | `text-5xl md:text-7xl lg:text-8xl font-black leading-[0.85] tracking-tight` |
+| H1 (página) | `page-title` = `text-3xl md:text-4xl font-black leading-[0.95] tracking-tight text-ink` |
+| Subtítulo da página | `page-subtitle` = `mt-2 text-sm md:text-base text-ink-2` |
+| H2 (seção) | `section-title` = `text-xl font-semibold tracking-tight text-ink` |
+| Título de card | `card-title` = `text-[22px] font-semibold leading-tight tracking-tight` |
+| Rótulo de valor (cards de resumo) | `stat-label` = `text-sm font-semibold text-ink-2` |
+| Sobretítulo | `eyebrow` = `text-xs font-semibold uppercase tracking-wide text-ink-2` |
+| Valores em destaque | `text-2xl md:text-3xl font-black tracking-tight tabular-nums` (saldo total: `text-4xl`) |
 
 ### 9.4 Componentes (definidos em `base.html`)
 
-Os componentes são declarados uma única vez em um bloco `<style type="text/tailwindcss">` no `base.html`, usando `@apply`.
+O `<style type="text/tailwindcss">` do `base.html` é a fonte da verdade; a tabela resume. No Tailwind v4, `@apply` só aceita utilitários registrados: por isso as bases reaproveitadas (`btn`, `badge`, `nav-link`, `segmented-item`) são `@utility` e o resto fica em `@layer components`. O foco usa `outline-hidden` (e não `outline-none`, que no v4 remove o contorno também no alto contraste).
 
-No Tailwind v4, `@apply` só aceita utilitários registrados. Por isso, as classes-base reaproveitadas por outras (`btn`, `badge` e `nav-link`) são declaradas com `@utility`. As demais ficam em `@layer components`, que permite seletores aninhados como `.table th`. O v4 também não tem `placeholder-slate-500`; o equivalente é `placeholder:text-slate-500`. Para esconder o contorno padrão de foco usa-se `outline-hidden`, e não `outline-none`: no v4, `outline-none` remove o contorno também no modo de alto contraste (forced colors).
+| Componente | Classes | Visual |
+|---|---|---|
+| Botões | `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger` | Pílulas (`rounded-full`, `font-semibold`). Primário: `bg-brand text-on-brand`. Secundário: `bg-ink/8 text-ink`. Os dois crescem no hover (`scale-105`) e encolhem no clique (`scale-95`), só com `motion-safe`. Ghost: transparente, `text-ink-2`. Danger: `bg-danger text-white`. |
+| Card | `card`, `card-accent` | `rounded-3xl md:rounded-[30px] border border-line bg-surface`, sem sombra. `card-accent`: `bg-mint` com borda `brand`. |
+| Card de saldo (dashboard) | utilitários | `rounded-3xl md:rounded-[30px] bg-brand text-on-brand`; o resultado do mês fica em `on-brand` (as cores de entrada/saída não têm contraste sobre o verde). |
+| Formulários | `form-label`, `form-input`, `form-help`, `form-error` | Campo `rounded-[10px] border-muted bg-surface px-4 py-3 text-base`; foco: borda `ink` + `ring-2 ring-focus`; inválido (`aria-[invalid=true]:`, o Django marca o widget): borda e anel `danger`. |
+| Badges | `badge-income`, `badge-expense`, `badge-neutral`, `badge-main` | Pílulas `text-xs font-semibold`. Entrada: `bg-mint text-positive`. Saída: `bg-danger/10 text-danger-ink`. Neutro (tipo de conta, moeda): `bg-ink/6 text-ink-2`. Conta principal: `bg-brand text-on-brand`, `shrink-0 whitespace-nowrap`, sempre ao lado do nome da conta. |
+| Avisos | `notice-success`, `notice-info`, `notice-warning`, `notice-danger`, `link` | `rounded-2xl p-3 text-sm`. Sucesso: `bg-mint text-mint-ink`. Info: `bg-ink/6`. Aviso: `bg-warning/15 text-warning-ink`. Perigo: `bg-danger/10 text-danger-ink`. `link`: link sublinhado com anel de foco, usado dentro dos avisos. |
+| Tabela | `table` | Cabeçalho `text-xs font-semibold uppercase text-ink-2`, linhas com `border-line` (a última sem borda), hover `bg-ink/3`. |
+| Menu lateral | `nav-link`, `nav-link-active` | Pílulas `font-semibold text-ink-2`; ativo: `bg-mint text-mint-ink`. |
+| Seletores | `segmented`, `segmented-item`, `segmented-item-active` | Controle segmentado em pílula (`bg-ink/6`); item ativo `bg-surface text-ink ring-1 ring-line`. Usado pelos seletores de idioma e de tema. |
+| Logo | `components/_logo.html` (`brand-logo`, `brand-mark`) | Quadrado verde `rounded-[10px]` com "F" `font-black` em `on-brand`, seguido de "Finanpy" `font-black text-ink`. |
+| Ícone de destaque | `feature-icon` | `size-12 rounded-2xl bg-mint text-mint-ink` (home, estado vazio). |
 
-```html
-<style type="text/tailwindcss">
-  /* Bases reutilizadas */
-  @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50;
-  }
-
-  @utility badge {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
-  }
-
-  @utility nav-link {
-    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900;
-  }
-
-  @layer components {
-    /* Botões */
-    .btn-primary { @apply btn bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-700 text-white shadow-lg shadow-violet-900/40 hover:brightness-110; }
-    .btn-secondary { @apply btn border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700; }
-    .btn-ghost { @apply btn text-slate-300 hover:bg-slate-800 hover:text-white; }
-    .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-500; }
-    /* Dentro de cards, o offset do anel de foco acompanha a superfície (slate-900). */
-    .card :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) { @apply focus-visible:ring-offset-slate-900; }
-
-    /* Formulários */
-    .form-label { @apply mb-1.5 block text-sm font-medium text-slate-300; }
-    .form-input { @apply w-full rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2.5 text-slate-100 placeholder:text-slate-500 transition focus:border-violet-500 focus:outline-hidden focus:ring-2 focus:ring-violet-500/30 aria-[invalid=true]:border-rose-500 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/30; }
-    .form-error { @apply mt-1 text-xs text-rose-400; }
-    .form-help { @apply mt-1 text-xs text-slate-400; }
-
-    /* Cards */
-    .card { @apply rounded-2xl border border-slate-800 bg-slate-900/80 p-5 md:p-6 shadow-xl shadow-black/20; }
-
-    /* Badges */
-    .badge-income { @apply badge bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30; }
-    .badge-expense { @apply badge bg-rose-500/10 text-rose-400 ring-1 ring-rose-500/30; }
-    /* Neutro: rótulos que não são entrada nem saída (ex.: tipo de conta). */
-    .badge-neutral { @apply badge bg-slate-800 text-slate-300 ring-1 ring-slate-700; }
-    /* Conta principal: cor da marca, sem semântica de entrada/saída. */
-    .badge-main { @apply badge shrink-0 whitespace-nowrap bg-violet-500/10 text-violet-300 ring-1 ring-violet-500/30; }
-
-    /* Tabelas */
-    .table { @apply w-full text-left text-sm; }
-    .table th { @apply border-b border-slate-800 px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-400; }
-    .table td { @apply border-b border-slate-800/60 px-4 py-3 text-slate-300; }
-    .table tr:hover td { @apply bg-slate-800/40; }
-
-    /* Menu lateral */
-    .nav-link-active { @apply nav-link bg-gradient-to-r from-violet-600/20 to-cyan-500/10 text-white ring-1 ring-violet-500/30; }
-  }
-</style>
-```
-
-- **Badges**: `badge-income` e `badge-expense` para categorias/tipos de transação; `badge-neutral` para rótulos sem semântica de entrada/saída (por exemplo, o tipo de conta na listagem de contas); `badge-main` (violeta) só para marcar a conta principal. Não monte badges com utilitários soltos. Valores de transferências usam cor neutra (`text-slate-100`): não são entrada nem saída.
-- **Campo inválido**: o `form-input` fica com borda e anel de foco `rose` quando o widget tem `aria-invalid="true"`, que o próprio Django adiciona aos campos com erro. O Tailwind v4 não tem a variante `aria-invalid` embutida (só `aria-busy`, `aria-checked`, `aria-disabled`, `aria-expanded`, `aria-hidden`, `aria-pressed`, `aria-readonly`, `aria-required` e `aria-selected`), por isso usa-se a forma arbitrária `aria-[invalid=true]:`. O foco do campo inválido também fica `rose` (`aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/30`), com especificidade maior que o foco violeta padrão.
-- **Favicon**: definido no `<head>` do `base.html` como SVG inline em data URI (`<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,...">`, com `<`, `>`, `#` e espaços codificados): quadrado arredondado com o gradiente principal (`violet-600` → `indigo-600` → `cyan-700`) e um "F" branco desenhado como `path` (não depende de fonte). Sem arquivo estático nem dependência nova.
+- **Favicon**: SVG inline em data URI no `<head>`: quadrado `rx=10` em `#9fe870` com o "F" em `#163300` desenhado como `path`. `<meta name="theme-color">` em branco (claro) e `#0e0f0c` (escuro).
+- **Checkbox**: o `StyledFormMixin` aplica `size-5 accent-mint-ink`.
 
 ### 9.5 Padrões de botões
 
 | Variante | Uso |
 |---|---|
-| `btn-primary` | Ação principal da tela (Salvar, Nova transação, Entrar, Cadastre-se) |
-| `btn-secondary` | Ações secundárias (Cancelar, Voltar, Filtrar) |
-| `btn-ghost` | Ações discretas em tabelas (Editar) e itens de menu |
+| `btn-primary` | Ação principal da tela (Salvar, Nova transação, Entrar, Cadastre-se, Transferir) |
+| `btn-secondary` | Ações secundárias (Cancelar, Voltar, Filtrar, atalhos) |
+| `btn-ghost` | Ações discretas em tabelas e cards (Editar, Transferir, Ver todas) |
 | `btn-danger` | Ações destrutivas (Excluir, Confirmar exclusão) |
 
-Regra: no máximo **um** `btn-primary` por tela/formulário. Barras de navegação (navbar pública e sidebar) nunca usam `btn-primary`, para não competir com a ação principal da página. Nas listagens, o `btn-primary` de criação ("Nova conta", "Nova transação"...) fica no cabeçalho da página e é sempre visível, inclusive com a lista vazia; o estado vazio nunca usa `btn-primary` (ver 9.9).
+Regra: no máximo **um** `btn-primary` por tela/formulário. Barras de navegação (navbar pública e sidebar) nunca usam `btn-primary`. Nas listagens, o `btn-primary` de criação fica no cabeçalho e é sempre visível, inclusive com a lista vazia; o estado vazio nunca usa `btn-primary` (ver 9.9).
 
-Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-visible:ring-2 focus-visible:ring-violet-400` sólido, com `ring-offset-2` na cor do fundo (`ring-offset-slate-950` na página, `ring-offset-slate-900` na sidebar e dentro de cards), o que garante contraste ≥ 3:1 inclusive sobre o `btn-primary`, o `btn-danger` e o `nav-link-active`. `btn` e `nav-link` já o incluem (o `nav-link` com offset `slate-900`, pois só existe na sidebar; o botão de fechar da sidebar acrescenta `focus-visible:ring-offset-slate-900`). Links soltos (logos, links de rodapé de login/cadastro) usam `rounded-lg focus:outline-hidden` + o mesmo anel. O `form-input` mantém o seu foco próprio (`focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30`). Com a sidebar aberta no mobile, o conteúdo recebe `inert`, então o Tab não sai do menu.
+Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-visible:ring-2 ring-focus` com `ring-offset-2` na cor do fundo (`ring-offset-canvas` na página; `ring-offset-surface` na sidebar e dentro de cards, já aplicado pelo `.card` aos botões). `btn`, `nav-link`, `segmented-item`, `brand-logo` e `link` já o incluem. O `form-input` tem foco próprio (borda `ink` + anel `focus`). Com a sidebar aberta no mobile, o conteúdo recebe `inert`.
 
 ### 9.6 Inputs e forms
 
-- Todos os campos recebem a classe `form-input` automaticamente via `StyledFormMixin` (`core/forms.py`), que percorre `self.fields` no `__init__` e acrescenta a classe `form-input` às classes já existentes do widget. Exceções: `CheckboxInput` recebe `h-4 w-4 accent-violet-500`, e todo `DateInput` passa a usar `type='date'` com formato `%Y-%m-%d` (quando não há formato explícito), já que o input de data do navegador não aceita `dd/mm/aaaa`.
-- Cada campo é renderizado pelo partial `components/_form_field.html` (label + input + help text + erros).
-- Formulários ficam dentro de um `card`, com largura máxima `max-w-xl` e espaçamento `space-y-5`.
-- Rodapé do formulário: `flex justify-end gap-3` com `btn-secondary` (Cancelar) e `btn-primary` (Salvar).
-- Erros gerais (`non_field_errors`) exibidos no topo do form em caixa `rounded-xl bg-rose-500/10 text-rose-300 p-3`.
-- Campos com erro: o Django renderiza o widget com `aria-invalid="true"` e `aria-describedby` apontando para `<auto_id>_error`; o `form-input` pinta a borda e o anel de foco em `rose` (ver 9.4).
-- Pré-requisitos: se um select obrigatório não tem opções (por exemplo, "Nova transação" sem nenhuma conta ou categoria), o formulário mostra no topo um aviso `rounded-xl bg-amber-500/10 p-3 text-sm text-amber-300 ring-1 ring-amber-500/30` com links simples (sublinhados, com anel de foco) para "Nova conta"/"Nova categoria". Links, e não botões, para manter um único `btn-primary`.
+- Todos os campos recebem `form-input` automaticamente via `StyledFormMixin` (`core/forms.py`). Exceções: `CheckboxInput` recebe `size-5 accent-mint-ink`, e todo `DateInput` usa `type='date'` com formato `%Y-%m-%d`.
+- Cada campo é renderizado por `components/_form_field.html` (label + input + ajuda + erros).
+- Formulários ficam dentro de um `card`, com `max-w-xl` e `space-y-5`; rodapé `flex justify-end gap-3` com `btn-secondary` (Cancelar) e `btn-primary` (Salvar).
+- Erros gerais (`non_field_errors`) no topo do form em `notice-danger`.
+- Campos com erro: o Django renderiza `aria-invalid="true"` e `aria-describedby` para `<auto_id>_error`; o `form-input` pinta borda e anel em `danger`.
+- Pré-requisitos (select obrigatório sem opções): aviso `notice-warning` no topo com links `link` para "Nova conta"/"Nova categoria" (links, não botões, para manter um único `btn-primary`).
 
 ### 9.7 Grids e layout
 
 | Contexto | Classes |
 |---|---|
 | Container de página | `mx-auto w-full max-w-7xl px-4 md:px-8 py-6 md:py-8` |
-| Cards de resumo (dashboard) | `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6` |
-| Conteúdo dois blocos | `grid grid-cols-1 lg:grid-cols-3 gap-6` (principal `lg:col-span-2`) |
+| Cards de resumo (dashboard) | `grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6` (saldo total `sm:col-span-2 xl:col-span-1`) |
+| Conteúdo dois blocos | `grid grid-cols-1 xl:grid-cols-3 gap-6` (principal `xl:col-span-2`). Grids de 3 colunas só a partir de `xl`: em `lg` a sidebar fixa deixa ~700px |
 | Cabeçalho de página | `flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6` |
 | Listas em mobile | Tabela com `overflow-x-auto` dentro de `card` |
-| Texto do usuário (nomes, descrições) | `wrap-anywhere`, nunca `truncate` nem `whitespace-nowrap` (em tabelas, `break-words` não reduz a largura mínima da célula) |
+| Texto do usuário (nomes, descrições) | `wrap-anywhere` em células de tabela; `break-words` em cards e badges de categoria (só quebra palavras maiores que a linha, nunca no meio de "Principal" ou "Supermercado"); nunca `truncate` |
+| Listagem de contas | `grid-cols-1 sm:grid-cols-2 xl:grid-cols-3` (com a sidebar fixa, `lg` deixa ~700px, estreito para 3 cards); nome em largura total com o `badge-main` ao lado e tipo/moeda numa linha própria |
+| Cabeçalho do dashboard | Título em cima; atalhos e "Ocultar saldos" numa linha própria (`justify-between`) |
+| Hero da home | Alinhado à esquerda, título display, CTAs em pílula |
 
 ### 9.8 Menus
 
-- **Área pública** (`_navbar_public.html`): barra superior fixa, `backdrop-blur bg-slate-950/70 border-b border-slate-800`, logo em gradiente à esquerda e botões "Entrar" (`btn-ghost`) e "Cadastre-se" (`btn-secondary`) à direita. Usuário autenticado vê apenas "Ir para o dashboard" (`btn-secondary`). A navbar não usa `btn-primary` porque a home, o login e o cadastro já têm o seu próprio botão principal.
-- **Área autenticada** (`_sidebar.html`): sidebar fixa à esquerda em `lg` (`w-64 bg-slate-900 border-r border-slate-800`), com itens: Dashboard, Transações, Contas, Categorias, Perfil e, no rodapé, Sair (form POST). Em telas menores, a sidebar fica oculta e é aberta por um botão "menu" na topbar (toggle simples com poucas linhas de JavaScript inline).
+- **Área pública** (`_navbar_public.html`): barra superior fixa, `backdrop-blur bg-canvas/80 border-b border-line`, logo à esquerda (abaixo de `sm` só a marca "F"; o nome fica `sr-only`; abaixo de 360px "Entrar" sai da barra, pois a home e o cadastro já levam ao login) e, à direita, o seletor de idioma, "Entrar" (`btn-ghost`) e "Cadastre-se" (`btn-secondary`). Usuário autenticado vê só "Ir para o dashboard" (`btn-secondary`).
+- **Área autenticada** (`_sidebar.html`): sidebar fixa à esquerda em `lg` (`w-64 bg-surface border-r border-line`), com Dashboard, Transações, Transferências, Contas, Categorias e Perfil; no rodapé, os seletores de idioma e de tema e "Sair" (form POST). Abaixo de `lg`, abre pelo botão "menu" da topbar (`bg-canvas/80 backdrop-blur`), com fundo `bg-black/40`.
 - Item ativo usa `nav-link-active` (comparação com `request.resolver_match.url_name`).
-- **Seletor de idioma** (`components/_language_switcher.html`): controle segmentado compacto com dois botões, "PT" e "EN", dentro de um form POST com `next` (URL atual). Fica no rodapé da sidebar, acima de "Sair", e envia para `language_update`; na navbar pública fica à esquerda de "Entrar" e envia para `set_language`; o login e o cadastro, que não têm a navbar pública, mostram o seletor centralizado abaixo do card (também para `set_language`). O idioma ativo usa `bg-slate-800 text-white` e `aria-current="true"`; o outro usa `text-slate-400 hover:text-white`. Cada botão tem `lang` e `aria-label` com o nome completo do idioma ("Português (Brasil)", "English (UK)"). Não usa `btn-primary`.
-- O `<html lang>` do `base.html` acompanha o idioma ativo (`{{ LANGUAGE_CODE }}`), em vez do `pt-br` fixo.
+- **Seletor de idioma** (`components/_language_switcher.html`): `segmented` com "PT" e "EN", form POST com `next`. Na sidebar envia para `language_update`; na navbar pública, no login e no cadastro, para `set_language`. O ativo usa `segmented-item-active` e `aria-current="true"`; cada botão tem `lang` e `aria-label` com o nome do idioma.
+- **Seletor de tema** (`components/_theme_switcher.html`): `segmented` com três botões de ícone (monitor = Sistema, sol = Claro, lua = Escuro), cada um com `title` e `aria-label`; form POST com `next` para `theme_update`. Só na sidebar (usuário logado).
+- O `<html>` do `base.html` tem `lang="{{ LANGUAGE_CODE }}"` e `data-theme="{{ request.theme }}"`.
 
 ### 9.9 Feedback e estados
 
-- **Mensagens** (`_messages.html`): alertas no topo do conteúdo; sucesso `bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/30`, erro `bg-rose-500/10 text-rose-300 ring-1 ring-rose-500/30`, aviso `bg-amber-500/10 text-amber-300 ring-1 ring-amber-500/30` e informação `bg-cyan-500/10 text-cyan-300 ring-1 ring-cyan-500/30`. A cor segue `message.level_tag`.
-- **Estado vazio** (`_empty_state.html`): ícone, texto explicativo e, opcionalmente (`button_label` + `button_url`), um botão `btn-secondary` para criar o primeiro registro. Não é `btn-primary` porque a ação principal da tela já está no cabeçalho; nas listagens, em que o cabeçalho já tem a mesma ação, o estado vazio fica sem botão. O rótulo do botão é o mesmo da ação no cabeçalho/atalhos: "Nova conta", "Nova categoria", "Nova transação". No dashboard, sem transações: com conta e categoria, "Nova transação"; com conta mas sem categoria, "Nova categoria" (o formulário de transação seria inutilizável); sem conta, só o texto (o bloco "Minhas contas" já oferece "Nova conta").
-- **Valores**: entradas em `text-emerald-400` com prefixo `+`, saídas em `text-rose-400` com prefixo `−`, sempre `tabular-nums`. Valor exatamente zero em totais (entradas/saídas do mês, totais filtrados, resultado do mês) aparece neutro, `R$ 0,00` sem sinal, em `text-slate-100` (ou herdando a cor, no card de saldo). Todo valor passa pelo filtro `money` (`{% load money %}`, `{{ valor|money:conta.currency }}`), que aplica o símbolo da moeda, o formato pt-BR e o `−` em valores negativos (`−€ 50,00`); os prefixos `+`/`−` de entradas e saídas continuam no template. Totais com mais de uma moeda mostram uma linha por moeda no mesmo card.
-- **Ação "Ver todas" no topo de uma tabela**: `btn-ghost` compacto (`px-3 py-1.5`) com `-mr-3`, para o texto alinhar com a borda direita da coluna "Valor" sem cortar o anel de foco.
+- **Mensagens** (`_messages.html`): sucesso `notice-success`, erro `notice-danger`, aviso `notice-warning`, informação `notice-info`, conforme `message.level_tag`.
+- **Estado vazio** (`_empty_state.html`): `feature-icon`, texto e, opcionalmente (`button_label` + `button_url`), um `btn-secondary`. Nas listagens, em que o cabeçalho já tem a mesma ação, fica sem botão. No dashboard, sem transações: com conta e categoria, "Nova transação"; com conta mas sem categoria, "Nova categoria"; sem conta, só o texto.
+- **Valores**: entradas em `text-positive` com `+`, saídas em `text-danger-ink` com `−`, sempre `tabular-nums`. Zero em totais aparece neutro (`text-ink`, sem sinal; `on-brand` no card de saldo). Transferências em `text-ink`, sem sinal; entre moedas, o valor enviado e, abaixo, `→` o recebido. Todo valor passa pelo filtro `money`. Totais com mais de uma moeda mostram uma linha por moeda.
+- **Ação "Ver todas" no topo de uma tabela**: `btn-ghost` compacto (`px-3 py-1.5`) com `-mr-3`.
 
 ---
 
@@ -717,6 +684,11 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 - [X] O saldo da origem diminui e o do destino aumenta; entradas e saídas do mês não mudam.
 - [X] Listo, edito e excluo minhas transferências; a exclusão exige confirmação.
 - [X] Uma conta com transferências não pode ser excluída enquanto elas existirem.
+
+**US20** — Como usuário, quero usar o Finanpy no modo claro ou no escuro.
+- [X] Por padrão, o tema segue o modo do meu dispositivo.
+- [X] Escolho "Sistema", "Claro" ou "Escuro" no perfil ou pelo seletor da sidebar, e a escolha vale em todas as páginas.
+- [X] Nos dois modos, textos, valores, badges, avisos e foco do teclado têm contraste adequado.
 
 ### Épico 4 — Categorias
 
@@ -808,6 +780,7 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 | R15 | Gettext indisponível no Windows impede compilar traduções | Baixo | `.mo` versionado (RNF19): o sistema roda sem gettext; só quem atualiza traduções precisa instalá-lo. |
 | R16 | Transferência contada como renda ou gasto infla os totais do mês | Médio | Model próprio (`Transfer`), separado de `Transaction`; totais do mês só leem `Transaction` (RF51). |
 | R17 | Excluir uma conta muda em silêncio o saldo de outra | Médio | `RESTRICT` nas duas contas da transferência (RF53); a conta principal só é excluída quando é a única (RF47). |
+| R18 | Cor fixa em um template quebra um dos modos (texto escuro no escuro) | Médio | Templates só usam tokens semânticos (9.2), nunca cores do Tailwind nem `dark:`; contraste conferido nos dois modos. |
 
 ### 12.1 Backlog futuro — multimoeda e idioma
 

@@ -11,7 +11,7 @@
       <span class="btn-secondary pointer-events-none opacity-50" aria-disabled="true">{% translate 'Anterior' %}</span>
     {% endif %}
 
-    <p class="text-sm text-slate-400 tabular-nums" aria-current="page">{% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Página {{ number }} de {{ total }}{% endblocktranslate %}</p>
+    <p class="text-sm text-ink-2 tabular-nums" aria-current="page">{% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Página {{ number }} de {{ total }}{% endblocktranslate %}</p>
 
     {% if page_obj.has_next %}
       <a href="{% querystring page=page_obj.next_page_number %}" class="btn-secondary" rel="next">{% translate 'Próxima' %}</a>

@@ -2,16 +2,18 @@ import zoneinfo
 
 from django.utils import timezone, translation
 
-from profiles.models import Profile
+from profiles.models import Profile, Theme
 
 
 class UserPreferencesMiddleware:
-    """Activate the language and time zone saved in the user's profile.
+    """Activate the language, time zone and theme of the user's profile.
 
     Placed after AuthenticationMiddleware (it needs `request.user`) and
     after LocaleMiddleware, whose choice (cookie or Accept-Language) still
     applies to visitors and to users without a profile. The time zone
     defines "today" and the current month (`timezone.localdate()`).
+    The theme goes to `request.theme`, which base.html writes as
+    `<html data-theme>`; visitors and users without a profile get SYSTEM.
     """
 
     def __init__(self, get_response):
@@ -19,13 +21,15 @@ class UserPreferencesMiddleware:
 
     def __call__(self, request):
         profile = None
+        request.theme = Theme.SYSTEM
         if request.user.is_authenticated:
             profile = (
                 Profile.objects.filter(user=request.user)
-                .only('language', 'timezone')
+                .only('language', 'timezone', 'theme')
                 .first()
             )
         if profile is not None:
+            request.theme = profile.theme
             translation.activate(profile.language)
             request.LANGUAGE_CODE = translation.get_language()
             try:

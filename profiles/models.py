@@ -5,6 +5,16 @@ from django.utils.translation import gettext_lazy as _
 DEFAULT_TIMEZONE = 'America/Sao_Paulo'
 
 
+class Theme(models.TextChoices):
+    """Color theme of the interface. SYSTEM follows the device setting
+    (`prefers-color-scheme`); visitors always get it.
+    """
+
+    SYSTEM = 'system', _('Sistema')
+    LIGHT = 'light', _('Claro')
+    DARK = 'dark', _('Escuro')
+
+
 class Profile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -27,6 +37,9 @@ class Profile(models.Model):
     )
     timezone = models.CharField(
         _('fuso horário'), max_length=64, default=DEFAULT_TIMEZONE,
+    )
+    theme = models.CharField(
+        _('tema'), max_length=10, choices=Theme.choices, default=Theme.SYSTEM,
     )
     created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
     updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)

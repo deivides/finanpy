@@ -8,11 +8,11 @@
 <form method="post" action="{% if user.is_authenticated %}{% url 'language_update' %}{% else %}{% url 'set_language' %}{% endif %}" class="shrink-0">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
-  <div class="inline-flex rounded-xl bg-slate-950/60 p-1 ring-1 ring-slate-800" role="group" aria-label="{% translate 'Idioma' %}">
+  <div class="segmented" role="group" aria-label="{% translate 'Idioma' %}">
     {# LANGUAGES (settings) dá os nomes do PRD: "Português (Brasil)", "English (UK)". #}
     {% for code, name in LANGUAGES %}
       <button type="submit" name="language" value="{{ code }}" lang="{{ code }}" aria-label="{{ name }}"
-        class="rounded-lg px-2.5 py-1 text-xs font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 {% if code == current_language %}bg-slate-800 text-white{% else %}text-slate-400 hover:text-white{% endif %}"
+        class="{% if code == current_language %}segmented-item-active{% else %}segmented-item{% endif %}"
         {% if code == current_language %}aria-current="true"{% endif %}>{{ code|slice:':2'|upper }}</button>
     {% endfor %}
   </div>

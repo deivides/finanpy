@@ -12,7 +12,7 @@ from django.utils import timezone
 from accounts.models import Account
 from categories.models import Category, CategoryType
 from profiles.forms import ProfileForm, UserNameForm
-from profiles.models import Profile
+from profiles.models import Profile, Theme
 from transactions.models import Transaction
 
 User = get_user_model()
@@ -149,7 +149,7 @@ class ProfileFormTests(TestCase):
     def test_profile_form_does_not_expose_user(self):
         self.assertEqual(
             list(ProfileForm().fields),
-            ['phone', 'birth_date', 'language', 'timezone'],
+            ['phone', 'birth_date', 'language', 'timezone', 'theme'],
         )
 
     def test_profile_form_rejects_invalid_date(self):
@@ -251,7 +251,7 @@ class ProfileUpdateViewTests(TestCase):
             response,
             '<input type="email" id="profile-email" '
             'value="maria@example.com" '
-            'class="form-input cursor-not-allowed text-slate-400" readonly '
+            'class="form-input cursor-not-allowed text-ink-2" readonly '
             'aria-describedby="profile-email_helptext">',
             html=True,
         )
@@ -711,3 +711,75 @@ class ProfilePreferencesTests(TestCase):
         self.assertContains(
             response, '<option value="America/Sao_Paulo" selected>',
         )
+
+
+class ThemeTests(TestCase):
+    """Color theme saved in the profile (PRD RF54-RF55)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user()
+        cls.url = reverse('theme_update')
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def test_default_theme_is_system(self):
+        self.assertEqual(self.user.profile.theme, Theme.SYSTEM)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'data-theme="system"')
+
+    def test_visitors_get_system_theme(self):
+        self.client.logout()
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'data-theme="system"')
+
+    def test_post_saves_theme_and_returns_to_next(self):
+        response = self.client.post(
+            self.url, {'theme': 'dark', 'next': reverse('account_list')}
+        )
+        self.assertRedirects(response, reverse('account_list'))
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.theme, Theme.DARK)
+        page = self.client.get(reverse('dashboard'))
+        self.assertContains(page, 'data-theme="dark"')
+
+    def test_unknown_theme_changes_nothing(self):
+        self.client.post(self.url, {'theme': 'pink'})
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.theme, Theme.SYSTEM)
+
+    def test_unsafe_next_falls_back_to_dashboard(self):
+        response = self.client.post(
+            self.url, {'theme': 'light', 'next': 'https://evil.example/'}
+        )
+        self.assertRedirects(response, reverse('dashboard'))
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_login_required(self):
+        self.client.logout()
+        response = self.client.post(self.url, {'theme': 'dark'})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('login'), response.url)
+
+    def test_switcher_marks_current_theme(self):
+        Profile.objects.filter(user=self.user).update(theme=Theme.LIGHT)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'data-theme="light"')
+        self.assertContains(
+            response,
+            'value="light" title="Claro" aria-label="Tema claro" '
+            'class="segmented-item-active"',
+        )
+
+    def test_profile_form_saves_theme(self):
+        data = profile_data(theme='dark')
+        self.client.post(reverse('profile'), data)
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.theme, Theme.DARK)
+
+    def test_profile_form_rejects_unknown_theme(self):
+        form = ProfileForm(data=profile_data(theme='pink'))
+        self.assertIn('theme', form.errors)

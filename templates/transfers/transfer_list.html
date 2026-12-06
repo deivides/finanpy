@@ -7,8 +7,8 @@
 {% block content %}
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="min-w-0">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Transferências' %}</h1>
-      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Movimentações entre suas contas. Não contam como entrada nem saída.' %}</p>
+      <h1 class="page-title">{% translate 'Transferências' %}</h1>
+      <p class="page-subtitle">{% translate 'Movimentações entre suas contas. Não contam como entrada nem saída.' %}</p>
     </div>
     {# Único btn-primary da tela, sempre visível; o estado vazio não repete a ação. #}
     <a href="{% url 'transfer_create' %}" class="btn-primary shrink-0 self-start sm:self-auto">{% translate 'Nova transferência' %}</a>
@@ -31,16 +31,16 @@
             <tr>
               <td class="hidden whitespace-nowrap tabular-nums md:table-cell">{{ transfer.date|date:"SHORT_DATE_FORMAT" }}</td>
               <td class="min-w-24 pl-4 pr-2 sm:min-w-40 sm:px-4">
-                <span class="wrap-anywhere font-medium text-slate-100">{{ transfer.from_account.name }} <span aria-hidden="true">→</span><span class="sr-only">{% translate 'para' %}</span> {{ transfer.to_account.name }}</span>
+                <span class="wrap-anywhere font-medium text-ink">{{ transfer.from_account.name }} <span aria-hidden="true">→</span><span class="sr-only">{% translate 'para' %}</span> {{ transfer.to_account.name }}</span>
                 {# Colunas ocultas viram uma linha aqui: a data abaixo de md; a descrição abaixo de xl. #}
-                <span class="mt-0.5 block wrap-anywhere text-xs text-slate-400 xl:hidden"><span class="tabular-nums md:hidden">{{ transfer.date|date:"SHORT_DATE_FORMAT" }}{% if transfer.description %} · {% endif %}</span>{{ transfer.description }}</span>
+                <span class="mt-0.5 block break-words text-xs text-ink-2 xl:hidden"><span class="tabular-nums md:hidden">{{ transfer.date|date:"SHORT_DATE_FORMAT" }}{% if transfer.description %} · {% endif %}</span>{{ transfer.description }}</span>
               </td>
               <td class="hidden min-w-28 wrap-anywhere xl:table-cell">{{ transfer.description|default:'—' }}</td>
               {# Neutro: transferência não é entrada (emerald) nem saída (rose). #}
-              <td class="whitespace-nowrap px-2 text-right font-semibold tabular-nums text-slate-100 sm:px-4">
+              <td class="whitespace-nowrap px-2 text-right font-semibold tabular-nums text-ink sm:px-4">
                 {{ transfer.amount|money:transfer.from_account.currency }}
                 {% if transfer.is_cross_currency %}
-                  <span class="block text-xs font-normal text-slate-400"><span aria-hidden="true">→</span><span class="sr-only">{% translate 'recebido:' %}</span> {{ transfer.received_amount|money:transfer.to_account.currency }}</span>
+                  <span class="block text-xs font-normal text-ink-2"><span aria-hidden="true">→</span><span class="sr-only">{% translate 'recebido:' %}</span> {{ transfer.received_amount|money:transfer.to_account.currency }}</span>
                 {% endif %}
               </td>
               <td class="whitespace-nowrap pl-2 pr-4 text-right sm:px-4">

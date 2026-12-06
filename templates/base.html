@@ -1,86 +1,213 @@
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" class="scheme-dark">
+{# data-theme: "system" (segue o dispositivo), "light" ou "dark". Vem de Profile.theme via UserPreferencesMiddleware; visitantes usam "system". #}
+<html lang="{{ LANGUAGE_CODE|default:'pt-br' }}" data-theme="{{ request.theme|default:'system' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Finanpy{% endblock %}</title>
-  {# Favicon inline (SVG em data URI): gradiente principal violet -> indigo -> cyan com um "F" branco. Evita o 404 de /favicon.ico sem arquivo estático. #}
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%237c3aed'/%3E%3Cstop%20offset='.5'%20stop-color='%234f46e5'/%3E%3Cstop%20offset='1'%20stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='url(%23g)'/%3E%3Cpath%20d='M11%207h11v4h-7v3.5h6v4h-6V25h-4z'%20fill='%23fff'/%3E%3C/svg%3E">
+  {# Favicon inline (SVG em data URI): quadrado arredondado verde (#9fe870) com um "F" verde-escuro (#163300). Evita o 404 de /favicon.ico sem arquivo estático. #}
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='10'%20fill='%239fe870'/%3E%3Cpath%20d='M11%207h11v4h-7v3.5h6v4h-6V25h-4z'%20fill='%23163300'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f0c" media="(prefers-color-scheme: dark)">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
 
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
   <style type="text/tailwindcss">
     /*
-      Componentes do design system (PRD 9.4), definidos uma única vez.
-      Tailwind v4: só é possível usar @apply com classes registradas via
-      @utility. Por isso btn, badge e nav-link (reaproveitadas por outras
-      classes) são @utility; as demais ficam em @layer components, onde
-      seletores aninhados como ".table th" são permitidos.
-      Foco: outline-hidden (e não outline-none, que no v4 remove o contorno
-      também no modo de alto contraste) + anel violet-400 sólido com offset
-      (contraste >= 3:1). O offset tem a cor do fundo: slate-950 na página e
-      slate-900 na sidebar (nav-link).
-      Campo inválido: o Django marca o widget com aria-invalid="true" quando
-      há erros. O v4 não tem a variante aria-invalid embutida (só busy,
-      checked, disabled, expanded, hidden, pressed, readonly, required e
-      selected), então usamos a forma arbitrária aria-[invalid=true]:.
+      Design system (PRD 9): verde de destaque, botões em pílula, cards
+      com cantos amplos e bordas finas, sem sombras. Modo claro e escuro.
+
+      Tokens: cada cor é uma variável CSS com um valor no modo claro (:root)
+      e outro no escuro. @theme inline expõe as variáveis ao Tailwind
+      (bg-canvas, text-ink, ring-focus, bg-ink/8...), então os templates
+      nunca usam dark: nem cores fixas, e funcionam nos dois modos.
+      O bloco escuro aparece duas vezes: para data-theme="dark" e para
+      data-theme="system" quando o dispositivo está no modo escuro.
+
+      Contraste (WCAG AA) conferido nos dois modos: textos >= 4.5:1;
+      bordas de campo e anel de foco >= 3:1. Por isso o anel de foco é
+      verde-escuro no claro e verde no escuro, e o texto de saídas no
+      escuro é um vermelho mais claro (danger-ink) que o botão (danger).
+
+      Tailwind v4: @apply só aceita classes registradas via @utility; por
+      isso btn, badge e nav-link (reaproveitadas) são @utility e o resto
+      fica em @layer components. Foco: outline-hidden (não outline-none,
+      que no v4 remove o contorno também no alto contraste). Campo
+      inválido: aria-[invalid=true]: (o Django marca o widget).
     */
+
+    @layer base {
+      :root {
+        color-scheme: light;
+        --canvas: #ffffff;        /* fundo da página */
+        --surface: #ffffff;       /* cards, sidebar, campos */
+        --ink: #0e0f0c;           /* texto principal */
+        --ink-2: #454745;         /* texto secundário */
+        --muted: #868685;         /* placeholder e borda de campo */
+        --line: rgb(14 15 12 / 0.12);
+        --brand: #9fe870;         /* CTA principal, conta principal */
+        --on-brand: #163300;      /* texto sobre o verde */
+        --mint: #e2f6d5;          /* superfície verde suave */
+        --mint-ink: #163300;
+        --positive: #054d28;      /* entradas */
+        --danger: #d03238;        /* botão de exclusão */
+        --danger-ink: #b4262c;    /* texto de saídas e erros */
+        --warning: #ffd11a;
+        --warning-ink: #4a3c00;
+        --focus: #163300;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --canvas: #0e0f0c;
+        --surface: #161814;
+        --ink: #e8ebe6;
+        --ink-2: #a0a39e;
+        --muted: #6a6a69;
+        --line: rgb(232 235 230 / 0.12);
+        --brand: #9fe870;
+        --on-brand: #163300;
+        --mint: #1a2e10;
+        --mint-ink: #9fe870;
+        --positive: #9fe870;
+        --danger: #d03238;
+        --danger-ink: #ff7a7f;
+        --warning: #ffd11a;
+        --warning-ink: #ffd11a;
+        --focus: #9fe870;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root[data-theme="system"] {
+          color-scheme: dark;
+          --canvas: #0e0f0c;
+          --surface: #161814;
+          --ink: #e8ebe6;
+          --ink-2: #a0a39e;
+          --muted: #6a6a69;
+          --line: rgb(232 235 230 / 0.12);
+          --brand: #9fe870;
+          --on-brand: #163300;
+          --mint: #1a2e10;
+          --mint-ink: #9fe870;
+          --positive: #9fe870;
+          --danger: #d03238;
+          --danger-ink: #ff7a7f;
+          --warning: #ffd11a;
+          --warning-ink: #ffd11a;
+          --focus: #9fe870;
+        }
+      }
+
+      body { font-feature-settings: "calt" 1; }
+    }
+
+    @theme inline {
+      --color-canvas: var(--canvas);
+      --color-surface: var(--surface);
+      --color-ink: var(--ink);
+      --color-ink-2: var(--ink-2);
+      --color-muted: var(--muted);
+      --color-line: var(--line);
+      --color-brand: var(--brand);
+      --color-on-brand: var(--on-brand);
+      --color-mint: var(--mint);
+      --color-mint-ink: var(--mint-ink);
+      --color-positive: var(--positive);
+      --color-danger: var(--danger);
+      --color-danger-ink: var(--danger-ink);
+      --color-warning: var(--warning);
+      --color-warning-ink: var(--warning-ink);
+      --color-focus: var(--focus);
+      --font-sans: 'Inter', Helvetica, Arial, sans-serif;
+    }
 
     /* Bases reutilizadas */
     @utility btn {
-      @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50;
+      @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50;
     }
 
     @utility badge {
-      @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+      @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
     }
 
     @utility nav-link {
-      @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900;
+      @apply flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-ink/6 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+    }
+
+    @utility segmented-item {
+      @apply inline-flex items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold text-ink-2 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus;
     }
 
     @layer components {
-      /* Botões */
-      .btn-primary { @apply btn bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-700 text-white shadow-lg shadow-violet-900/40 hover:brightness-110; }
-      .btn-secondary { @apply btn border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700; }
-      .btn-ghost { @apply btn text-slate-300 hover:bg-slate-800 hover:text-white; }
-      .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-500; }
-      /* Dentro de cards, o offset do anel de foco acompanha a superfície (slate-900). */
-      .card :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) { @apply focus-visible:ring-offset-slate-900; }
+      /* Botões: pílulas. O primário e o secundário crescem no hover e
+         encolhem no clique (só sem prefers-reduced-motion). */
+      .btn-primary { @apply btn bg-brand text-on-brand motion-safe:hover:scale-105 motion-safe:active:scale-95; }
+      .btn-secondary { @apply btn bg-ink/8 text-ink hover:bg-ink/12 motion-safe:hover:scale-105 motion-safe:active:scale-95; }
+      .btn-ghost { @apply btn text-ink-2 hover:bg-ink/6 hover:text-ink; }
+      .btn-danger { @apply btn bg-danger text-white hover:brightness-110; }
+      /* Dentro de cards, o offset do anel de foco acompanha a superfície. */
+      .card :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) { @apply focus-visible:ring-offset-surface; }
 
-      /* Formulários */
-      .form-label { @apply mb-1.5 block text-sm font-medium text-slate-300; }
-      .form-input { @apply w-full rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2.5 text-slate-100 placeholder:text-slate-500 transition focus:border-violet-500 focus:outline-hidden focus:ring-2 focus:ring-violet-500/30 aria-[invalid=true]:border-rose-500 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/30; }
-      .form-error { @apply mt-1 text-xs text-rose-400; }
-      .form-help { @apply mt-1 text-xs text-slate-400; }
+      /* Títulos de página */
+      .page-title { @apply text-3xl font-black leading-[0.95] tracking-tight text-ink md:text-4xl; }
+      .page-subtitle { @apply mt-2 text-sm text-ink-2 md:text-base; }
+      .section-title { @apply text-xl font-semibold tracking-tight text-ink; }
+      .stat-label { @apply text-sm font-semibold text-ink-2; }
+      .card-title { @apply text-[22px] font-semibold leading-tight tracking-tight text-ink; }
+      .eyebrow { @apply text-xs font-semibold uppercase tracking-wide text-ink-2; }
+      .feature-icon { @apply flex size-12 items-center justify-center rounded-2xl bg-mint text-mint-ink; }
 
-      /* Cards */
-      .card { @apply rounded-2xl border border-slate-800 bg-slate-900/80 p-5 md:p-6 shadow-xl shadow-black/20; }
+      /* Logo: marca verde + nome */
+      .brand-logo { @apply inline-flex items-center gap-2 rounded-full text-xl font-black tracking-tight text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas; }
+      .brand-mark { @apply inline-flex size-8 items-center justify-center rounded-[10px] bg-brand text-base font-black text-on-brand; }
+
+      /* Formulários: foco com borda escura + anel focus (verde-escuro no claro, verde no escuro; #9fe870 sobre branco teria 1,4:1) */
+      .form-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+      .form-input { @apply w-full rounded-[10px] border border-muted bg-surface px-4 py-3 text-base text-ink placeholder:text-muted transition focus:border-ink focus:outline-hidden focus:ring-2 focus:ring-focus aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger/40; }
+      .form-error { @apply mt-1 text-xs font-medium text-danger-ink; }
+      .form-help { @apply mt-1 text-xs text-ink-2; }
+
+      /* Cards: cantos amplos, borda fina, sem sombra */
+      .card { @apply rounded-3xl border border-line bg-surface p-5 md:rounded-[30px] md:p-6; }
+      .card-accent { @apply rounded-3xl border border-brand bg-mint p-5 md:rounded-[30px] md:p-6; }
+
+      /* Avisos dentro de formulários e confirmações */
+      .notice-warning { @apply rounded-2xl bg-warning/15 p-3 text-sm text-warning-ink ring-1 ring-warning/50; }
+      .notice-danger { @apply rounded-2xl bg-danger/10 p-3 text-sm text-danger-ink ring-1 ring-danger/30; }
+      .notice-success { @apply rounded-2xl bg-mint p-3 text-sm font-medium text-mint-ink ring-1 ring-brand/60; }
+      .notice-info { @apply rounded-2xl bg-ink/6 p-3 text-sm text-ink ring-1 ring-line; }
+      .link { @apply -mx-1 rounded-md px-1 font-semibold underline underline-offset-2 hover:opacity-80 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus; }
 
       /* Badges */
-      .badge-income { @apply badge bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30; }
-      .badge-expense { @apply badge bg-rose-500/10 text-rose-400 ring-1 ring-rose-500/30; }
+      .badge-income { @apply badge bg-mint text-positive; }
+      .badge-expense { @apply badge bg-danger/10 text-danger-ink; }
       /* Neutro: rótulos que não são entrada nem saída (ex.: tipo de conta). */
-      .badge-neutral { @apply badge bg-slate-800 text-slate-300 ring-1 ring-slate-700; }
-      /* Conta principal: cor da marca, sem semântica de entrada/saída. */
-      .badge-main { @apply badge shrink-0 whitespace-nowrap bg-violet-500/10 text-violet-300 ring-1 ring-violet-500/30; }
+      .badge-neutral { @apply badge bg-ink/6 text-ink-2; }
+      /* Conta principal: verde sólido, sem semântica de entrada/saída. */
+      .badge-main { @apply badge shrink-0 whitespace-nowrap bg-brand text-on-brand; }
 
       /* Tabelas */
       .table { @apply w-full text-left text-sm; }
-      .table th { @apply border-b border-slate-800 px-4 py-3 text-xs font-medium uppercase tracking-wide text-slate-400; }
-      .table td { @apply border-b border-slate-800/60 px-4 py-3 text-slate-300; }
-      .table tr:hover td { @apply bg-slate-800/40; }
+      .table th { @apply border-b border-line px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-2; }
+      .table td { @apply border-b border-line px-4 py-3 text-ink-2; }
+      .table tbody tr:last-child td { @apply border-b-0; }
+      .table tr:hover td { @apply bg-ink/3; }
 
       /* Menu lateral */
-      .nav-link-active { @apply nav-link bg-gradient-to-r from-violet-600/20 to-cyan-500/10 text-white ring-1 ring-violet-500/30; }
+      .nav-link-active { @apply nav-link bg-mint text-mint-ink hover:bg-mint hover:text-mint-ink; }
+
+      /* Seletores segmentados (idioma, tema) */
+      .segmented { @apply inline-flex rounded-full bg-ink/6 p-1; }
+      .segmented-item-active { @apply segmented-item bg-surface text-ink ring-1 ring-line; }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-['Inter'] antialiased min-h-screen">
+<body class="min-h-screen bg-canvas font-sans text-ink antialiased">
   {% block body %}
     {% block content %}{% endblock %}
   {% endblock %}

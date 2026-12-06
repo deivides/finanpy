@@ -7,8 +7,8 @@
   {% url 'dashboard' as dashboard_url %}
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="min-w-0">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Perfil' %}</h1>
-      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Mantenha seus dados pessoais atualizados.' %}</p>
+      <h1 class="page-title">{% translate 'Perfil' %}</h1>
+      <p class="page-subtitle">{% translate 'Mantenha seus dados pessoais atualizados.' %}</p>
     </div>
   </div>
 
@@ -21,7 +21,7 @@
       {# E-mail somente leitura: sem atributo name, então não é enviado no POST. #}
       <div>
         <label for="profile-email" class="form-label">{% translate 'E-mail' %}</label>
-        <input type="email" id="profile-email" value="{{ request.user.email }}" class="form-input cursor-not-allowed text-slate-400" readonly aria-describedby="profile-email_helptext">
+        <input type="email" id="profile-email" value="{{ request.user.email }}" class="form-input cursor-not-allowed text-ink-2" readonly aria-describedby="profile-email_helptext">
         <div class="form-help" id="profile-email_helptext">{% translate 'O e-mail é usado para entrar e não pode ser alterado.' %}</div>
       </div>
 
@@ -32,13 +32,14 @@
       {% include 'components/_form_field.html' with field=profile_form.phone %}
       {% include 'components/_form_field.html' with field=profile_form.birth_date %}
 
-      {# Preferências (PRD RF38, RF41): idioma da interface e fuso horário. #}
-      <fieldset class="space-y-5 border-t border-slate-800 pt-5">
-        <legend class="text-lg font-semibold text-slate-100">{% translate 'Preferências' %}</legend>
+      {# Preferências (PRD RF38, RF41, RF54): idioma da interface, fuso horário e tema. #}
+      <fieldset class="space-y-5 border-t border-line pt-5">
+        <legend class="text-lg font-semibold text-ink">{% translate 'Preferências' %}</legend>
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {% include 'components/_form_field.html' with field=profile_form.language %}
           {% include 'components/_form_field.html' with field=profile_form.timezone %}
         </div>
+        {% include 'components/_form_field.html' with field=profile_form.theme %}
       </fieldset>
 
       <div class="flex justify-end gap-3">

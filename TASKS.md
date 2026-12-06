@@ -458,3 +458,22 @@
   - [X] 13.5.2 Transferências: saldos (mesma moeda e entre moedas), totais do mês inalterados, validações do form, isolamento, CRUD, conta com transferências não excluível, exclusão do usuário, telas em `en-gb`.
 - [X] **13.6 Documentação**
   - [X] 13.6.1 Atualizar PRD (RF15, RF30, RF37, RF44–RF53, schema, URLs, design system, US18–US19, R16–R17, backlog 12.1), `docs/` e `CLAUDE.md`.
+
+### Sprint 14 — Redesign com modo claro e escuro (seção 9 / RF54–RF55 / US20)
+
+- [X] **14.1 Tema no perfil**
+  - [X] 14.1.1 Adicionar `Profile.theme` (`Theme`: `system`, `light`, `dark`; padrão `system`) e a migração `profiles.0004_profile_theme`.
+  - [X] 14.1.2 `UserPreferencesMiddleware` põe o tema em `request.theme` (visitantes e usuários sem perfil: `system`); `base.html` escreve `<html data-theme>`.
+  - [X] 14.1.3 Campo "Tema" na seção "Preferências" do `ProfileForm` (ausente no POST = `system`).
+  - [X] 14.1.4 `ThemeUpdateView` (POST, `next` seguro) na rota `profile/theme/` (`theme_update`) e `components/_theme_switcher.html` na sidebar.
+- [X] **14.2 Design system**
+  - [X] 14.2.1 Tokens de cor como variáveis CSS por modo (`:root`, `[data-theme="dark"]`, `prefers-color-scheme` para `system`), expostos por `@theme inline`; contraste WCAG AA conferido nos dois modos.
+  - [X] 14.2.2 Reescrever os componentes do `base.html`: botões em pílula, cards `rounded-[30px]` sem sombra, campos com foco verde, badges, avisos (`notice-*`), tabela, menu, seletores segmentados, títulos (`page-title`...), logo (`_logo.html`) e favicon verdes; Inter 900.
+  - [X] 14.2.3 Trocar todas as cores fixas dos templates (e o checkbox do `StyledFormMixin`) pelos tokens; nenhum `slate-*`, `violet-*`, `emerald-*`, `rose-*`... restante.
+  - [X] 14.2.4 Home com hero display alinhado à esquerda; card de saldo do dashboard em verde.
+  - [X] 14.2.5 Compilar o bloco com o Tailwind v4 CLI (fora do projeto) e conferir que toda classe dos templates existe no CSS gerado.
+- [X] **14.3 Traduções e testes**
+  - [X] 14.3.1 `makemessages`/`compilemessages` (tema e classes dentro de textos traduzidos).
+  - [X] 14.3.2 Testes do tema: padrão `system`, visitantes, troca pela sidebar, tema inválido, `next` inseguro, POST obrigatório, login, formulário do perfil.
+- [X] **14.4 Documentação**
+  - [X] 14.4.1 Reescrever a seção 9 do PRD e `docs/design-system.md`; RNF03, RF54–RF55, US20, R18, schema e URLs; `docs/` e `CLAUDE.md`.

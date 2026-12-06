@@ -2,7 +2,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 INPUT_CLASS = 'form-input'
-CHECKBOX_CLASS = 'h-4 w-4 accent-violet-500'
+CHECKBOX_CLASS = 'size-5 accent-mint-ink'
 HTML5_DATE_FORMAT = '%Y-%m-%d'
 BLANK_CHOICE_LABEL = _('Selecione uma opção')
 

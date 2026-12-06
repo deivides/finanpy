@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 
 from .forms import ProfileForm, UserNameForm
-from .models import Profile
+from .models import Profile, Theme
 
 LANGUAGE_CODES = {code for code, _name in settings.LANGUAGES}
 
@@ -110,3 +110,21 @@ class LanguageUpdateView(LoginRequiredMixin, View):
             profile.save(update_fields=['language', 'updated_at'])
             set_language_cookie(response, language)
         return response
+
+
+class ThemeUpdateView(LoginRequiredMixin, View):
+    """Change the color theme from the sidebar switcher (POST only).
+
+    Saves `Profile.theme`; an unknown theme changes nothing. Returns to a
+    safe `next` URL or to the dashboard.
+    """
+
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        theme = request.POST.get('theme', '')
+        if theme in Theme.values:
+            profile = Profile.objects.get_or_create(user=request.user)[0]
+            profile.theme = theme
+            profile.save(update_fields=['theme', 'updated_at'])
+        return redirect_to_next(request)

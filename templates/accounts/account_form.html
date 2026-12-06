@@ -7,8 +7,8 @@
   {% url 'account_list' as account_list_url %}
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="min-w-0">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% if object %}{% translate 'Editar conta' %}{% else %}{% translate 'Nova conta' %}{% endif %}</h1>
-      <p class="mt-1 break-words text-sm md:text-base text-slate-400">{% if object %}{% blocktranslate with name=form.initial.name %}Atualize os dados da conta {{ name }}.{% endblocktranslate %}{% else %}{% translate 'Cadastre uma conta bancária, poupança, carteira ou investimento.' %}{% endif %}</p>
+      <h1 class="page-title">{% if object %}{% translate 'Editar conta' %}{% else %}{% translate 'Nova conta' %}{% endif %}</h1>
+      <p class="page-subtitle break-words">{% if object %}{% blocktranslate with name=form.initial.name %}Atualize os dados da conta {{ name }}.{% endblocktranslate %}{% else %}{% translate 'Cadastre uma conta bancária, poupança, carteira ou investimento.' %}{% endif %}</p>
     </div>
   </div>
 

@@ -11,7 +11,7 @@ finanpy
 ├── categories/        # transaction categories
 ├── core/              # global project settings
 │   ├── currency.py    # totals grouped by currency (dashboard, transaction list)
-│   ├── middleware.py  # UserPreferencesMiddleware: activates the profile language and time zone
+│   ├── middleware.py  # UserPreferencesMiddleware: activates the profile language and time zone, sets request.theme
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
@@ -74,6 +74,7 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | `profile/` | `profile` | `profiles.urls` |
 | `profile/toggle-balances/` (POST only; optional `next`) | `toggle_balances` | `profiles.urls` (flips `Profile.hide_balances`) |
 | `profile/language/` (POST only; `language`, optional `next`) | `language_update` | `profiles.urls` (saves `Profile.language` and the language cookie) |
+| `profile/theme/` (POST only; `theme` = `system`/`light`/`dark`, optional `next`) | `theme_update` | `profiles.urls` (saves `Profile.theme`) |
 | `i18n/setlang/` (POST; `language`, optional `next`) | `set_language` | `django.conf.urls.i18n` (visitors: cookie only) |
 | `accounts/`, `accounts/new/`, `accounts/<pk>/edit/`, `accounts/<pk>/delete/` | `account_list`, `account_create`, `account_update`, `account_delete` | `accounts.urls` |
 | `categories/` (same pattern) | `category_list`, `category_create`, `category_update`, `category_delete` | `categories.urls` |
