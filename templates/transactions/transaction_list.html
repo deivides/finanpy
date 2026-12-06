@@ -18,11 +18,13 @@
 
   {# Filtros (GET): sempre visíveis, para o usuário poder limpar um filtro sem resultados. #}
   <form method="get" action="{{ transaction_list_url }}" class="card mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end" role="search" aria-label="{% translate 'Filtrar transações' %}">
-    <div class="sm:w-48">
+    {# Mais largo que o filtro de tipo: o input month mostra "fevereiro de 2026" + ícone do calendário. #}
+    <div class="sm:w-64">
       <label for="filter-month" class="form-label">{% translate 'Mês' %}</label>
       <input type="month" name="month" id="filter-month" value="{{ current_month }}" class="form-input">
     </div>
-    <div class="sm:w-48">
+    {# Opções curtas ("Todos", "Entrada", "Saída"): basta o texto + a seta do select. #}
+    <div class="sm:w-40">
       <label for="filter-type" class="form-label">{% translate 'Tipo' %}</label>
       <select name="type" id="filter-type" class="form-input">
         <option value=""{% if not current_type %} selected{% endif %}>{% translate 'Todos' %}</option>
