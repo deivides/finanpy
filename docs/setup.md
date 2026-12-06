@@ -42,6 +42,24 @@ python manage.py runserver
 
 The application is available at `http://127.0.0.1:8000/` and the admin at `http://127.0.0.1:8000/admin/`.
 
+## Docker (optional)
+
+Day-to-day development stays on `.venv` + `runserver`. Docker (Sprint 10) runs the system without a local Python, for another machine, a demo or as the base for a deploy. It needs Docker Desktop running.
+
+| Command | What it does |
+|---|---|
+| `docker compose up --build` | Build the image and start at `http://localhost:8000/` |
+| `docker compose up -d` / `down` | Start in the background / stop (the database is kept) |
+| `docker compose down -v` | Stop and delete the database volume |
+| `docker compose exec web python manage.py createsuperuser` | Run a management command in the container |
+| `docker compose exec -e SQLITE_PATH= web python manage.py test` | Run the tests in the container (Python 3.14 of the image) |
+
+- `Dockerfile`: `python:3.14-slim`, `pip install -r requirements.txt` (pip reads the UTF-16 file by its BOM), `collectstatic` into `STATIC_ROOT` (`staticfiles/`, ignored by git), then `migrate` + `runserver 0.0.0.0:8000` on start.
+- `docker-compose.yml`: service `web`, port 8000, the SQLite database in the named volume `finanpy_data` mounted at `/app/data` (`SQLITE_PATH=/app/data/db.sqlite3`). It is a separate database from the local `db.sqlite3`.
+- The code is copied into the image (no bind mount): rebuild with `--build` after changes.
+- Settings read `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and `SQLITE_PATH` from the environment (`os.environ`, no python-dotenv). Compose fills them from `.env` (see `.env.example`) or its defaults; locally, the defaults in `core/settings.py` already suit development.
+- `.dockerignore` keeps `.venv`, `.env`, `db.sqlite3`, `.git`, caches and `agents/` out of the image.
+
 ## Tests
 
 ```bash
@@ -96,8 +114,8 @@ ruff check .
 | `ruff check .` | Check PEP 8, imports and quotes |
 | `python manage.py makemessages -l en_GB --ignore=.venv` | Update the English translation file |
 | `python manage.py compilemessages --ignore=.venv` | Compile the translations |
-| `pip freeze > requirements.txt` | Update the dependency list (do not include `ruff` or `coverage`) |
+| `pip freeze > requirements.txt` | Update the dependency list, then remove `ruff` and `coverage` from it (they are dev tools; the Docker image installs this file) |
 
 ## Files ignored by git
 
-The `.gitignore` already ignores, among others: `.venv/`, `__pycache__/`, `*.pyc`, `db.sqlite3`, `.env`, `.coverage` and `htmlcov/`.
+The `.gitignore` already ignores, among others: `.venv/`, `__pycache__/`, `*.pyc`, `db.sqlite3`, `.env`, `.coverage`, `htmlcov/` and `staticfiles/`.

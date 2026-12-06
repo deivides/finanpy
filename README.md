@@ -39,6 +39,23 @@ python manage.py runserver
 
 O `createsuperuser` é opcional e pede e-mail, nome, sobrenome e senha (o login é feito por e-mail).
 
+### Com Docker (opcional)
+
+O fluxo de desenvolvimento continua sendo o `.venv` + `runserver` acima. O Docker serve para subir o sistema sem instalar Python (outra máquina, demonstração, base para deploy). Requer o Docker Desktop (Windows/macOS) ou Docker Engine + Compose (Linux) em execução.
+
+```bash
+docker compose up --build     # constrói a imagem e sobe em http://localhost:8000/
+docker compose up -d          # sobe em segundo plano (sem reconstruir)
+docker compose logs -f web    # acompanha os logs
+docker compose down           # para e remove o container (o banco é mantido)
+docker compose exec web python manage.py createsuperuser
+```
+
+- A imagem usa `python:3.14-slim` (a mesma versão do `.venv`), instala o `requirements.txt`, roda `collectstatic` no build e, ao iniciar, aplica as migrations e sobe o `runserver` em `0.0.0.0:8000`.
+- O banco SQLite fica no volume `finanpy_data` (`/app/data/db.sqlite3`): sobrevive a rebuilds e ao `docker compose down`. É um banco separado do `db.sqlite3` do `.venv`. Para apagá-lo: `docker compose down -v`.
+- O código é copiado para a imagem: depois de alterar o projeto, rode `docker compose up --build` para ver a mudança no container.
+- Variáveis (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`): copie `.env.example` para `.env` e ajuste; o Compose lê o `.env` automaticamente. Sem `.env`, valem os padrões de desenvolvimento do `docker-compose.yml`.
+
 ### Endereços
 
 | Página | URL |

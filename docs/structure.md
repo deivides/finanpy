@@ -25,6 +25,10 @@ finanpy
 ├── templates/         # project templates (base, home, dashboard, one folder per app)
 │   └── components/    # partials
 ├── .coveragerc        # test coverage configuration (coverage)
+├── .dockerignore      # files kept out of the Docker image
+├── .env.example       # environment variables (SECRET_KEY, DEBUG, ALLOWED_HOSTS, SQLITE_PATH)
+├── Dockerfile         # image: python:3.14-slim, collectstatic, migrate + runserver
+├── docker-compose.yml # service web on port 8000, SQLite in the finanpy_data volume
 ├── manage.py
 ├── README.md
 ├── requirements.txt
@@ -51,7 +55,7 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | Setting | Value |
 |---|---|
 | `INSTALLED_APPS` | native Django apps + the project apps registered by their `AppConfig` (`'accounts.apps.AccountsConfig'` and so on), each with a Portuguese `verbose_name` |
-| `DATABASES` | SQLite at `BASE_DIR / 'db.sqlite3'` |
+| `DATABASES` | SQLite at `SQLITE_PATH` (environment) or `BASE_DIR / 'db.sqlite3'` |
 | `TEMPLATES['DIRS']` | `[BASE_DIR / 'templates']` |
 | `LANGUAGE_CODE` | `'pt-br'` |
 | `LANGUAGES` | `pt-br` (default, source language of the texts) and `en-gb` (day-first dates, `1,234.56`) |
@@ -59,10 +63,11 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | `MIDDLEWARE` | Django defaults plus `LocaleMiddleware` (after `SessionMiddleware`) and `core.middleware.UserPreferencesMiddleware` (after `AuthenticationMiddleware`) |
 | `TIME_ZONE` | `'America/Sao_Paulo'` (default; each user picks a time zone in the profile) |
 | `USE_I18N` / `USE_TZ` | `True` |
+| `STATIC_ROOT` | `BASE_DIR / 'staticfiles'` (target of `collectstatic` in the Docker build; ignored by git) |
 | `USE_THOUSAND_SEPARATOR` | `True` (`1.234,56` in pt-BR, `1,234.56` in en-GB) |
 | `AUTH_PASSWORD_VALIDATORS` | native Django validators |
 | `MAILERS` | console backend |
-| `DEBUG` | `True` |
+| `DEBUG` | from the `DEBUG` environment variable, default `True` (`SECRET_KEY` and `ALLOWED_HOSTS` also come from the environment, with development defaults) |
 
 ## URLs (`core/urls.py`)
 

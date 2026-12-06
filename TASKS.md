@@ -355,21 +355,21 @@
 
 ### Sprint 10 — Docker
 
-- [ ] **10.1 Variáveis de ambiente**
-  - [ ] 10.1.1 Ler `SECRET_KEY`, `DEBUG` e `ALLOWED_HOSTS` de variáveis de ambiente com `os.environ.get`.
-  - [ ] 10.1.2 Criar `.env.example` documentando as variáveis.
-- [ ] **10.2 Dockerfile**
-  - [ ] 10.2.1 Criar `Dockerfile` baseado em `python:3.12-slim`.
-  - [ ] 10.2.2 Instalar dependências a partir do `requirements.txt`.
-  - [ ] 10.2.3 Rodar `collectstatic` no build.
-  - [ ] 10.2.4 Definir comando de execução (`migrate` + servidor).
-- [ ] **10.3 Docker Compose**
-  - [ ] 10.3.1 Criar `docker-compose.yml` com o serviço `web`.
-  - [ ] 10.3.2 Montar volume para persistir o `db.sqlite3`.
-  - [ ] 10.3.3 Criar `.dockerignore`.
-- [ ] **10.4 Documentação**
-  - [ ] 10.4.1 Atualizar o `README.md` com instruções de execução via Docker.
-  - [ ] 10.4.2 Validar a subida completa do sistema com `docker compose up`.
+- [X] **10.1 Variáveis de ambiente**
+  - [X] 10.1.1 Ler `SECRET_KEY`, `DEBUG` e `ALLOWED_HOSTS` de variáveis de ambiente com `os.environ.get`.
+  - [X] 10.1.2 Criar `.env.example` documentando as variáveis (reescrito só com as que o `settings.py` lê: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `SQLITE_PATH`).
+- [X] **10.2 Dockerfile**
+  - [X] 10.2.1 Criar `Dockerfile` baseado em `python:3.14-slim` (mesma versão do `.venv`; o PRD original citava 3.12).
+  - [X] 10.2.2 Instalar dependências a partir do `requirements.txt` (sem `ruff`/`coverage`, que saíram do arquivo).
+  - [X] 10.2.3 Rodar `collectstatic` no build (`STATIC_ROOT = BASE_DIR / 'staticfiles'`, ignorado pelo git).
+  - [X] 10.2.4 Definir comando de execução (`migrate` + servidor).
+- [X] **10.3 Docker Compose**
+  - [X] 10.3.1 Criar `docker-compose.yml` com o serviço `web`.
+  - [X] 10.3.2 Montar volume para persistir o `db.sqlite3` (volume `finanpy_data` em `/app/data`, via `SQLITE_PATH`).
+  - [X] 10.3.3 Criar `.dockerignore`.
+- [X] **10.4 Documentação**
+  - [X] 10.4.1 Atualizar o `README.md` com instruções de execução via Docker.
+  - [X] 10.4.2 Validar a subida completa do sistema com `docker compose up` (páginas respondendo, estáticos do admin, banco persistindo após `down`/`up`, 500 testes passando no container).
 
 ### Sprint 11 — Multimoeda, etapa 1 (RF34–RF37 / US15)
 

@@ -94,10 +94,12 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# SQLITE_PATH lets Docker keep the database in a volume (/app/data);
+# without it, the database stays in the project folder.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('SQLITE_PATH') or BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -169,6 +171,8 @@ USE_THOUSAND_SEPARATOR = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Target of collectstatic (run in the Docker build); not versioned.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email

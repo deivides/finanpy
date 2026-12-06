@@ -1,0 +1,19 @@
+# Fora da imagem: ambiente local, banco, segredos, caches e ferramentas.
+.git
+.gitignore
+.venv
+.env
+db.sqlite3
+db.sqlite3-journal
+staticfiles
+**/__pycache__
+**/*.py[cod]
+.coverage
+htmlcov
+.ruff_cache
+.playwright-mcp
+.claude
+agents
+Dockerfile
+docker-compose.yml
+.dockerignore

@@ -255,7 +255,7 @@ flowchart TD
 | RNF14 | Senhas validadas pelos `AUTH_PASSWORD_VALIDATORS` nativos. |
 | RNF15 | Valores monetários com `DecimalField` (nunca `float`). |
 | RNF16 | Formatação de datas e valores no padrão do idioma ativo e datas calculadas no fuso horário do usuário (RF41–RF42). Os padrões continuam `pt-br` e `America/Sao_Paulo`. |
-| RNF17 | Docker e testes automatizados somente nas sprints finais. |
+| RNF17 | Docker e testes automatizados somente nas sprints finais. O Docker é opcional: o desenvolvimento continua com `.venv` + `runserver`; o container serve para subir o sistema sem Python local e como base de deploy, rodando o próprio `runserver` (sem servidor de produção, que seria dependência nova). |
 | RNF18 | Não adicionar dependências ou funcionalidades fora do escopo deste documento. |
 | RNF19 | Internacionalização somente com recursos nativos do Django (`gettext`, `LocaleMiddleware`, `zoneinfo` da biblioteca padrão com o `tzdata` já listado), sem bibliotecas novas. Os catálogos `.po` **e** `.mo` ficam versionados em `locale/`, para o sistema rodar sem o gettext instalado; o gettext é ferramenta de desenvolvimento, necessária só para atualizar traduções (`makemessages` / `compilemessages`). As URLs não têm prefixo de idioma (sem `i18n_patterns`). |
 
@@ -267,7 +267,7 @@ flowchart TD
 
 | Camada | Tecnologia |
 |---|---|
-| Linguagem | Python 3.12+ |
+| Linguagem | Python 3.14 (mesma versão no `.venv` e na imagem Docker) |
 | Framework | Django 5.x |
 | Frontend | Django Template Language |
 | Estilo | TailwindCSS (via CDN `@tailwindcss/browser@4` no template base) |

@@ -1,0 +1,20 @@
+# Finanpy - sobe o sistema com: docker compose up --build
+# Endereço: http://localhost:8000/
+# Opcional: o dia a dia continua com o .venv + runserver (ver README).
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Valores do .env (se existir) ou os padrões após ":-".
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-docker-dev-only}
+      DEBUG: ${DEBUG:-True}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SQLITE_PATH: /app/data/db.sqlite3
+    volumes:
+      # O banco fica no volume e sobrevive a rebuilds e a "docker compose down".
+      - finanpy_data:/app/data
+
+volumes:
+  finanpy_data:
