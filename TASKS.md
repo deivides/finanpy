@@ -433,3 +433,28 @@
   - [X] 12.8.5 Cadastro grava o idioma ativo no perfil; formulário de perfil valida idioma e fuso.
 - [X] **12.9 Documentação**
   - [X] 12.9.1 Marcar US16–US17 e as tarefas desta sprint; atualizar `docs/` (setup do gettext, estrutura, design system) e o `CLAUDE.md` (convenção de textos com `gettext`).
+
+### Sprint 13 — Conta principal e transferências, etapa 3 (RF44–RF53 / US18–US19)
+
+- [X] **13.1 Conta principal**
+  - [X] 13.1.1 Adicionar `Account.is_main` (`BooleanField`, padrão `False`), `UniqueConstraint` condicional (uma principal por usuário) e ordenação `['-is_main', 'name']`; migração `accounts.0003_account_is_main` marca a conta mais antiga de cada usuário como principal.
+  - [X] 13.1.2 `AccountForm` recebe `user` (`UserFormKwargsMixin` nas views de criar/editar): campo "Conta principal" marcado e bloqueado na primeira conta e na principal atual; ao salvar uma nova principal, desmarca a anterior na mesma transação de banco.
+  - [X] 13.1.3 `AccountDeleteView` bloqueia a exclusão da principal enquanto houver outras contas (`locked_main` no contexto, aviso na tela de confirmação).
+  - [X] 13.1.4 Conta principal pré-selecionada no `TransactionForm` (nova transação).
+  - [X] 13.1.5 Badge `badge-main` ("Principal") no `base.html`, na listagem de contas e no dashboard.
+- [X] **13.2 Transferências (app `transfers`)**
+  - [X] 13.2.1 Criar o app `transfers` e o model `Transfer` (`from_account`/`to_account` com `RESTRICT`, `amount`, `received_amount`, `description` opcional, `date`, `CheckConstraint` origem ≠ destino); registrar no admin.
+  - [X] 13.2.2 `Account.balance` passa a considerar transferências enviadas (`amount`) e recebidas (`received_amount`); `Account.has_movements()` para a confirmação de troca de moeda.
+  - [X] 13.2.3 `TransferForm`: contas do usuário, origem padrão = principal, origem ≠ destino, valor recebido = enviado na mesma moeda e obrigatório entre moedas.
+  - [X] 13.2.4 Views CRUD (`transfer_list`, `transfer_create` com `?from_account=<pk>`, `transfer_update`, `transfer_delete`) e rotas em `/transfers/`.
+  - [X] 13.2.5 `AccountDeleteView` captura `RestrictedError` quando a conta tem transferências.
+- [X] **13.3 Templates**
+  - [X] 13.3.1 `transfers/transfer_list.html`, `transfer_form.html` e `transfer_confirm_delete.html` (valores em cor neutra; entre moedas, enviado → recebido).
+  - [X] 13.3.2 Item "Transferências" na sidebar, ação "Transferir" em cada conta (com 2+ contas) e atalho "Nova transferência" no dashboard.
+- [X] **13.4 Traduções**
+  - [X] 13.4.1 `makemessages -l en_GB`, traduzir os textos novos e `compilemessages`.
+- [X] **13.5 Testes**
+  - [X] 13.5.1 Conta principal: primeira conta, troca, não desmarca, por usuário, ordenação/badge, exclusão bloqueada.
+  - [X] 13.5.2 Transferências: saldos (mesma moeda e entre moedas), totais do mês inalterados, validações do form, isolamento, CRUD, conta com transferências não excluível, exclusão do usuário, telas em `en-gb`.
+- [X] **13.6 Documentação**
+  - [X] 13.6.1 Atualizar PRD (RF15, RF30, RF37, RF44–RF53, schema, URLs, design system, US18–US19, R16–R17, backlog 12.1), `docs/` e `CLAUDE.md`.

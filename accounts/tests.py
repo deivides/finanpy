@@ -450,6 +450,7 @@ class AccountCreateViewTests(TestCase):
                 'account_type',
                 'currency',
                 'initial_balance',
+                'is_main',
             ],
         )
 
@@ -946,3 +947,84 @@ class AccountCurrencyTests(TestCase):
         self.assertRedirects(response, self.list_url)
         account.refresh_from_db()
         self.assertEqual(account.name, 'Nubank PJ')
+
+
+class MainAccountTests(TestCase):
+    """Account.is_main: one main account per user (PRD RF44-RF46)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user()
+        cls.other = create_user(email='joao@example.com')
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def post_account(self, name, **extra):
+        data = account_data(name=name)
+        data.update(extra)
+        return self.client.post(reverse('account_create'), data)
+
+    def test_first_account_becomes_main(self):
+        self.post_account('Principal')
+        self.assertTrue(Account.objects.get(name='Principal').is_main)
+
+    def test_first_account_field_is_locked(self):
+        form = AccountForm(user=self.user)
+        self.assertTrue(form.fields['is_main'].disabled)
+        self.assertTrue(form.fields['is_main'].initial)
+
+    def test_second_account_is_not_main_by_default(self):
+        self.post_account('Principal')
+        self.post_account('Savings')
+        self.assertFalse(Account.objects.get(name='Savings').is_main)
+        self.assertTrue(Account.objects.get(name='Principal').is_main)
+
+    def test_marking_another_account_replaces_main(self):
+        self.post_account('Principal')
+        self.post_account('Savings', is_main='on')
+        self.assertTrue(Account.objects.get(name='Savings').is_main)
+        self.assertFalse(Account.objects.get(name='Principal').is_main)
+        self.assertEqual(
+            Account.objects.filter(user=self.user, is_main=True).count(), 1
+        )
+
+    def test_main_account_cannot_be_unchecked(self):
+        self.post_account('Principal')
+        main = Account.objects.get(name='Principal')
+        data = account_data(name='Principal')  # no is_main: unchecked
+        self.client.post(reverse('account_update', args=[main.pk]), data)
+        main.refresh_from_db()
+        self.assertTrue(main.is_main)
+
+    def test_main_is_per_user(self):
+        create_account(self.other, name='Outra', is_main=True)
+        self.post_account('Principal')
+        self.assertTrue(Account.objects.get(name='Principal').is_main)
+        self.assertTrue(Account.objects.get(name='Outra').is_main)
+
+    def test_main_account_listed_first_with_badge(self):
+        create_account(self.user, name='Aaa')
+        create_account(self.user, name='Zzz', is_main=True)
+        response = self.client.get(reverse('account_list'))
+        names = [a.name for a in response.context['accounts']]
+        self.assertEqual(names, ['Zzz', 'Aaa'])
+        self.assertContains(response, 'badge-main')
+
+    def test_main_account_cannot_be_deleted_while_others_exist(self):
+        main = create_account(self.user, name='Principal', is_main=True)
+        create_account(self.user, name='Savings')
+        url = reverse('account_delete', args=[main.pk])
+        get_response = self.client.get(url)
+        self.assertTrue(get_response.context['locked_main'])
+        self.assertNotContains(
+            get_response, 'type="submit" class="btn-danger"'
+        )
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse('account_list'))
+        self.assertTrue(Account.objects.filter(pk=main.pk).exists())
+
+    def test_last_main_account_can_be_deleted(self):
+        main = create_account(self.user, name='Principal', is_main=True)
+        self.client.post(reverse('account_delete', args=[main.pk]))
+        self.assertFalse(Account.objects.filter(pk=main.pk).exists())

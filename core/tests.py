@@ -18,6 +18,7 @@ from core.forms import BLANK_CHOICE_LABEL, CHECKBOX_CLASS, StyledFormMixin
 from core.views import month_label
 from profiles.models import Profile
 from transactions.models import Transaction
+from transfers.models import Transfer
 
 User = get_user_model()
 
@@ -938,6 +939,32 @@ class EnglishPagesTests(TestCase):
             reverse('transaction_create'),
             reverse('transaction_update', args=[self.transaction.pk]),
             reverse('transaction_delete', args=[self.transaction.pk]),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEnglish(self.client.get(url))
+
+    def test_transfer_pages_in_english(self):
+        # A second account in another currency, so the cross-currency
+        # received amount is rendered too.
+        monzo = create_account(self.user, name='Monzo', currency=Currency.GBP)
+        transfer = Transfer.objects.create(
+            user=self.user,
+            from_account=self.account,
+            to_account=monzo,
+            amount=Decimal('100.00'),
+            received_amount=Decimal('85.40'),
+            description='Rent',
+            date=datetime.date(2026, 1, 6),
+        )
+        self.client.force_login(self.user)
+        urls = [
+            reverse('transfer_list'),
+            reverse('transfer_create'),
+            reverse('transfer_update', args=[transfer.pk]),
+            reverse('transfer_delete', args=[transfer.pk]),
+            # Not the main account: the regular delete warning.
+            reverse('account_delete', args=[monzo.pk]),
         ]
         for url in urls:
             with self.subTest(url=url):

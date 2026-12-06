@@ -26,7 +26,12 @@
         <li class="card flex flex-col gap-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 class="wrap-anywhere text-lg font-semibold text-slate-100">{{ account.name }}</h2>
+              <div class="flex items-center gap-2">
+                <h2 class="min-w-0 wrap-anywhere text-lg font-semibold text-slate-100">{{ account.name }}</h2>
+                {% if account.is_main %}
+                  <span class="badge-main" title="{% translate 'Conta usada por padrão em saídas e transferências' %}">{% translate 'Principal' %}</span>
+                {% endif %}
+              </div>
               {% if account.bank_name %}
                 <p class="wrap-anywhere text-xs text-slate-400">{{ account.bank_name }}</p>
               {% endif %}
@@ -50,7 +55,10 @@
             {% endif %}
           </div>
 
-          <div class="mt-auto flex justify-end gap-2 border-t border-slate-800 pt-4">
+          <div class="mt-auto flex flex-wrap justify-end gap-2 border-t border-slate-800 pt-4">
+            {% if accounts|length > 1 %}
+              <a href="{% url 'transfer_create' %}?from_account={{ account.pk }}" class="btn-ghost" aria-label="{% blocktranslate with name=account.name %}Transferir da conta {{ name }}{% endblocktranslate %}">{% translate 'Transferir' %}</a>
+            {% endif %}
             <a href="{% url 'account_update' account.pk %}" class="btn-ghost" aria-label="{% blocktranslate with name=account.name %}Editar conta {{ name }}{% endblocktranslate %}">{% translate 'Editar' %}</a>
             <a href="{% url 'account_delete' account.pk %}" class="btn-danger" aria-label="{% blocktranslate with name=account.name %}Excluir conta {{ name }}{% endblocktranslate %}">{% translate 'Excluir' %}</a>
           </div>

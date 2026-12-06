@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 22:39+0000\n"
+"POT-Creation-Date: 2026-12-06 08:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,45 +22,66 @@ msgid "Contas bancárias"
 msgstr "Bank accounts"
 
 #: .\accounts\forms.py:17
-msgid "Esta conta já tem transações. Confirme a troca de moeda para salvar."
-msgstr "This account already has transactions. Confirm the currency change to save."
+msgid "A primeira conta cadastrada é a conta principal."
+msgstr "The first account you create is the main account."
 
-#: .\accounts\forms.py:26
+#: .\accounts\forms.py:19
+msgid ""
+"Esta é a conta principal. Para trocar, marque outra conta como principal."
+msgstr "This is the main account. To change it, mark another account as main."
+
+#: .\accounts\forms.py:25
+msgid ""
+"Esta conta já tem transações ou transferências. Confirme a troca de moeda "
+"para salvar."
+msgstr "This account already has transactions or transfers. Confirm the currency change to save."
+
+#: .\accounts\forms.py:37
 msgid "Confirmo a troca de moeda"
 msgstr "I confirm the currency change"
 
-#: .\accounts\forms.py:29
+#: .\accounts\forms.py:40
 msgid ""
-"Os valores da conta e das transações não são convertidos: passam a ser lidos "
-"na nova moeda. Use para corrigir a moeda de uma conta cadastrada com a moeda "
-"errada."
-msgstr "The account and transaction amounts are not converted: they are read in the new currency. Use this to fix the currency of an account created with the wrong currency."
+"Os valores da conta, das transações e das transferências não são "
+"convertidos: passam a ser lidos na nova moeda. Use para corrigir a moeda de "
+"uma conta cadastrada com a moeda errada."
+msgstr "The account, transaction and transfer amounts are not converted: they are read in the new currency. Use this to fix the currency of an account created with the wrong currency."
 
-#: .\accounts\forms.py:53 .\categories\forms.py:26 .\profiles\forms.py:18
+#: .\accounts\forms.py:89 .\categories\forms.py:26 .\profiles\forms.py:18
 #: .\users\forms.py:43
 msgid "Nome"
 msgstr "Name"
 
-#: .\accounts\forms.py:54
+#: .\accounts\forms.py:90
 msgid "Banco"
 msgstr "Bank"
 
-#: .\accounts\forms.py:55 .\categories\forms.py:27
-#: .\templates\transactions\transaction_list.html:26 .\transactions\forms.py:75
+#: .\accounts\forms.py:91 .\categories\forms.py:27
+#: .\templates\transactions\transaction_list.html:28 .\transactions\forms.py:81
 msgid "Tipo"
 msgstr "Type"
 
-#: .\accounts\forms.py:56
+#: .\accounts\forms.py:92
 msgid "Moeda"
 msgstr "Currency"
 
-#: .\accounts\forms.py:57
+#: .\accounts\forms.py:93
 msgid "Saldo inicial"
 msgstr "Opening balance"
 
-#: .\accounts\forms.py:60
+#: .\accounts\forms.py:94
+msgid "Conta principal"
+msgstr "Main account"
+
+#: .\accounts\forms.py:97
 msgid "Saldo da conta no momento do cadastro."
 msgstr "Account balance when it was added."
+
+#: .\accounts\forms.py:99
+msgid ""
+"Conta usada por padrão em saídas e transferências. Ao marcar, ela substitui "
+"a conta principal atual."
+msgstr "Account used by default for expenses and transfers. Checking it replaces the current main account."
 
 #: .\accounts\models.py:15
 msgid "Conta corrente"
@@ -95,7 +116,7 @@ msgid "Libra esterlina (£)"
 msgstr "Pound sterling (£)"
 
 #: .\accounts\models.py:43 .\categories\models.py:16 .\profiles\models.py:13
-#: .\transactions\models.py:20 .\users\models.py:20
+#: .\transactions\models.py:20 .\transfers\models.py:23 .\users\models.py:20
 msgid "usuário"
 msgstr "user"
 
@@ -120,39 +141,55 @@ msgstr "currency"
 msgid "saldo inicial"
 msgstr "opening balance"
 
-#: .\accounts\models.py:67 .\categories\models.py:24 .\profiles\models.py:31
-#: .\transactions\models.py:47 .\users\models.py:11
+#: .\accounts\models.py:70
+msgid "conta principal"
+msgstr "main account"
+
+#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:31
+#: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:11
 msgid "criado em"
 msgstr "created at"
 
-#: .\accounts\models.py:68 .\categories\models.py:25 .\profiles\models.py:32
-#: .\transactions\models.py:48 .\users\models.py:12
+#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:32
+#: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:12
 msgid "atualizado em"
 msgstr "updated at"
 
-#: .\accounts\models.py:72 .\transactions\models.py:26
+#: .\accounts\models.py:76 .\transactions\models.py:26
 msgid "conta"
 msgstr "account"
 
-#: .\accounts\models.py:73
+#: .\accounts\models.py:77
 msgid "contas"
 msgstr "accounts"
 
-#: .\accounts\views.py:27
+#: .\accounts\views.py:20 .\templates\accounts\account_confirm_delete.html:23
+msgid ""
+"Esta é a conta principal. Marque outra conta como principal antes de excluí-"
+"la."
+msgstr "This is the main account. Mark another account as main before deleting it."
+
+#: .\accounts\views.py:24
+msgid ""
+"Esta conta possui transferências e não pode ser excluída. Exclua as "
+"transferências antes."
+msgstr "This account has transfers and cannot be deleted. Delete the transfers first."
+
+#: .\accounts\views.py:44
 msgid "Conta criada com sucesso."
 msgstr "Account created successfully."
 
-#: .\accounts\views.py:41
+#: .\accounts\views.py:62
 msgid "Conta atualizada com sucesso."
 msgstr "Account updated successfully."
 
-#: .\accounts\views.py:51
+#: .\accounts\views.py:97
 msgid "Conta excluída com sucesso."
 msgstr "Account deleted successfully."
 
 #: .\categories\apps.py:7 .\templates\categories\category_list.html:4
 #: .\templates\categories\category_list.html:10
-#: .\templates\components\_sidebar.html:60 .\templates\home.html:67
+#: .\templates\components\_sidebar.html:70 .\templates\home.html:67
 msgid "Categorias"
 msgstr "Categories"
 
@@ -268,6 +305,7 @@ msgstr "Delete account"
 #: .\templates\accounts\account_confirm_delete.html:11
 #: .\templates\categories\category_confirm_delete.html:11
 #: .\templates\transactions\transaction_confirm_delete.html:12
+#: .\templates\transfers\transfer_confirm_delete.html:12
 msgid "Esta ação não pode ser desfeita."
 msgstr "This action cannot be undone."
 
@@ -276,28 +314,36 @@ msgstr "This action cannot be undone."
 msgid ""
 "Tem certeza de que deseja excluir a conta <strong class=\"font-semibold text-"
 "slate-100\">%(name)s</strong>?"
-msgstr "Are you sure you want to delete the account <strong class=\"font-semibold text-slate-100\">%(name)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the account <strong class=\"font-semibold "
+"text-slate-100\">%(name)s</strong>?"
 
-#: .\templates\accounts\account_confirm_delete.html:21
-msgid "Todas as transações vinculadas a esta conta também serão excluídas."
-msgstr "All transactions linked to this account will also be deleted."
+#: .\templates\accounts\account_confirm_delete.html:27
+msgid ""
+"Todas as transações vinculadas a esta conta também serão excluídas. Uma "
+"conta com transferências só pode ser excluída depois delas."
+msgstr "All transactions linked to this account will also be deleted. An account with transfers can only be deleted after them."
 
-#: .\templates\accounts\account_confirm_delete.html:25
-#: .\templates\accounts\account_form.html:33
+#: .\templates\accounts\account_confirm_delete.html:32
+#: .\templates\accounts\account_form.html:34
 #: .\templates\categories\category_confirm_delete.html:25
 #: .\templates\categories\category_form.html:24
 #: .\templates\profiles\profile_form.html:45
 #: .\templates\transactions\transaction_confirm_delete.html:44
 #: .\templates\transactions\transaction_form.html:50
+#: .\templates\transfers\transfer_confirm_delete.html:42
+#: .\templates\transfers\transfer_form.html:40
 msgid "Cancelar"
 msgstr "Cancel"
 
-#: .\templates\accounts\account_confirm_delete.html:26
-#: .\templates\accounts\account_list.html:55
+#: .\templates\accounts\account_confirm_delete.html:34
+#: .\templates\accounts\account_list.html:61
 #: .\templates\categories\_category_item.html:14
 #: .\templates\categories\category_confirm_delete.html:26
 #: .\templates\transactions\transaction_confirm_delete.html:45
-#: .\templates\transactions\transaction_list.html:108
+#: .\templates\transactions\transaction_list.html:110
+#: .\templates\transfers\transfer_confirm_delete.html:43
+#: .\templates\transfers\transfer_list.html:49
 msgid "Excluir"
 msgstr "Delete"
 
@@ -308,9 +354,10 @@ msgstr "Edit account"
 
 #: .\templates\accounts\account_form.html:4
 #: .\templates\accounts\account_form.html:10
-#: .\templates\accounts\account_list.html:19 .\templates\dashboard.html:21
-#: .\templates\dashboard.html:173
+#: .\templates\accounts\account_list.html:19 .\templates\dashboard.html:22
+#: .\templates\dashboard.html:174
 #: .\templates\transactions\transaction_form.html:27
+#: .\templates\transfers\transfer_form.html:24
 msgid "Nova conta"
 msgstr "New account"
 
@@ -323,7 +370,7 @@ msgstr "Update the details of the account %(name)s."
 msgid "Cadastre uma conta bancária, poupança, carteira ou investimento."
 msgstr "Add a bank, savings, wallet or investment account."
 
-#: .\templates\accounts\account_form.html:34
+#: .\templates\accounts\account_form.html:35
 #: .\templates\categories\category_form.html:25
 #: .\templates\profiles\profile_form.html:46
 #: .\templates\transactions\transaction_form.html:51
@@ -332,7 +379,8 @@ msgstr "Save"
 
 #: .\templates\accounts\account_list.html:5
 #: .\templates\accounts\account_list.html:11
-#: .\templates\components\_sidebar.html:51 .\templates\home.html:56
+#: .\templates\components\_sidebar.html:61 .\templates\home.html:56
+#: .\templates\transfers\transfer_list.html:23
 msgid "Contas"
 msgstr "Accounts"
 
@@ -340,27 +388,46 @@ msgstr "Accounts"
 msgid "Gerencie suas contas bancárias e carteiras."
 msgstr "Manage your bank accounts and wallets."
 
-#: .\templates\accounts\account_list.html:42
+#: .\templates\accounts\account_list.html:37
+msgid "Conta usada por padrão em saídas e transferências"
+msgstr "Account used by default for expenses and transfers"
+
+#: .\templates\accounts\account_list.html:37 .\templates\dashboard.html:162
+msgid "Principal"
+msgstr "Main"
+
+#: .\templates\accounts\account_list.html:45
 msgid "Saldo"
 msgstr "Balance"
 
-#: .\templates\accounts\account_list.html:54
+#: .\templates\accounts\account_list.html:58
+#, python-format
+msgid "Transferir da conta %(name)s"
+msgstr "Transfer from account %(name)s"
+
+#: .\templates\accounts\account_list.html:58
+#: .\templates\transfers\transfer_form.html:41
+msgid "Transferir"
+msgstr "Transfer"
+
+#: .\templates\accounts\account_list.html:60
 #, python-format
 msgid "Editar conta %(name)s"
 msgstr "Edit account %(name)s"
 
-#: .\templates\accounts\account_list.html:54
+#: .\templates\accounts\account_list.html:60
 #: .\templates\categories\_category_item.html:13
-#: .\templates\transactions\transaction_list.html:107
+#: .\templates\transactions\transaction_list.html:109
+#: .\templates\transfers\transfer_list.html:48
 msgid "Editar"
 msgstr "Edit"
 
-#: .\templates\accounts\account_list.html:55
+#: .\templates\accounts\account_list.html:61
 #, python-format
 msgid "Excluir conta %(name)s"
 msgstr "Delete account %(name)s"
 
-#: .\templates\accounts\account_list.html:62 .\templates\dashboard.html:173
+#: .\templates\accounts\account_list.html:68 .\templates\dashboard.html:174
 msgid "Você ainda não cadastrou nenhuma conta."
 msgstr "You have not added any accounts yet."
 
@@ -392,7 +459,9 @@ msgstr "Delete category"
 msgid ""
 "Tem certeza de que deseja excluir a categoria <strong class=\"font-semibold "
 "text-slate-100\">%(name)s</strong>?"
-msgstr "Are you sure you want to delete the category <strong class=\"font-semibold text-slate-100\">%(name)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the category <strong class=\"font-semibold "
+"text-slate-100\">%(name)s</strong>?"
 
 #: .\templates\categories\category_confirm_delete.html:21
 msgid "Categorias com transações vinculadas não podem ser excluídas."
@@ -405,8 +474,8 @@ msgstr "Edit category"
 
 #: .\templates\categories\category_form.html:4
 #: .\templates\categories\category_form.html:10
-#: .\templates\categories\category_list.html:14 .\templates\dashboard.html:22
-#: .\templates\dashboard.html:139
+#: .\templates\categories\category_list.html:14 .\templates\dashboard.html:23
+#: .\templates\dashboard.html:140
 #: .\templates\transactions\transaction_form.html:30
 msgid "Nova categoria"
 msgstr "New category"
@@ -425,7 +494,7 @@ msgid "Organize suas transações em categorias de entrada e saída."
 msgstr "Organise your transactions into income and expense categories."
 
 #: .\templates\categories\category_list.html:19
-#: .\templates\transactions\transaction_list.html:43
+#: .\templates\transactions\transaction_list.html:45
 msgid "Entradas"
 msgstr "Income"
 
@@ -434,7 +503,7 @@ msgid "Nenhuma categoria de entrada cadastrada."
 msgstr "No income categories yet."
 
 #: .\templates\categories\category_list.html:32
-#: .\templates\transactions\transaction_list.html:54
+#: .\templates\transactions\transaction_list.html:56
 msgid "Saídas"
 msgstr "Expenses"
 
@@ -492,31 +561,37 @@ msgstr "Page %(number)s of %(total)s"
 msgid "Próxima"
 msgstr "Next"
 
-#: .\templates\components\_sidebar.html:21
+#: .\templates\components\_sidebar.html:23
 msgid "Fechar menu"
 msgstr "Close menu"
 
-#: .\templates\components\_sidebar.html:28
+#: .\templates\components\_sidebar.html:30
 msgid "Navegação principal"
 msgstr "Main navigation"
 
-#: .\templates\components\_sidebar.html:35 .\templates\dashboard.html:5
+#: .\templates\components\_sidebar.html:37 .\templates\dashboard.html:5
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\templates\components\_sidebar.html:43 .\templates\home.html:80
+#: .\templates\components\_sidebar.html:45 .\templates\home.html:80
 #: .\templates\transactions\transaction_list.html:5
 #: .\templates\transactions\transaction_list.html:12 .\transactions\apps.py:7
 msgid "Transações"
 msgstr "Transactions"
 
-#: .\templates\components\_sidebar.html:68
+#: .\templates\components\_sidebar.html:53
+#: .\templates\transfers\transfer_list.html:5
+#: .\templates\transfers\transfer_list.html:10 .\transfers\apps.py:7
+msgid "Transferências"
+msgstr "Transfers"
+
+#: .\templates\components\_sidebar.html:78
 #: .\templates\profiles\profile_form.html:4
 #: .\templates\profiles\profile_form.html:10
 msgid "Perfil"
 msgstr "Profile"
 
-#: .\templates\components\_sidebar.html:84
+#: .\templates\components\_sidebar.html:94
 msgid "Sair"
 msgstr "Log out"
 
@@ -538,91 +613,105 @@ msgstr "Summary for <span class=\"text-slate-300\">%(month_label)s</span>"
 msgid "Atalhos"
 msgstr "Shortcuts"
 
-#: .\templates\dashboard.html:20 .\templates\dashboard.html:137
+#: .\templates\dashboard.html:20 .\templates\dashboard.html:138
 #: .\templates\transactions\transaction_form.html:4
 #: .\templates\transactions\transaction_form.html:10
 #: .\templates\transactions\transaction_list.html:16
 msgid "Nova transação"
 msgstr "New transaction"
 
-#: .\templates\dashboard.html:32
+#: .\templates\dashboard.html:21 .\templates\transfers\transfer_form.html:4
+#: .\templates\transfers\transfer_form.html:10
+#: .\templates\transfers\transfer_list.html:14
+msgid "Nova transferência"
+msgstr "New transfer"
+
+#: .\templates\dashboard.html:33
 msgid "Saldo total"
 msgstr "Total balance"
 
-#: .\templates\dashboard.html:43
+#: .\templates\dashboard.html:44
 msgid "Resultado do mês"
 msgstr "Month result"
 
-#: .\templates\dashboard.html:47 .\templates\dashboard.html:58
-#: .\templates\dashboard.html:71
+#: .\templates\dashboard.html:48 .\templates\dashboard.html:59
+#: .\templates\dashboard.html:72
 msgid "Valor oculto"
 msgstr "Hidden amount"
 
-#: .\templates\dashboard.html:54
+#: .\templates\dashboard.html:55
 msgid "Entradas do mês"
 msgstr "Month income"
 
-#: .\templates\dashboard.html:68
+#: .\templates\dashboard.html:69
 msgid "Saídas do mês"
 msgstr "Month expenses"
 
-#: .\templates\dashboard.html:87
+#: .\templates\dashboard.html:88
 msgid "Últimas transações"
 msgstr "Latest transactions"
 
-#: .\templates\dashboard.html:90
+#: .\templates\dashboard.html:91
 msgid "Ver todas as transações"
 msgstr "View all transactions"
 
-#: .\templates\dashboard.html:90
+#: .\templates\dashboard.html:91
 msgid "Ver todas"
 msgstr "View all"
 
-#: .\templates\dashboard.html:100
+#: .\templates\dashboard.html:101
 #: .\templates\transactions\transaction_confirm_delete.html:34
-#: .\templates\transactions\transaction_list.html:75 .\transactions\forms.py:76
+#: .\templates\transactions\transaction_list.html:77
+#: .\templates\transfers\transfer_confirm_delete.html:32
+#: .\templates\transfers\transfer_list.html:22 .\transactions\forms.py:82
+#: .\transfers\forms.py:63
 msgid "Data"
 msgstr "Date"
 
-#: .\templates\dashboard.html:101
-#: .\templates\transactions\transaction_list.html:76 .\transactions\forms.py:73
+#: .\templates\dashboard.html:102
+#: .\templates\transactions\transaction_list.html:78
+#: .\templates\transfers\transfer_list.html:24 .\transactions\forms.py:79
+#: .\transfers\forms.py:64
 msgid "Descrição"
 msgstr "Description"
 
-#: .\templates\dashboard.html:102
-#: .\templates\transactions\transaction_list.html:77 .\transactions\forms.py:78
+#: .\templates\dashboard.html:103
+#: .\templates\transactions\transaction_list.html:79 .\transactions\forms.py:84
 msgid "Categoria"
 msgstr "Category"
 
-#: .\templates\dashboard.html:103
+#: .\templates\dashboard.html:104
 #: .\templates\transactions\transaction_confirm_delete.html:23
-#: .\templates\transactions\transaction_list.html:79 .\transactions\forms.py:74
+#: .\templates\transactions\transaction_list.html:81
+#: .\templates\transfers\transfer_confirm_delete.html:23
+#: .\templates\transfers\transfer_list.html:25 .\transactions\forms.py:80
+#: .\transfers\forms.py:61
 msgid "Valor"
 msgstr "Amount"
 
-#: .\templates\dashboard.html:137
-#: .\templates\transactions\transaction_list.html:123
+#: .\templates\dashboard.html:138
+#: .\templates\transactions\transaction_list.html:125
 msgid "Você ainda não registrou nenhuma transação."
 msgstr "You have not recorded any transactions yet."
 
-#: .\templates\dashboard.html:139
+#: .\templates\dashboard.html:140
 msgid "Cadastre uma categoria para registrar sua primeira transação."
 msgstr "Add a category to record your first transaction."
 
-#: .\templates\dashboard.html:141
+#: .\templates\dashboard.html:142
 msgid ""
 "Cadastre uma conta e uma categoria para registrar sua primeira transação."
 msgstr "Add an account and a category to record your first transaction."
 
-#: .\templates\dashboard.html:150
+#: .\templates\dashboard.html:151
 msgid "Minhas contas"
 msgstr "My accounts"
 
-#: .\templates\dashboard.html:152
+#: .\templates\dashboard.html:153
 msgid "Gerenciar contas"
 msgstr "Manage accounts"
 
-#: .\templates\dashboard.html:152
+#: .\templates\dashboard.html:153
 msgid "Gerenciar"
 msgstr "Manage"
 
@@ -638,13 +727,17 @@ msgstr "Personal finance made simple"
 msgid ""
 "Suas finanças sob controle com o <span class=\"bg-gradient-to-r from-"
 "violet-400 to-cyan-400 bg-clip-text text-transparent\">Finanpy</span>"
-msgstr "Your finances under control with <span class=\"bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent\">Finanpy</span>"
+msgstr ""
+"Your finances under control with <span class=\"bg-gradient-to-r from-"
+"violet-400 to-cyan-400 bg-clip-text text-transparent\">Finanpy</span>"
 
 #: .\templates\home.html:22
 msgid ""
 "Cadastre suas contas, organize entradas e saídas por categoria e acompanhe o "
 "saldo do mês em um só lugar."
-msgstr "Add your accounts, organise income and expenses by category and follow the month balance in one place."
+msgstr ""
+"Add your accounts, organise income and expenses by category and follow the "
+"month balance in one place."
 
 #: .\templates\home.html:41
 msgid "Tudo o que você precisa para organizar o seu dinheiro"
@@ -654,19 +747,25 @@ msgstr "Everything you need to organise your money"
 msgid ""
 "Cadastre contas correntes, poupanças, carteiras e investimentos e veja o "
 "saldo de cada uma atualizado automaticamente."
-msgstr "Add current, savings, wallet and investment accounts and see each balance updated automatically."
+msgstr ""
+"Add current, savings, wallet and investment accounts and see each balance "
+"updated automatically."
 
 #: .\templates\home.html:68
 msgid ""
 "Organize seus gastos e ganhos com categorias próprias de entrada e de saída, "
 "do jeito que fizer sentido para você."
-msgstr "Organise your spending and earnings with your own income and expense categories, the way that makes sense to you."
+msgstr ""
+"Organise your spending and earnings with your own income and expense "
+"categories, the way that makes sense to you."
 
 #: .\templates\home.html:81
 msgid ""
 "Registre entradas e saídas, filtre por mês e por tipo e entenda para onde "
 "vai o seu dinheiro."
-msgstr "Record income and expenses, filter by month and type and see where your money goes."
+msgstr ""
+"Record income and expenses, filter by month and type and see where your "
+"money goes."
 
 #: .\templates\home.html:90
 msgid "Controle financeiro pessoal."
@@ -699,12 +798,16 @@ msgstr "Delete transaction"
 msgid ""
 "Tem certeza de que deseja excluir a transação <strong class=\"font-semibold "
 "text-slate-100\">%(description)s</strong>?"
-msgstr "Are you sure you want to delete the transaction <strong class=\"font-semibold text-slate-100\">%(description)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the transaction <strong class=\"font-"
+"semibold text-slate-100\">%(description)s</strong>?"
 
 #: .\templates\transactions\transaction_confirm_delete.html:40
 #, python-format
 msgid "O saldo da conta %(account)s será recalculado sem esta transação."
-msgstr "The balance of the account %(account)s will be recalculated without this transaction."
+msgstr ""
+"The balance of the account %(account)s will be recalculated without this "
+"transaction."
 
 #: .\templates\transactions\transaction_form.html:4
 #: .\templates\transactions\transaction_form.html:10
@@ -724,7 +827,8 @@ msgstr "Record income or an expense in one of your accounts."
 msgid ""
 "Para registrar uma transação, você precisa de pelo menos uma conta e uma "
 "categoria."
-msgstr "To record a transaction, you need at least one account and one category."
+msgstr ""
+"To record a transaction, you need at least one account and one category."
 
 #: .\templates\transactions\transaction_list.html:13
 msgid "Acompanhe e filtre suas entradas e saídas."
@@ -734,43 +838,106 @@ msgstr "Follow and filter your income and expenses."
 msgid "Filtrar transações"
 msgstr "Filter transactions"
 
-#: .\templates\transactions\transaction_list.html:22
+#: .\templates\transactions\transaction_list.html:23
 msgid "Mês"
 msgstr "Month"
 
-#: .\templates\transactions\transaction_list.html:28
+#: .\templates\transactions\transaction_list.html:30
 msgid "Todos"
 msgstr "All"
 
-#: .\templates\transactions\transaction_list.html:35
+#: .\templates\transactions\transaction_list.html:37
 msgid "Filtrar"
 msgstr "Filter"
 
-#: .\templates\transactions\transaction_list.html:36
+#: .\templates\transactions\transaction_list.html:38
 msgid "Limpar"
 msgstr "Clear"
 
-#: .\templates\transactions\transaction_list.html:78 .\transactions\forms.py:77
+#: .\templates\transactions\transaction_list.html:80 .\transactions\forms.py:83
 msgid "Conta"
 msgstr "Account"
 
-#: .\templates\transactions\transaction_list.html:80
+#: .\templates\transactions\transaction_list.html:82
+#: .\templates\transfers\transfer_list.html:26
 msgid "Ações"
 msgstr "Actions"
 
-#: .\templates\transactions\transaction_list.html:107
+#: .\templates\transactions\transaction_list.html:109
 #, python-format
 msgid "Editar transação %(description)s"
 msgstr "Edit transaction %(description)s"
 
-#: .\templates\transactions\transaction_list.html:108
+#: .\templates\transactions\transaction_list.html:110
 #, python-format
 msgid "Excluir transação %(description)s"
 msgstr "Delete transaction %(description)s"
 
-#: .\templates\transactions\transaction_list.html:121
+#: .\templates\transactions\transaction_list.html:123
 msgid "Nenhuma transação encontrada para os filtros selecionados."
 msgstr "No transactions found for the selected filters."
+
+#: .\templates\transfers\transfer_confirm_delete.html:5
+#: .\templates\transfers\transfer_confirm_delete.html:11
+msgid "Excluir transferência"
+msgstr "Delete transfer"
+
+#: .\templates\transfers\transfer_confirm_delete.html:19
+#, python-format
+msgid ""
+"Tem certeza de que deseja excluir a transferência de <strong class=\"font-"
+"semibold text-slate-100\">%(source)s</strong> para <strong class=\"font-"
+"semibold text-slate-100\">%(target)s</strong>?"
+msgstr "Are you sure you want to delete the transfer from <strong class=\"font-semibold text-slate-100\">%(source)s</strong> to <strong class=\"font-semibold text-slate-100\">%(target)s</strong>?"
+
+#: .\templates\transfers\transfer_confirm_delete.html:27
+#: .\templates\transfers\transfer_list.html:43
+msgid "recebido:"
+msgstr "received:"
+
+#: .\templates\transfers\transfer_confirm_delete.html:38
+#, python-format
+msgid ""
+"Os saldos das contas %(source)s e %(target)s serão recalculados sem esta "
+"transferência."
+msgstr "The balances of the accounts %(source)s and %(target)s will be recalculated without this transfer."
+
+#: .\templates\transfers\transfer_form.html:4
+#: .\templates\transfers\transfer_form.html:10
+msgid "Editar transferência"
+msgstr "Edit transfer"
+
+#: .\templates\transfers\transfer_form.html:11
+msgid ""
+"Mova dinheiro entre suas contas. Transferências não contam como entrada nem "
+"saída."
+msgstr "Move money between your accounts. Transfers are not counted as income or expenses."
+
+#: .\templates\transfers\transfer_form.html:23
+msgid "Para transferir, você precisa de pelo menos duas contas."
+msgstr "To make a transfer, you need at least two accounts."
+
+#: .\templates\transfers\transfer_list.html:11
+msgid "Movimentações entre suas contas. Não contam como entrada nem saída."
+msgstr "Money moved between your accounts. Transfers are not counted as income or expenses."
+
+#: .\templates\transfers\transfer_list.html:34
+msgid "para"
+msgstr "to"
+
+#: .\templates\transfers\transfer_list.html:48
+#, python-format
+msgid "Editar transferência de %(source)s para %(target)s"
+msgstr "Edit transfer from %(source)s to %(target)s"
+
+#: .\templates\transfers\transfer_list.html:49
+#, python-format
+msgid "Excluir transferência de %(source)s para %(target)s"
+msgstr "Delete transfer from %(source)s to %(target)s"
+
+#: .\templates\transfers\transfer_list.html:61
+msgid "Você ainda não fez nenhuma transferência."
+msgstr "You have not made any transfers yet."
 
 #: .\templates\users\login.html:18
 msgid "Bem-vindo de volta"
@@ -804,15 +971,15 @@ msgstr "Already have an account?"
 msgid "A categoria selecionada não corresponde ao tipo da transação."
 msgstr "The selected category does not match the transaction type."
 
-#: .\transactions\forms.py:52
+#: .\transactions\forms.py:58 .\transfers\forms.py:30
 msgid "Selecione uma conta"
 msgstr "Select an account"
 
-#: .\transactions\forms.py:53
+#: .\transactions\forms.py:59
 msgid "Selecione uma categoria"
 msgstr "Select a category"
 
-#: .\transactions\models.py:34
+#: .\transactions\models.py:34 .\transfers\models.py:52
 msgid "descrição"
 msgstr "description"
 
@@ -820,7 +987,7 @@ msgstr "description"
 msgid "valor"
 msgstr "amount"
 
-#: .\transactions\models.py:46
+#: .\transactions\models.py:46 .\transfers\models.py:53
 msgid "data"
 msgstr "date"
 
@@ -843,6 +1010,78 @@ msgstr "Transaction updated successfully."
 #: .\transactions\views.py:115
 msgid "Transação excluída com sucesso."
 msgstr "Transaction deleted successfully."
+
+#: .\transfers\forms.py:10
+msgid "Escolha uma conta de destino diferente da origem."
+msgstr "Choose a destination account other than the source."
+
+#: .\transfers\forms.py:12
+msgid ""
+"As contas têm moedas diferentes: informe o valor recebido na moeda da conta "
+"de destino."
+msgstr "The accounts have different currencies: enter the amount received in the destination account currency."
+
+#: .\transfers\forms.py:59
+msgid "De"
+msgstr "From"
+
+#: .\transfers\forms.py:60
+msgid "Para"
+msgstr "To"
+
+#: .\transfers\forms.py:62
+msgid "Valor recebido"
+msgstr "Amount received"
+
+#: .\transfers\forms.py:67
+msgid "Na moeda da conta de origem."
+msgstr "In the source account currency."
+
+#: .\transfers\forms.py:69
+msgid ""
+"Só para contas de moedas diferentes: o valor que chega na conta de destino, "
+"na moeda dela."
+msgstr "Only for accounts in different currencies: the amount that reaches the destination account, in its currency."
+
+#: .\transfers\forms.py:72
+msgid "Opcional. Ex.: reserva do aluguel."
+msgstr "Optional. E.g. rent savings."
+
+#: .\transfers\models.py:32
+msgid "conta de origem"
+msgstr "source account"
+
+#: .\transfers\models.py:38
+msgid "conta de destino"
+msgstr "destination account"
+
+#: .\transfers\models.py:41
+msgid "valor enviado"
+msgstr "amount sent"
+
+#: .\transfers\models.py:47
+msgid "valor recebido"
+msgstr "amount received"
+
+#: .\transfers\models.py:59
+msgid "transferência"
+msgstr "transfer"
+
+#: .\transfers\models.py:60
+msgid "transferências"
+msgstr "transfers"
+
+#: .\transfers\views.py:35
+msgid "Transferência realizada com sucesso."
+msgstr "Transfer made successfully."
+
+#: .\transfers\views.py:62
+msgid "Transferência atualizada com sucesso."
+msgstr "Transfer updated successfully."
+
+#: .\transfers\views.py:73
+msgid "Transferência excluída com sucesso."
+msgstr "Transfer deleted successfully."
 
 #: .\users\apps.py:7
 msgid "Usuários"

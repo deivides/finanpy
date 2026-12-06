@@ -24,6 +24,7 @@
         {% include 'components/_form_field.html' with field=form.currency %}
       </div>
       {% include 'components/_form_field.html' with field=form.initial_balance %}
+      {% include 'components/_form_field.html' with field=form.is_main %}
       {# Só existe ao editar uma conta com transações: trocar a moeda não converte os valores. #}
       {% if form.confirm_currency_change %}
         {% include 'components/_form_field.html' with field=form.confirm_currency_change %}

@@ -18,6 +18,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <nav class="flex flex-wrap gap-3" aria-label="{% translate 'Atalhos' %}">
           <a href="{{ transaction_create_url }}" class="btn-primary">{% translate 'Nova transação' %}</a>
+          <a href="{% url 'transfer_create' %}" class="btn-secondary">{% translate 'Nova transferência' %}</a>
           <a href="{{ account_create_url }}" class="btn-secondary">{% translate 'Nova conta' %}</a>
           <a href="{{ category_create_url }}" class="btn-secondary">{% translate 'Nova categoria' %}</a>
         </nav>
@@ -158,7 +159,12 @@
           {% for account in accounts %}
             <li class="flex items-center justify-between gap-3 py-3">
               <div class="min-w-0">
-                <p class="wrap-anywhere font-medium text-slate-100">{{ account.name }}</p>
+                <div class="flex items-center gap-2">
+                  <p class="min-w-0 wrap-anywhere font-medium text-slate-100">{{ account.name }}</p>
+                  {% if account.is_main %}
+                    <span class="badge-main">{% translate 'Principal' %}</span>
+                  {% endif %}
+                </div>
                 <p class="wrap-anywhere text-xs text-slate-400">{{ account.get_account_type_display }}{% if account.bank_name %} · {{ account.bank_name }}{% endif %}</p>
               </div>
               {% if hide_balances %}

@@ -59,7 +59,7 @@ Component classes, defined with `@apply` only once, in the `<style type="text/ta
 | Buttons | `btn`, `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger` |
 | Forms | `form-label`, `form-input`, `form-error`, `form-help` |
 | Cards | `card` |
-| Badges | `badge`, `badge-income`, `badge-expense`, `badge-neutral` |
+| Badges | `badge`, `badge-income`, `badge-expense`, `badge-neutral`, `badge-main` |
 | Tables | `table` |
 | Menu | `nav-link`, `nav-link-active` |
 
@@ -67,7 +67,7 @@ Component classes, defined with `@apply` only once, in the `<style type="text/ta
 
 The full definition of each class is in the PRD, section 9.4.
 
-- **Badges**: `badge-income`/`badge-expense` for income/expense categories and types; `badge-neutral` (`bg-slate-800 text-slate-300 ring-1 ring-slate-700`) for labels with no income/expense meaning, such as the account type on the account list. Don't hand-build badges from loose utilities.
+- **Badges**: `badge-income`/`badge-expense` for income/expense categories and types; `badge-neutral` (`bg-slate-800 text-slate-300 ring-1 ring-slate-700`) for labels with no income/expense meaning, such as the account type on the account list. Don't hand-build badges from loose utilities. `badge-main` (`shrink-0 whitespace-nowrap bg-violet-500/10 text-violet-300 ring-1 ring-violet-500/30`) marks only the main account ("Principal"), right after the account name (in a `flex items-center gap-2` row, the name with `min-w-0 wrap-anywhere`) on the account list and the dashboard; it never wraps or shrinks. Transfer amounts are neutral (`text-slate-100`, no sign): a transfer is neither income nor expense; between currencies the list shows the amount sent and, below it, `→` the amount received.
 - **Invalid fields**: Django renders fields that have errors with `aria-invalid="true"` (and `aria-describedby` pointing to `<auto_id>_error`). `form-input` then gets a rose border and a rose focus ring: `aria-[invalid=true]:border-rose-500 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/30`.
 - **Favicon**: an inline SVG data URI in the `<head>` of `base.html` (`<`, `>`, `#` and spaces URL-encoded). It is a rounded square with the main gradient (`violet-600` → `indigo-600` → `cyan-700`) and a white "F" drawn as a `path`, so it does not depend on a font. There is no static file and no new dependency.
 

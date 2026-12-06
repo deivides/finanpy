@@ -64,20 +64,33 @@ class Account(models.Model):
         decimal_places=2,
         default=Decimal('0'),
     )
+    # The default account for expenses and the source of transfers. Each
+    # user has at most one (constraint below); the first account created
+    # becomes the main one (see AccountForm).
+    is_main = models.BooleanField(_('conta principal'), default=False)
     created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
     updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 
     class Meta:
-        ordering = ['name']
+        ordering = ['-is_main', 'name']
         verbose_name = _('conta')
         verbose_name_plural = _('contas')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user'],
+                condition=models.Q(is_main=True),
+                name='unique_main_account_per_user',
+            ),
+        ]
 
     def __str__(self):
         return self.name
 
     @property
     def balance(self):
-        """Current balance: initial balance + income - expenses."""
+        """Current balance: initial balance + income - expenses
+        - transfers sent + transfers received.
+        """
         money = DecimalField(max_digits=12, decimal_places=2)
         zero = Value(Decimal('0'), output_field=money)
         totals = self.transactions.aggregate(
@@ -98,7 +111,30 @@ class Account(models.Model):
                 output_field=money,
             ),
         )
-        balance = self.initial_balance + totals['income'] - totals['expense']
+        # A transfer leaves the source account with `amount` and reaches
+        # the destination with `received_amount` (they differ only between
+        # currencies). Transfers are never income or expenses.
+        sent = self.transfers_out.aggregate(
+            total=Coalesce(Sum('amount'), zero, output_field=money)
+        )['total']
+        received = self.transfers_in.aggregate(
+            total=Coalesce(Sum('received_amount'), zero, output_field=money)
+        )['total']
+        balance = (
+            self.initial_balance
+            + totals['income']
+            - totals['expense']
+            - sent
+            + received
+        )
         # SQLite returns the sums with extra decimal places
         # (Decimal('2.67000000000')); keep the field's 2 places.
         return balance.quantize(CENT, rounding=ROUND_HALF_UP)
+
+    def has_movements(self):
+        """True if any transaction or transfer uses this account."""
+        return (
+            self.transactions.exists()
+            or self.transfers_out.exists()
+            or self.transfers_in.exists()
+        )

@@ -7,7 +7,7 @@
 
 ## 1. Visão geral
 
-O **Finanpy** é uma aplicação web de gestão de finanças pessoais, construída em **Python + Django full stack**, com frontend renderizado pelo **Django Template Language (DTL)** e estilizado com **TailwindCSS**. O usuário cadastra suas contas bancárias, organiza categorias de lançamentos e registra transações de entrada e saída, acompanhando tudo em um dashboard consolidado.
+O **Finanpy** é uma aplicação web de gestão de finanças pessoais, construída em **Python + Django full stack**, com frontend renderizado pelo **Django Template Language (DTL)** e estilizado com **TailwindCSS**. O usuário cadastra suas contas bancárias, organiza categorias de lançamentos, registra transações de entrada e saída e transfere dinheiro entre as próprias contas, acompanhando tudo em um dashboard consolidado.
 
 O projeto segue a premissa de **simplicidade e ausência de over engineering**: recursos nativos do Django, Class Based Views, banco SQLite padrão e nenhuma funcionalidade além do escopo descrito neste documento.
 
@@ -33,7 +33,8 @@ O projeto segue a premissa de **simplicidade e ausência de over engineering**: 
 4. **Contas bancárias** — cadastro e acompanhamento de saldo das contas.
 5. **Categorias** — classificação de transações em categorias de entrada ou saída.
 6. **Transações** — registro de entradas e saídas vinculadas a uma conta e uma categoria.
-7. **Dashboard** — visão consolidada após o login.
+7. **Transferências** — movimentação de dinheiro entre as contas do próprio usuário (ex.: da conta principal para a reserva do aluguel ou para a poupança).
+8. **Dashboard** — visão consolidada após o login.
 
 ---
 
@@ -107,12 +108,22 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 |---|---|
 | RF13 | O usuário deve poder cadastrar contas bancárias com nome, banco, tipo e saldo inicial. |
 | RF14 | O usuário deve poder listar, editar e excluir suas contas. |
-| RF15 | O saldo atual de cada conta deve ser calculado como: saldo inicial + entradas − saídas. |
+| RF15 | O saldo atual de cada conta deve ser calculado como: saldo inicial + entradas − saídas − transferências enviadas + transferências recebidas (RF51). |
 | RF16 | Tipos de conta: Conta corrente, Poupança, Carteira, Investimento. |
 | RF34 | Cada conta tem uma moeda (código ISO 4217), escolhida no cadastro: Real brasileiro (BRL, padrão), Euro (EUR), Dólar americano (USD) ou Libra esterlina (GBP). O saldo inicial, o saldo atual e todas as transações da conta estão nessa moeda; a transação não tem moeda própria. |
 | RF35 | Todo valor é exibido com o símbolo da moeda da sua conta (`R$`, `€`, `US$`, `£`) e no formato numérico pt-BR (`€ 1.234,56`). |
 | RF36 | Totais nunca somam valores de moedas diferentes: o dashboard (saldo total, entradas, saídas e resultado do mês) e os totais filtrados da listagem de transações exibem uma linha por moeda das contas do usuário, sem conversão de câmbio. Sem contas, aparece uma linha em BRL zerada. |
-| RF37 | A moeda de uma conta pode ser trocada. Se a conta já tiver transações, a troca exige marcar a confirmação "Confirmo a troca de moeda": os valores não são convertidos, apenas passam a ser lidos na nova moeda (uso: corrigir uma conta cadastrada com a moeda errada). |
+| RF37 | A moeda de uma conta pode ser trocada. Se a conta já tiver transações ou transferências, a troca exige marcar a confirmação "Confirmo a troca de moeda": os valores não são convertidos, apenas passam a ser lidos na nova moeda (uso: corrigir uma conta cadastrada com a moeda errada). |
+
+**Conta principal.** Inspirada nos apps de banco que separam o dinheiro em subcontas (ex.: Principal / Savings / Rent): a renda cai na conta principal, o usuário distribui parte dela para as outras contas e paga o dia a dia pela principal. Gastar de outra conta é possível, mas precisa ser escolhido explicitamente.
+
+| ID | Requisito |
+|---|---|
+| RF44 | Cada usuário tem **exatamente uma** conta principal enquanto tiver contas (`Account.is_main`, garantido por constraint única condicional). A primeira conta cadastrada é a principal, e o campo vem marcado e bloqueado. |
+| RF45 | Para trocar a conta principal, o usuário marca "Conta principal" em outra conta; a anterior deixa de ser principal na mesma operação. A conta principal não pode ser desmarcada diretamente (o campo fica bloqueado nela). |
+| RF46 | A conta principal vem pré-selecionada como conta de uma nova transação e como conta de origem de uma nova transferência. Para gastar ou transferir de outra conta, o usuário escolhe essa conta no formulário. |
+| RF47 | A conta principal não pode ser excluída enquanto o usuário tiver outras contas: a tela de exclusão explica que é preciso marcar outra conta como principal antes. Sendo a única conta, pode ser excluída normalmente. |
+| RF48 | A conta principal aparece primeiro e com o badge "Principal" (`badge-main`) na listagem de contas e no dashboard. |
 
 ### 6.5 Categorias (app `categories`)
 
@@ -133,6 +144,16 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF24 | A listagem deve permitir filtro simples por mês/ano e por tipo (Entrada/Saída). |
 | RF25 | Nos formulários, só devem aparecer contas e categorias do próprio usuário. |
 
+### 6.6.1 Transferências (app `transfers`)
+
+| ID | Requisito |
+|---|---|
+| RF49 | O usuário deve poder transferir dinheiro entre duas contas suas, informando conta de origem ("De"), conta de destino ("Para"), valor, data e descrição opcional. A origem vem preenchida com a conta principal (RF46). |
+| RF50 | Origem e destino devem ser contas diferentes e do próprio usuário; o valor deve ser maior que zero. Entre contas da mesma moeda, o destino recebe exatamente o valor enviado. Entre moedas diferentes, o usuário informa também o "Valor recebido", na moeda da conta de destino (sem cotação automática). |
+| RF51 | A transferência reduz o saldo da origem pelo valor enviado e aumenta o do destino pelo valor recebido. Ela **não** é entrada nem saída: não entra nos totais do mês do dashboard nem nos totais da listagem de transações, e não tem categoria. |
+| RF52 | O usuário deve poder listar (data decrescente, paginado, 20 por página), editar e excluir suas transferências, com mensagens de sucesso e página de confirmação de exclusão. Valores em cor neutra (nem emerald nem rose); entre moedas, mostra o valor enviado e o recebido. |
+| RF53 | Uma conta com transferências não pode ser excluída (`RESTRICT`): excluir a conta apagaria a transferência e mudaria em silêncio o saldo da outra conta. O usuário exclui as transferências antes. Na listagem de contas, cada conta tem a ação "Transferir", que abre o formulário com ela como origem. |
+
 ### 6.7 Dashboard
 
 | ID | Requisito |
@@ -141,7 +162,7 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF27 | Exibir o total de entradas e o total de saídas do mês corrente, por moeda (RF36). |
 | RF28 | Exibir o saldo de cada conta. |
 | RF29 | Exibir as 5 últimas transações. |
-| RF30 | Exibir atalhos para "Nova transação", "Nova conta" e "Nova categoria". |
+| RF30 | Exibir atalhos para "Nova transação", "Nova transferência", "Nova conta" e "Nova categoria". |
 
 ### 6.8 Feedback ao usuário
 
@@ -289,6 +310,11 @@ finanpy
 │   ├── models.py
 │   ├── urls.py
 │   └── views.py
+├── transfers           # transferências entre contas do usuário
+│   ├── forms.py
+│   ├── models.py
+│   ├── urls.py
+│   └── views.py
 ├── users               # usuário customizado (login por e-mail)
 │   ├── forms.py
 │   ├── managers.py
@@ -311,7 +337,8 @@ finanpy
 │   ├── profiles/ ...
 │   ├── accounts/ ...
 │   ├── categories/ ...
-│   └── transactions/ ...
+│   ├── transactions/ ...
+│   └── transfers/ ...
 ├── locale
 │   └── en_GB
 │       └── LC_MESSAGES
@@ -340,6 +367,7 @@ finanpy
 | `/accounts/<pk>/delete/` | `AccountDeleteView` | `account_delete` |
 | `/categories/` ... | mesmo padrão CRUD | `category_*` |
 | `/transactions/` ... | mesmo padrão CRUD | `transaction_*` |
+| `/transfers/` ... | mesmo padrão CRUD (`/transfers/new/?from_account=<pk>` pré-seleciona a origem) | `transfer_*` |
 
 ### 8.4 Estrutura de dados (schemas)
 
@@ -351,6 +379,9 @@ erDiagram
     USER ||--o{ TRANSACTION : possui
     ACCOUNT ||--o{ TRANSACTION : registra
     CATEGORY ||--o{ TRANSACTION : classifica
+    USER ||--o{ TRANSFER : possui
+    ACCOUNT ||--o{ TRANSFER : "envia (from_account)"
+    ACCOUNT ||--o{ TRANSFER : "recebe (to_account)"
 
     USER {
         int id PK
@@ -387,6 +418,7 @@ erDiagram
         string account_type "checking | savings | wallet | investment"
         string currency "BRL | EUR | USD | GBP (ISO 4217), padrão BRL"
         decimal initial_balance "max_digits=12, decimal_places=2"
+        boolean is_main "padrão False; uma por usuário"
         datetime created_at
         datetime updated_at
     }
@@ -412,15 +444,30 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+
+    TRANSFER {
+        int id PK
+        int user_id FK
+        int from_account_id FK "on_delete=RESTRICT"
+        int to_account_id FK "on_delete=RESTRICT, diferente da origem"
+        decimal amount "valor enviado, moeda da origem, > 0"
+        decimal received_amount "valor recebido, moeda do destino, > 0"
+        string description "opcional"
+        date date
+        datetime created_at
+        datetime updated_at
+    }
 ```
 
 **Regras de dados:**
 
 - `User.email` é único e é o `USERNAME_FIELD`; o campo `username` é removido (`username = None`) com manager customizado em `users/managers.py`.
 - `Category` possui `unique_together` (`user`, `name`, `category_type`).
-- `Account.balance` é uma **propriedade calculada** (`initial_balance + soma(entradas) − soma(saídas)`), sem campo persistido e sem signals.
+- `Account.balance` é uma **propriedade calculada** (`initial_balance + soma(entradas) − soma(saídas) − soma(transferências enviadas.amount) + soma(transferências recebidas.received_amount)`), sem campo persistido e sem signals.
+- `Account.is_main`: no máximo uma por usuário (`UniqueConstraint(fields=['user'], condition=Q(is_main=True))`); a ordenação padrão das contas é `['-is_main', 'name']`. A migração marca a conta mais antiga de cada usuário como principal.
+- `Transfer` tem `CheckConstraint` `from_account != to_account`. `received_amount` é igual a `amount` quando as moedas são iguais (preenchido pelo formulário). Transferências não têm categoria nem tipo e nunca entram nos totais de entradas/saídas.
 - `Transaction.amount` é sempre positivo; o sinal é dado por `transaction_type`.
-- Exclusão de conta exclui suas transações (`CASCADE`); exclusão de categoria com transações é bloqueada (`RESTRICT`; ao contrário de `PROTECT`, permite excluir o usuário junto com todos os seus dados).
+- Exclusão de conta exclui suas transações (`CASCADE`); exclusão de categoria com transações é bloqueada (`RESTRICT`; ao contrário de `PROTECT`, permite excluir o usuário junto com todos os seus dados). Pelo mesmo motivo, as duas contas de uma transferência usam `RESTRICT`: uma conta com transferências não pode ser excluída, mas o usuário pode.
 
 ---
 
@@ -517,6 +564,8 @@ No Tailwind v4, `@apply` só aceita utilitários registrados. Por isso, as class
     .badge-expense { @apply badge bg-rose-500/10 text-rose-400 ring-1 ring-rose-500/30; }
     /* Neutro: rótulos que não são entrada nem saída (ex.: tipo de conta). */
     .badge-neutral { @apply badge bg-slate-800 text-slate-300 ring-1 ring-slate-700; }
+    /* Conta principal: cor da marca, sem semântica de entrada/saída. */
+    .badge-main { @apply badge shrink-0 whitespace-nowrap bg-violet-500/10 text-violet-300 ring-1 ring-violet-500/30; }
 
     /* Tabelas */
     .table { @apply w-full text-left text-sm; }
@@ -530,7 +579,7 @@ No Tailwind v4, `@apply` só aceita utilitários registrados. Por isso, as class
 </style>
 ```
 
-- **Badges**: `badge-income` e `badge-expense` para categorias/tipos de transação; `badge-neutral` para rótulos sem semântica de entrada/saída (por exemplo, o tipo de conta na listagem de contas). Não monte badges com utilitários soltos.
+- **Badges**: `badge-income` e `badge-expense` para categorias/tipos de transação; `badge-neutral` para rótulos sem semântica de entrada/saída (por exemplo, o tipo de conta na listagem de contas); `badge-main` (violeta) só para marcar a conta principal. Não monte badges com utilitários soltos. Valores de transferências usam cor neutra (`text-slate-100`): não são entrada nem saída.
 - **Campo inválido**: o `form-input` fica com borda e anel de foco `rose` quando o widget tem `aria-invalid="true"`, que o próprio Django adiciona aos campos com erro. O Tailwind v4 não tem a variante `aria-invalid` embutida (só `aria-busy`, `aria-checked`, `aria-disabled`, `aria-expanded`, `aria-hidden`, `aria-pressed`, `aria-readonly`, `aria-required` e `aria-selected`), por isso usa-se a forma arbitrária `aria-[invalid=true]:`. O foco do campo inválido também fica `rose` (`aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/30`), com especificidade maior que o foco violeta padrão.
 - **Favicon**: definido no `<head>` do `base.html` como SVG inline em data URI (`<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,...">`, com `<`, `>`, `#` e espaços codificados): quadrado arredondado com o gradiente principal (`violet-600` → `indigo-600` → `cyan-700`) e um "F" branco desenhado como `path` (não depende de fonte). Sem arquivo estático nem dependência nova.
 
@@ -654,6 +703,21 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 - [ ] Ao trocar a moeda de uma conta com transações, preciso confirmar, e vejo o aviso de que os valores não são convertidos.
 - [ ] Com os saldos ocultos, cada valor mascarado mantém o símbolo da sua moeda (`€ ••••••`).
 
+**US18** — Como usuário com várias contas, quero ter uma conta principal para o dia a dia.
+- [X] A primeira conta que cadastro é a principal; só existe uma principal por vez.
+- [X] Marco outra conta como principal na edição e ela substitui a anterior.
+- [X] A conta principal aparece primeiro, com o badge "Principal", na listagem de contas e no dashboard.
+- [X] Nova transação e nova transferência já vêm com a conta principal selecionada; para usar outra conta, escolho no formulário.
+- [X] Não consigo excluir a conta principal enquanto tiver outras contas; vejo o que fazer antes.
+
+**US19** — Como usuário, quero transferir dinheiro entre minhas contas (ex.: da principal para Rent e Savings).
+- [X] Informo origem, destino, valor, data e, opcionalmente, uma descrição.
+- [X] Só vejo minhas contas; origem e destino precisam ser diferentes.
+- [X] Entre contas de moedas diferentes, informo também o valor recebido.
+- [X] O saldo da origem diminui e o do destino aumenta; entradas e saídas do mês não mudam.
+- [X] Listo, edito e excluo minhas transferências; a exclusão exige confirmação.
+- [X] Uma conta com transferências não pode ser excluída enquanto elas existirem.
+
 ### Épico 4 — Categorias
 
 **US08** — Como usuário, quero criar categorias de entrada e saída.
@@ -742,15 +806,17 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado: `focus-vi
 | R13 | Texto sem marcação de tradução aparece em português no modo inglês | Médio | Marcar todo texto novo com `gettext` / `{% translate %}`; rodar `makemessages` a cada mudança de texto; testes que renderizam as telas principais em `en-gb` e conferem textos-chave. |
 | R14 | Fuso horário errado muda o "mês corrente" e esconde transações dos totais do mês | Médio | Fuso salvo no perfil e ativado em toda requisição (RF41); padrão `America/Sao_Paulo`; testes na virada do mês em fusos diferentes. |
 | R15 | Gettext indisponível no Windows impede compilar traduções | Baixo | `.mo` versionado (RNF19): o sistema roda sem gettext; só quem atualiza traduções precisa instalá-lo. |
+| R16 | Transferência contada como renda ou gasto infla os totais do mês | Médio | Model próprio (`Transfer`), separado de `Transaction`; totais do mês só leem `Transaction` (RF51). |
+| R17 | Excluir uma conta muda em silêncio o saldo de outra | Médio | `RESTRICT` nas duas contas da transferência (RF53); a conta principal só é excluída quando é a única (RF47). |
 
 ### 12.1 Backlog futuro — multimoeda e idioma
 
-A moeda por conta (RF34–RF37) é a etapa 1 de um plano maior. A etapa 2 já está detalhada neste PRD; as etapas 3 e 4 **não fazem parte do escopo atual** e só entram após serem detalhadas aqui:
+A moeda por conta (RF34–RF37) é a etapa 1 de um plano maior. As etapas 2 e 3 já estão detalhadas neste PRD; a etapa 4 **não faz parte do escopo atual** e só entra após serem detalhadas aqui:
 
 | Etapa | Entrega |
 |---|---|
 | 2 | **Detalhada:** idioma da interface e fuso horário no perfil (RF38–RF43, RNF19, US16–US17; Sprint 12 no `TASKS.md`). Decisão: o português continua sendo o idioma de origem dos textos, e o inglês é uma tradução. |
-| 3 | Transferências entre contas, inclusive entre moedas (valor enviado e valor recebido), sem contar como entrada ou saída. |
+| 3 | **Detalhada:** conta principal e transferências entre contas, inclusive entre moedas (valor enviado e valor recebido), sem contar como entrada ou saída (RF44–RF48, US18–US19; Sprint 13 no `TASKS.md`). |
 | 4 | Moeda principal no perfil, cotações de câmbio por data e consolidado convertido ("≈ € 3.190,45"), sempre como informação secundária. |
 
 ---

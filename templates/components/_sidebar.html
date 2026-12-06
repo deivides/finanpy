@@ -7,10 +7,12 @@
   - Grupo de rotas:  {% if current|slice:':12' == 'transaction_' %}  (transaction_list, transaction_create, transaction_update, transaction_delete)
                      {% if current|slice:':8' == 'account_' %}  (account_list, account_create, account_update, account_delete)
                      {% if current|slice:':9' == 'category_' %}  (category_list, category_create, category_update, category_delete)
+                     {% if current|slice:':9' == 'transfer_' %}  (transfer_list, transfer_create, transfer_update, transfer_delete)
   As URLs usam "{% url ... as var %}" para não quebrar enquanto a rota ainda não existe.
 {% endcomment %}
 {% url 'dashboard' as dashboard_url %}
 {% url 'transaction_list' as transaction_list_url %}
+{% url 'transfer_list' as transfer_list_url %}
 {% url 'account_list' as account_list_url %}
 {% url 'category_list' as category_list_url %}
 {% url 'profile' as profile_url %}
@@ -41,6 +43,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
           </svg>
           {% translate 'Transações' %}
+        </a>
+      </li>
+      <li>
+        <a href="{{ transfer_list_url }}" class="{% if current|slice:':9' == 'transfer_' %}nav-link-active{% else %}nav-link{% endif %}"{% if current|slice:':9' == 'transfer_' %} aria-current="page"{% endif %}>
+          <svg class="size-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+          {% translate 'Transferências' %}
         </a>
       </li>
       <li>

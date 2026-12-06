@@ -1,0 +1,64 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+{% load money %}
+
+{% block title %}{% translate 'Transferências' %} | Finanpy{% endblock %}
+
+{% block content %}
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div class="min-w-0">
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Transferências' %}</h1>
+      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Movimentações entre suas contas. Não contam como entrada nem saída.' %}</p>
+    </div>
+    {# Único btn-primary da tela, sempre visível; o estado vazio não repete a ação. #}
+    <a href="{% url 'transfer_create' %}" class="btn-primary shrink-0 self-start sm:self-auto">{% translate 'Nova transferência' %}</a>
+  </div>
+
+  {% if transfers %}
+    <div class="card relative overflow-x-auto p-0 md:p-0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col" class="hidden md:table-cell">{% translate 'Data' %}</th>
+            <th scope="col" class="pl-4 pr-2 sm:px-4">{% translate 'Contas' %}</th>
+            <th scope="col" class="hidden xl:table-cell">{% translate 'Descrição' %}</th>
+            <th scope="col" class="px-2 text-right sm:px-4">{% translate 'Valor' %}</th>
+            <th scope="col" class="pl-2 pr-4 text-right sm:px-4">{% translate 'Ações' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for transfer in transfers %}
+            <tr>
+              <td class="hidden whitespace-nowrap tabular-nums md:table-cell">{{ transfer.date|date:"SHORT_DATE_FORMAT" }}</td>
+              <td class="min-w-24 pl-4 pr-2 sm:min-w-40 sm:px-4">
+                <span class="wrap-anywhere font-medium text-slate-100">{{ transfer.from_account.name }} <span aria-hidden="true">→</span><span class="sr-only">{% translate 'para' %}</span> {{ transfer.to_account.name }}</span>
+                {# Colunas ocultas viram uma linha aqui: a data abaixo de md; a descrição abaixo de xl. #}
+                <span class="mt-0.5 block wrap-anywhere text-xs text-slate-400 xl:hidden"><span class="tabular-nums md:hidden">{{ transfer.date|date:"SHORT_DATE_FORMAT" }}{% if transfer.description %} · {% endif %}</span>{{ transfer.description }}</span>
+              </td>
+              <td class="hidden min-w-28 wrap-anywhere xl:table-cell">{{ transfer.description|default:'—' }}</td>
+              {# Neutro: transferência não é entrada (emerald) nem saída (rose). #}
+              <td class="whitespace-nowrap px-2 text-right font-semibold tabular-nums text-slate-100 sm:px-4">
+                {{ transfer.amount|money:transfer.from_account.currency }}
+                {% if transfer.is_cross_currency %}
+                  <span class="block text-xs font-normal text-slate-400"><span aria-hidden="true">→</span><span class="sr-only">{% translate 'recebido:' %}</span> {{ transfer.received_amount|money:transfer.to_account.currency }}</span>
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap pl-2 pr-4 text-right sm:px-4">
+                <div class="flex flex-col items-end gap-1 sm:flex-row sm:justify-end sm:gap-2">
+                  <a href="{% url 'transfer_update' transfer.pk %}" class="btn-ghost px-2.5 py-1.5 text-xs sm:px-4 sm:py-2.5 sm:text-sm" aria-label="{% blocktranslate with source=transfer.from_account.name target=transfer.to_account.name %}Editar transferência de {{ source }} para {{ target }}{% endblocktranslate %}">{% translate 'Editar' %}</a>
+                  <a href="{% url 'transfer_delete' transfer.pk %}" class="btn-danger px-2.5 py-1.5 text-xs sm:px-4 sm:py-2.5 sm:text-sm" aria-label="{% blocktranslate with source=transfer.from_account.name target=transfer.to_account.name %}Excluir transferência de {{ source }} para {{ target }}{% endblocktranslate %}">{% translate 'Excluir' %}</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'components/_pagination.html' %}
+  {% else %}
+    <div class="card">
+      {% include 'components/_empty_state.html' with text=_('Você ainda não fez nenhuma transferência.') %}
+    </div>
+  {% endif %}
+{% endblock %}

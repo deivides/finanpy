@@ -49,6 +49,12 @@ class TransactionForm(StyledFormMixin, forms.ModelForm):
             categories = Category.objects.filter(user=user)
         self.fields['account'].queryset = accounts
         self.fields['category'].queryset = categories
+        # A new transaction uses the main account unless the user picks
+        # another one (PRD RF46).
+        if not self.instance.pk and 'account' not in self.initial:
+            main = accounts.filter(is_main=True).first()
+            if main is not None:
+                self.initial['account'] = main.pk
         self.fields['account'].empty_label = _('Selecione uma conta')
         self.fields['category'].empty_label = _('Selecione uma categoria')
         self.fields['amount'].widget.attrs.update(

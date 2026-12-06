@@ -1,0 +1,47 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+{% load money %}
+
+{% block title %}{% translate 'Excluir transferência' %} | Finanpy{% endblock %}
+
+{% block content %}
+  {% url 'transfer_list' as transfer_list_url %}
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div class="min-w-0">
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{% translate 'Excluir transferência' %}</h1>
+      <p class="mt-1 text-sm md:text-base text-slate-400">{% translate 'Esta ação não pode ser desfeita.' %}</p>
+    </div>
+  </div>
+
+  <div class="card max-w-xl">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      <p class="break-words text-sm md:text-base text-slate-300">{% blocktranslate with source=object.from_account.name target=object.to_account.name %}Tem certeza de que deseja excluir a transferência de <strong class="font-semibold text-slate-100">{{ source }}</strong> para <strong class="font-semibold text-slate-100">{{ target }}</strong>?{% endblocktranslate %}</p>
+
+      <dl class="grid grid-cols-2 gap-4 rounded-xl border border-slate-800 bg-slate-800/40 p-4">
+        <div>
+          <dt class="text-xs text-slate-400">{% translate 'Valor' %}</dt>
+          <dd class="mt-0.5 font-semibold tabular-nums text-slate-100">
+            {{ object.amount|money:object.from_account.currency }}
+            {% if object.is_cross_currency %}
+              <span class="block text-xs font-normal text-slate-400"><span aria-hidden="true">→</span><span class="sr-only">{% translate 'recebido:' %}</span> {{ object.received_amount|money:object.to_account.currency }}</span>
+            {% endif %}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-400">{% translate 'Data' %}</dt>
+          <dd class="mt-0.5 font-semibold tabular-nums text-slate-100">{{ object.date|date:"SHORT_DATE_FORMAT" }}</dd>
+        </div>
+      </dl>
+
+      <div class="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-300 ring-1 ring-amber-500/30" role="note">
+        {% blocktranslate with source=object.from_account.name target=object.to_account.name %}Os saldos das contas {{ source }} e {{ target }} serão recalculados sem esta transferência.{% endblocktranslate %}
+      </div>
+
+      <div class="flex justify-end gap-3">
+        <a href="{{ transfer_list_url }}" class="btn-secondary">{% translate 'Cancelar' %}</a>
+        <button type="submit" class="btn-danger">{% translate 'Excluir' %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
