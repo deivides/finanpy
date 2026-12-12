@@ -14,6 +14,8 @@ class UserPreferencesMiddleware:
     defines "today" and the current month (`timezone.localdate()`).
     The theme goes to `request.theme`, which base.html writes as
     `<html data-theme>`; visitors and users without a profile get SYSTEM.
+    `request.onboarding_active` tells base_app.html whether to show the
+    first-access tutorial (PRD RF56), without another query.
     """
 
     def __init__(self, get_response):
@@ -22,14 +24,18 @@ class UserPreferencesMiddleware:
     def __call__(self, request):
         profile = None
         request.theme = Theme.SYSTEM
+        request.onboarding_active = False
         if request.user.is_authenticated:
             profile = (
                 Profile.objects.filter(user=request.user)
-                .only('language', 'timezone', 'theme')
+                .only(
+                    'language', 'timezone', 'theme', 'onboarding_completed',
+                )
                 .first()
             )
         if profile is not None:
             request.theme = profile.theme
+            request.onboarding_active = not profile.onboarding_completed
             translation.activate(profile.language)
             request.LANGUAGE_CODE = translation.get_language()
             try:

@@ -11,7 +11,7 @@
       <p class="page-subtitle">{% translate 'Organize suas transações em categorias de entrada e saída.' %}</p>
     </div>
     {# Único btn-primary da tela: os estados vazios das colunas não têm botão. #}
-    <a href="{{ category_create_url }}" class="btn-primary shrink-0 self-start sm:self-auto">{% translate 'Nova categoria' %}</a>
+    <a href="{{ category_create_url }}" class="btn-primary shrink-0 self-start sm:self-auto" data-tour="category-create">{% translate 'Nova categoria' %}</a>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">

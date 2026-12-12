@@ -103,6 +103,9 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF43 | Todo texto da interface é traduzido: menus, títulos, botões, rótulos e ajudas de formulário, mensagens de sucesso, erros de validação, estados vazios, nomes de tipos de conta, categoria e transação e nomes de moedas. Os dados digitados pelo usuário (nomes de contas e categorias, descrições, banco) nunca são traduzidos. |
 | RF54 | O usuário deve poder escolher o tema da interface no perfil (`Profile.theme`): "Sistema" (padrão, segue o modo claro/escuro do dispositivo via `prefers-color-scheme`), "Claro" ou "Escuro". A escolha vale em todas as páginas autenticadas, em qualquer dispositivo. |
 | RF55 | A sidebar tem um seletor rápido de tema (Sistema / Claro / Escuro) que salva a escolha e volta à página atual. Visitantes (home, login e cadastro) sempre seguem o tema do dispositivo. |
+| RF56 | No primeiro acesso, o usuário recém-cadastrado é guiado por um tutorial em três missões, na ordem: criar a primeira conta, a primeira categoria e a primeira transação. Na tela em que a próxima ação acontece, um destaque (*spotlight*) escurece o resto da página e um balão com seta aponta o elemento ("Crie sua primeira conta por aqui"); nos formulários, um balão fixo no canto explica o que preencher sem cobrir os campos; nas demais telas, o mesmo balão mostra a missão atual com um botão que leva até ela. O usuário faz cada ação de verdade: nada é criado pelo tutorial. |
+| RF57 | O progresso das missões vem dos dados do usuário (ter conta, categoria e transação), então continua entre páginas e dispositivos sem nada salvo no navegador. Com as três missões cumpridas, o dashboard destaca o card de saldo e o botão "Concluir" encerra o tutorial. Quando o tutorial é refeito com as missões já cumpridas, o dashboard mostra as mesmas etapas como apresentação, com "Próximo". |
+| RF58 | Todo balão tem "Pular tutorial", que o encerra. Concluído ou pulado, o tutorial não aparece mais (`Profile.onboarding_completed`) até o usuário escolher "Refazer tutorial" no perfil. Usuários cadastrados antes desta funcionalidade não veem o tutorial (a migração os marca como concluído). |
 
 ### 6.4 Contas bancárias (app `accounts`)
 
@@ -186,7 +189,8 @@ flowchart TD
     D1 --> D2{Dados válidos?}
     D2 -- Não --> D1
     D2 -- Sim --> D3[Usuário e perfil criados]
-    D3 --> F
+    D3 --> T[Tutorial de primeiro acesso: conta, categoria e transação]
+    T --> F
 
     E --> E1[Informa e-mail e senha]
     E1 --> E2{Credenciais válidas?}
@@ -363,6 +367,7 @@ finanpy
 | `/profile/toggle-balances/` | `BalanceVisibilityToggleView` (POST) | `toggle_balances` |
 | `/profile/language/` | `LanguageUpdateView` (POST; salva `Profile.language`, grava o cookie de idioma e volta para `next`) | `language_update` |
 | `/profile/theme/` | `ThemeUpdateView` (POST; salva `Profile.theme` e volta para `next`) | `theme_update` |
+| `/profile/onboarding/` | `OnboardingUpdateView` (POST; `action` = `complete` ou `skip` encerra o tutorial e volta para `next`; `restart` o reinicia e vai ao dashboard) | `onboarding_update` |
 | `/i18n/setlang/` | `set_language` nativo do Django (POST; só cookie, usado na navbar pública) | `set_language` |
 | `/accounts/` | `AccountListView` | `account_list` |
 | `/accounts/new/` | `AccountCreateView` | `account_create` |
@@ -410,6 +415,7 @@ erDiagram
         string language "pt-br | en-gb, padrão pt-br"
         string timezone "nome IANA, padrão America/Sao_Paulo"
         string theme "system | light | dark, padrão system"
+        boolean onboarding_completed "tutorial concluído ou pulado, padrão False"
         datetime created_at
         datetime updated_at
     }
@@ -542,6 +548,7 @@ O `<style type="text/tailwindcss">` do `base.html` é a fonte da verdade; a tabe
 | Menu lateral | `nav-link`, `nav-link-active` | Pílulas `font-semibold text-ink-2`; ativo: `bg-mint text-mint-ink`. |
 | Seletores | `segmented`, `segmented-item`, `segmented-item-active` | Controle segmentado em pílula (`bg-ink/6`); item ativo `bg-surface text-ink ring-1 ring-line`. Usado pelos seletores de idioma e de tema. |
 | Logo | `components/_logo.html` (`brand-logo`, `brand-mark`) | Quadrado verde `rounded-[10px]` com "F" `font-black` em `on-brand`, seguido de "Finanpy" `font-black text-ink`. |
+| Tutorial (RF56) | `tour-spotlight`, `tour-popover`, `tour-arrow` | `tour-spotlight`: recorte `rounded-3xl` com anel `brand` sobre o elemento-alvo e o resto da página escurecido (`box-shadow` de `black/60`), sem bloquear cliques (`pointer-events-none`). `tour-popover`: balão `card` com borda `brand` e `max-w-sm`, ao lado do alvo ou fixo no canto inferior (largura total no mobile). `tour-arrow`: seta `text-brand` que pula (`animate-bounce`, só com `motion-safe`) apontando o alvo. |
 | Ícone de destaque | `feature-icon` | `size-12 rounded-2xl bg-mint text-mint-ink` (home, estado vazio). |
 
 - **Favicon**: SVG inline em data URI no `<head>`: quadrado `rx=10` em `#9fe870` com o "F" em `#163300` desenhado como `path`. `<meta name="theme-color">` em branco (claro) e `#0e0f0c` (escuro).
@@ -690,6 +697,13 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 - [X] Escolho "Sistema", "Claro" ou "Escuro" no perfil ou pelo seletor da sidebar, e a escolha vale em todas as páginas.
 - [X] Nos dois modos, textos, valores, badges, avisos e foco do teclado têm contraste adequado.
 
+**US21** — Como usuário novo, quero ser guiado no primeiro acesso para começar a usar o Finanpy sem me perder.
+- [X] Logo após o cadastro, o dashboard me mostra onde criar minha primeira conta.
+- [X] Depois de cada missão, o tutorial me leva à próxima: categoria e, por fim, transação.
+- [X] Ao terminar, vejo meu saldo atualizado e concluo o tutorial.
+- [X] Posso pular o tutorial a qualquer momento e refazê-lo pelo perfil.
+- [X] Funciona no celular, no modo claro e no escuro e nos dois idiomas.
+
 ### Épico 4 — Categorias
 
 **US08** — Como usuário, quero criar categorias de entrada e saída.
@@ -781,6 +795,7 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 | R16 | Transferência contada como renda ou gasto infla os totais do mês | Médio | Model próprio (`Transfer`), separado de `Transaction`; totais do mês só leem `Transaction` (RF51). |
 | R17 | Excluir uma conta muda em silêncio o saldo de outra | Médio | `RESTRICT` nas duas contas da transferência (RF53); a conta principal só é excluída quando é a única (RF47). |
 | R18 | Cor fixa em um template quebra um dos modos (texto escuro no escuro) | Médio | Templates só usam tokens semânticos (9.2), nunca cores do Tailwind nem `dark:`; contraste conferido nos dois modos. |
+| R19 | Tutorial atrapalha quem já sabe usar o sistema ou trava a tela | Baixo | Sempre dá para pular; o destaque não bloqueia cliques; nos formulários o balão fica no canto; usuários antigos não o veem (RF58). |
 
 ### 12.1 Backlog futuro — multimoeda e idioma
 

@@ -66,4 +66,10 @@
       });
     })();
   </script>
+
+  {# Tutorial de primeiro acesso (RF56-RF58): só enquanto o perfil tem o tutorial pendente. #}
+  {% if request.onboarding_active %}
+    {% load onboarding %}
+    {% onboarding_tour %}
+  {% endif %}
 {% endblock %}

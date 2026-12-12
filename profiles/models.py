@@ -41,6 +41,11 @@ class Profile(models.Model):
     theme = models.CharField(
         _('tema'), max_length=10, choices=Theme.choices, default=Theme.SYSTEM,
     )
+    # First-access tutorial (PRD RF56-RF58): False while it is pending.
+    # Completing or skipping it sets True; "Refazer tutorial" sets False.
+    onboarding_completed = models.BooleanField(
+        _('tutorial concluído'), default=False,
+    )
     created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
     updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 

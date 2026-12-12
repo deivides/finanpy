@@ -48,4 +48,14 @@
       </div>
     </form>
   </div>
+
+  {# Tutorial de primeiro acesso (RF58): formulário próprio, fora do formulário do perfil. #}
+  <section class="card mt-6 max-w-xl" aria-labelledby="onboarding-title">
+    <h2 id="onboarding-title" class="section-title">{% translate 'Tutorial' %}</h2>
+    <p class="mt-1 text-sm text-ink-2">{% translate 'Reveja o passo a passo do primeiro acesso: contas, categorias e transações.' %}</p>
+    <form method="post" action="{% url 'onboarding_update' %}" class="mt-4">
+      {% csrf_token %}
+      <button type="submit" name="action" value="restart" class="btn-secondary">{% translate 'Refazer tutorial' %}</button>
+    </form>
+  </section>
 {% endblock %}

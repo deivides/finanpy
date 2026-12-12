@@ -11,12 +11,15 @@ finanpy
 ├── categories/        # transaction categories
 ├── core/              # global project settings
 │   ├── currency.py    # totals grouped by currency (dashboard, transaction list)
-│   ├── middleware.py  # UserPreferencesMiddleware: activates the profile language and time zone, sets request.theme
+│   ├── middleware.py  # UserPreferencesMiddleware: activates the profile language and time zone, sets request.theme and request.onboarding_active
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
 ├── profiles/          # user profiles
+│   ├── onboarding.py  # first-access tutorial: missions and the steps of each page
+│   └── templatetags/
+│       └── onboarding.py  # `onboarding_tour` inclusion tag (components/_onboarding.html)
 ├── transactions/      # income and expenses
 ├── transfers/         # transfers between the user's accounts
 ├── users/             # system user
@@ -80,6 +83,7 @@ Additional files planned in the PRD for each app, created as needed: `forms.py`,
 | `profile/toggle-balances/` (POST only; optional `next`) | `toggle_balances` | `profiles.urls` (flips `Profile.hide_balances`) |
 | `profile/language/` (POST only; `language`, optional `next`) | `language_update` | `profiles.urls` (saves `Profile.language` and the language cookie) |
 | `profile/theme/` (POST only; `theme` = `system`/`light`/`dark`, optional `next`) | `theme_update` | `profiles.urls` (saves `Profile.theme`) |
+| `profile/onboarding/` (POST only; `action` = `complete`/`skip`/`restart`, optional `next`) | `onboarding_update` | `profiles.urls` (sets `Profile.onboarding_completed`; `restart` clears it and goes to the dashboard) |
 | `i18n/setlang/` (POST; `language`, optional `next`) | `set_language` | `django.conf.urls.i18n` (visitors: cookie only) |
 | `accounts/`, `accounts/new/`, `accounts/<pk>/edit/`, `accounts/<pk>/delete/` | `account_list`, `account_create`, `account_update`, `account_delete` | `accounts.urls` |
 | `categories/` (same pattern) | `category_list`, `category_create`, `category_update`, `category_delete` | `categories.urls` |

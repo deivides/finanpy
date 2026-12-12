@@ -16,7 +16,7 @@
         {% include 'components/_balance_toggle.html' %}
       {% endif %}
       {# Único btn-primary da tela, sempre visível; o estado vazio não repete a ação. #}
-      <a href="{{ account_create_url }}" class="btn-primary shrink-0">{% translate 'Nova conta' %}</a>
+      <a href="{{ account_create_url }}" class="btn-primary shrink-0" data-tour="account-create">{% translate 'Nova conta' %}</a>
     </div>
   </div>
 

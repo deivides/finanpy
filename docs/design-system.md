@@ -121,6 +121,15 @@ When a required select has no options (for example, "Nova transação" with no a
 - **Language switcher** (`components/_language_switcher.html`): `segmented` with "PT" and "EN" in a POST form with `next`. Sidebar → `language_update` (profile); public navbar, login and sign up → `set_language` (cookie). Active: `segmented-item-active` + `aria-current="true"`; each button has `lang` and an `aria-label` with the language name.
 - **Theme switcher** (`components/_theme_switcher.html`): `segmented` with three icon buttons (monitor = Sistema, sun = Claro, moon = Escuro), each with `title` and `aria-label`, posting to `theme_update`. Sidebar only.
 
+## First-access tutorial
+
+New users get a tutorial in three missions (PRD RF56–RF58): first account, first category, first transaction. `profiles/onboarding.py` builds the steps of the current page from the user's data; `components/_onboarding.html` (included by `base_app.html` only while `request.onboarding_active`) renders them as JSON and positions them with a small inline script.
+
+- **Targets**: elements marked `data-tour="account-create"`, `category-create`, `transaction-create` (dashboard shortcuts and list headers) and `balance` (dashboard balance card). The script uses the first visible one; a page without the target gets the docked card with a link instead.
+- **Modes**: `center` (welcome, `tour-backdrop` behind it), `spotlight` (`tour-spotlight` cut-out with a `ring-brand` and the page dimmed, `tour-arrow` bouncing towards the target, popover below or above it) and `dock` (popover fixed in the bottom-right corner, full width on mobile, no dimming, so forms stay usable; the body gets a matching `padding-bottom`).
+- **Popover** (`tour-popover`): `card-accent` look (`bg-mint`, `border-brand`), eyebrow "Missão N de 3", title, text, "Pular tutorial" (`btn-ghost`) and the step action ("Começar"/"Próximo", the mission link or "Concluir") as `btn-secondary`: the page keeps its own single `btn-primary`.
+- Nothing blocks clicks except the welcome backdrop. "Refazer tutorial" lives in a card on the profile page.
+
 ## Messages
 
 Colors follow `message.level_tag`: success `notice-success`, error `notice-danger`, warning `notice-warning`, info `notice-info`.

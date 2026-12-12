@@ -9,6 +9,7 @@ from django.views import View
 
 from .forms import ProfileForm, UserNameForm
 from .models import Profile, Theme
+from .onboarding import RECAP_SESSION_KEY
 
 LANGUAGE_CODES = {code for code, _name in settings.LANGUAGES}
 
@@ -127,4 +128,41 @@ class ThemeUpdateView(LoginRequiredMixin, View):
             profile = Profile.objects.get_or_create(user=request.user)[0]
             profile.theme = theme
             profile.save(update_fields=['theme', 'updated_at'])
+        return redirect_to_next(request)
+
+
+class OnboardingUpdateView(LoginRequiredMixin, View):
+    """Complete, skip or restart the first-access tutorial (POST only).
+
+    `action=complete` (the "Concluir" button) and `action=skip` ("Pular
+    tutorial") set `Profile.onboarding_completed` and return to a safe
+    `next` URL. `action=restart` ("Refazer tutorial" in the profile) clears
+    it, asks the dashboard to recap the missions already done and goes to
+    the dashboard (PRD RF58). An unknown action changes nothing.
+    """
+
+    http_method_names = ['post']
+    messages_by_action = {
+        'complete': _('Tutorial concluído. Bom proveito!'),
+        'skip': _(
+            'Tutorial encerrado. Você pode refazê-lo quando quiser no seu '
+            'perfil.'
+        ),
+        'restart': _('Tutorial reiniciado.'),
+    }
+
+    def post(self, request, *args, **kwargs):
+        action = request.POST.get('action', '')
+        if action not in self.messages_by_action:
+            return redirect_to_next(request)
+        profile = Profile.objects.get_or_create(user=request.user)[0]
+        profile.onboarding_completed = action != 'restart'
+        profile.save(update_fields=['onboarding_completed', 'updated_at'])
+        if action == 'restart':
+            request.session[RECAP_SESSION_KEY] = True
+        else:
+            request.session.pop(RECAP_SESSION_KEY, None)
+        messages.success(request, self.messages_by_action[action])
+        if action == 'restart':
+            return redirect('dashboard')
         return redirect_to_next(request)

@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     BalanceVisibilityToggleView,
     LanguageUpdateView,
+    OnboardingUpdateView,
     ProfileUpdateView,
     ThemeUpdateView,
 )
@@ -23,5 +24,10 @@ urlpatterns = [
         'profile/theme/',
         ThemeUpdateView.as_view(),
         name='theme_update',
+    ),
+    path(
+        'profile/onboarding/',
+        OnboardingUpdateView.as_view(),
+        name='onboarding_update',
     ),
 ]

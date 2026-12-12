@@ -4,8 +4,10 @@ from decimal import Decimal
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.db.models.signals import post_save
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -13,6 +15,7 @@ from accounts.models import Account
 from categories.models import Category, CategoryType
 from profiles.forms import ProfileForm, UserNameForm
 from profiles.models import Profile, Theme
+from profiles.onboarding import RECAP_SESSION_KEY
 from transactions.models import Transaction
 
 User = get_user_model()
@@ -783,3 +786,297 @@ class ThemeTests(TestCase):
     def test_profile_form_rejects_unknown_theme(self):
         form = ProfileForm(data=profile_data(theme='pink'))
         self.assertIn('theme', form.errors)
+
+
+class OnboardingMigrationTests(TransactionTestCase):
+    """Migration 0005 marks existing profiles as done (PRD RF58)."""
+
+    before = [('profiles', '0004_profile_theme')]
+    after = [('profiles', '0005_profile_onboarding_completed')]
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.loader.build_graph()
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_existing_profiles_skip_tutorial_and_new_ones_get_it(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.before)
+        old_apps = executor.loader.project_state(self.before).apps
+        old_user = old_apps.get_model('users', 'User').objects.create(
+            email='antiga@example.com',
+        )
+        old_apps.get_model('profiles', 'Profile').objects.create(
+            user_id=old_user.pk,
+        )
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.after)
+        new_apps = executor.loader.project_state(self.after).apps
+        profile_model = new_apps.get_model('profiles', 'Profile')
+        self.assertTrue(
+            profile_model.objects.get(user_id=old_user.pk)
+            .onboarding_completed
+        )
+        new_user = new_apps.get_model('users', 'User').objects.create(
+            email='nova@example.com',
+        )
+        self.assertFalse(
+            profile_model.objects.create(user_id=new_user.pk)
+            .onboarding_completed
+        )
+
+
+class OnboardingTests(TestCase):
+    """First-access tutorial in missions (PRD RF56-RF58)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user()
+        cls.url = reverse('onboarding_update')
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def create_account(self, user=None):
+        return Account.objects.create(
+            user=user or self.user, name='Nubank', is_main=True,
+        )
+
+    def create_category(self, user=None):
+        return Category.objects.create(
+            user=user or self.user,
+            name='Mercado',
+            category_type=CategoryType.EXPENSE,
+        )
+
+    def create_all(self):
+        account = self.create_account()
+        category = self.create_category()
+        Transaction.objects.create(
+            user=self.user,
+            account=account,
+            category=category,
+            description='Feira',
+            amount=Decimal('50.00'),
+            transaction_type=CategoryType.EXPENSE,
+            date=timezone.localdate(),
+        )
+
+    def steps(self, name):
+        response = self.client.get(reverse(name))
+        self.assertEqual(response.status_code, 200)
+        return response.context['steps']
+
+    def complete(self):
+        Profile.objects.filter(user=self.user).update(
+            onboarding_completed=True,
+        )
+
+    # Who sees it
+
+    def test_new_user_has_tutorial_pending(self):
+        self.assertFalse(self.user.profile.onboarding_completed)
+        response = self.client.get(reverse('dashboard'))
+        self.assertTrue(response.wsgi_request.onboarding_active)
+        self.assertContains(response, 'id="onboarding-steps"')
+        self.assertContains(response, 'Pular tutorial')
+
+    def test_completed_tutorial_is_not_rendered(self):
+        self.complete()
+        for name in ('dashboard', 'account_list', 'account_create'):
+            response = self.client.get(reverse(name))
+            self.assertFalse(response.wsgi_request.onboarding_active)
+            self.assertNotContains(response, 'onboarding-steps')
+
+    def test_visitors_never_get_tutorial(self):
+        self.client.logout()
+        response = self.client.get(reverse('home'))
+        self.assertFalse(response.wsgi_request.onboarding_active)
+        self.assertNotContains(response, 'onboarding-steps')
+
+    def test_dashboard_marks_tour_targets(self):
+        response = self.client.get(reverse('dashboard'))
+        for target in (
+            'account-create', 'category-create', 'transaction-create',
+            'balance',
+        ):
+            self.assertContains(response, f'data-tour="{target}"')
+
+    # Steps by state and page
+
+    def test_first_dashboard_welcomes_and_points_to_new_account(self):
+        welcome, mission = self.steps('dashboard')
+        self.assertEqual(welcome['mode'], 'center')
+        self.assertEqual(welcome['title'], 'Bem-vindo ao Finanpy!')
+        self.assertEqual(welcome['next_label'], 'Começar')
+        self.assertEqual(mission['mode'], 'spotlight')
+        self.assertEqual(mission['target'], 'account-create')
+        self.assertEqual(mission['progress'], 'Missão 1 de 3')
+        self.assertEqual(mission['link_url'], reverse('account_create'))
+        self.assertFalse(mission['complete'])
+
+    def test_mission_form_shows_docked_hint(self):
+        (step,) = self.steps('account_create')
+        self.assertEqual(step['mode'], 'dock')
+        self.assertEqual(step['title'], 'Crie sua primeira conta')
+        self.assertIn('Salvar', step['text'])
+        self.assertEqual(step['link_url'], '')
+
+    def test_after_account_the_next_mission_is_category(self):
+        self.create_account()
+        (step,) = self.steps('account_list')
+        self.assertEqual(step['target'], 'category-create')
+        self.assertEqual(step['progress'], 'Missão 2 de 3')
+        self.assertEqual(step['link_url'], reverse('category_create'))
+
+    def test_dashboard_skips_welcome_once_a_mission_is_done(self):
+        self.create_account()
+        self.create_category()
+        (step,) = self.steps('dashboard')
+        self.assertEqual(step['target'], 'transaction-create')
+        self.assertEqual(step['progress'], 'Missão 3 de 3')
+
+    def test_other_form_points_to_pending_mission(self):
+        (step,) = self.steps('category_create')
+        self.assertEqual(step['target'], 'account-create')
+        self.assertEqual(step['link_url'], reverse('account_create'))
+
+    def test_all_missions_done_dashboard_offers_to_complete(self):
+        self.create_all()
+        (step,) = self.steps('dashboard')
+        self.assertEqual(step['mode'], 'spotlight')
+        self.assertEqual(step['target'], 'balance')
+        self.assertTrue(step['complete'])
+        self.assertContains(
+            self.client.get(reverse('dashboard')), 'value="complete"',
+        )
+
+    def test_all_missions_done_other_pages_link_to_dashboard(self):
+        self.create_all()
+        (step,) = self.steps('transaction_list')
+        self.assertEqual(step['mode'], 'dock')
+        self.assertEqual(step['link_url'], reverse('dashboard'))
+
+    def test_other_users_data_does_not_count(self):
+        other = create_user(email='joao@example.com')
+        self.create_account(user=other)
+        self.create_category(user=other)
+        welcome, mission = self.steps('dashboard')
+        self.assertEqual(mission['target'], 'account-create')
+
+    def test_recap_after_restart_shows_done_missions_with_next(self):
+        self.create_all()
+        session = self.client.session
+        session[RECAP_SESSION_KEY] = True
+        session.save()
+        steps = self.steps('dashboard')
+        self.assertEqual(
+            [step['target'] for step in steps],
+            ['', 'account-create', 'category-create', 'transaction-create',
+             'balance'],
+        )
+        for step in steps[1:4]:
+            self.assertEqual(step['next_label'], 'Próximo')
+            self.assertEqual(step['link_url'], '')
+        self.assertTrue(steps[-1]['complete'])
+
+    def test_recap_with_partial_progress_resumes_pending_mission(self):
+        self.create_account()
+        session = self.client.session
+        session[RECAP_SESSION_KEY] = True
+        session.save()
+        steps = self.steps('dashboard')
+        self.assertEqual(
+            [step['target'] for step in steps],
+            ['', 'account-create', 'category-create'],
+        )
+        self.assertEqual(steps[-1]['next_label'], '')
+
+    def test_steps_in_english(self):
+        Profile.objects.filter(user=self.user).update(language='en-gb')
+        welcome, mission = self.steps('dashboard')
+        self.assertEqual(welcome['title'], 'Welcome to Finanpy!')
+        self.assertEqual(mission['progress'], 'Mission 1 of 3')
+        self.assertEqual(mission['title'], 'Create your first account')
+        self.assertContains(
+            self.client.get(reverse('dashboard')), 'Skip tutorial',
+        )
+
+    # OnboardingUpdateView
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        self.client.logout()
+        response = self.client.post(self.url, {'action': 'skip'})
+        self.assertRedirects(
+            response, f'{reverse("login")}?next={self.url}',
+        )
+        self.user.profile.refresh_from_db()
+        self.assertFalse(self.user.profile.onboarding_completed)
+
+    def test_skip_closes_tutorial_and_returns_to_next(self):
+        response = self.client.post(
+            self.url, {'action': 'skip', 'next': reverse('account_list')},
+        )
+        self.assertRedirects(response, reverse('account_list'))
+        self.user.profile.refresh_from_db()
+        self.assertTrue(self.user.profile.onboarding_completed)
+        messages = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertEqual(messages, [
+            'Tutorial encerrado. Você pode refazê-lo quando quiser no seu '
+            'perfil.'
+        ])
+
+    def test_complete_closes_tutorial(self):
+        self.create_all()
+        response = self.client.post(
+            self.url, {'action': 'complete', 'next': reverse('dashboard')},
+        )
+        self.assertRedirects(response, reverse('dashboard'))
+        self.user.profile.refresh_from_db()
+        self.assertTrue(self.user.profile.onboarding_completed)
+        messages = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertEqual(messages, ['Tutorial concluído. Bom proveito!'])
+        page = self.client.get(reverse('dashboard'))
+        self.assertNotContains(page, 'onboarding-steps')
+
+    def test_unsafe_next_goes_to_dashboard(self):
+        response = self.client.post(
+            self.url, {'action': 'skip', 'next': 'https://evil.example/'},
+        )
+        self.assertRedirects(response, reverse('dashboard'))
+
+    def test_restart_reopens_tutorial_with_recap(self):
+        self.complete()
+        response = self.client.post(self.url, {'action': 'restart'})
+        self.assertRedirects(response, reverse('dashboard'))
+        self.user.profile.refresh_from_db()
+        self.assertFalse(self.user.profile.onboarding_completed)
+        self.assertTrue(self.client.session[RECAP_SESSION_KEY])
+
+    def test_skip_clears_recap(self):
+        self.client.post(self.url, {'action': 'restart'})
+        self.client.post(self.url, {'action': 'skip'})
+        self.assertNotIn(RECAP_SESSION_KEY, self.client.session)
+
+    def test_unknown_action_changes_nothing(self):
+        response = self.client.post(self.url, {'action': 'explode'})
+        self.assertRedirects(response, reverse('dashboard'))
+        self.user.profile.refresh_from_db()
+        self.assertFalse(self.user.profile.onboarding_completed)
+        self.assertEqual(list(get_messages(response.wsgi_request)), [])
+
+    def test_only_changes_request_user(self):
+        other = create_user(email='joao@example.com')
+        self.client.post(self.url, {'action': 'skip'})
+        other.profile.refresh_from_db()
+        self.assertFalse(other.profile.onboarding_completed)
+
+    def test_profile_page_offers_restart(self):
+        self.complete()
+        response = self.client.get(reverse('profile'))
+        self.assertContains(response, 'value="restart"')
+        self.assertContains(response, 'Refazer tutorial')

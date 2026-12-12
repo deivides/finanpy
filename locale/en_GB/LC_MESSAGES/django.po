@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 09:31+0000\n"
+"POT-Creation-Date: 2026-12-12 08:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,12 +152,12 @@ msgstr "opening balance"
 msgid "conta principal"
 msgstr "main account"
 
-#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:44
+#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:49
 #: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:11
 msgid "criado em"
 msgstr "created at"
 
-#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:45
+#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:50
 #: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:12
 msgid "atualizado em"
 msgstr "updated at"
@@ -318,17 +318,186 @@ msgstr "time zone"
 msgid "tema"
 msgstr "theme"
 
-#: .\profiles\models.py:48
+#: .\profiles\models.py:47
+msgid "tutorial concluído"
+msgstr "tutorial completed"
+
+#: .\profiles\models.py:53
 msgid "perfil"
 msgstr "profile"
 
-#: .\profiles\models.py:49
+#: .\profiles\models.py:54
 msgid "perfis"
 msgstr "profiles"
 
-#: .\profiles\views.py:45
+#: .\profiles\onboarding.py:58
+msgid "Crie sua primeira conta"
+msgstr "Create your first account"
+
+#: .\profiles\onboarding.py:60
+msgid ""
+"Tudo começa por uma conta: seu banco, sua carteira ou uma poupança. Crie a "
+"primeira por aqui."
+msgstr ""
+"It all starts with an account: your bank, your wallet or a savings account. "
+"Create the first one here."
+
+#: .\profiles\onboarding.py:64
+msgid ""
+"Dê um nome à conta (ex.: Nubank), escolha o tipo e a moeda e informe o saldo "
+"que ela tem hoje. Depois, clique em Salvar."
+msgstr ""
+"Give the account a name (e.g. Monzo), choose its type and currency and enter"
+" the balance it has today. Then click Save."
+
+#: .\profiles\onboarding.py:68
+msgid ""
+"Aqui você cria suas contas: bancos, carteira, poupança. Cada uma tem sua "
+"moeda e seu saldo."
+msgstr ""
+"This is where you create your accounts: banks, wallet, savings. Each one has"
+" its own currency and balance."
+
+#: .\profiles\onboarding.py:71 .\templates\accounts\account_form.html:4
+#: .\templates\accounts\account_form.html:10
+#: .\templates\accounts\account_list.html:19 .\templates\dashboard.html:24
+#: .\templates\dashboard.html:182
+#: .\templates\transactions\transaction_form.html:27
+#: .\templates\transfers\transfer_form.html:24
+msgid "Nova conta"
+msgstr "New account"
+
+#: .\profiles\onboarding.py:77
+msgid "Crie sua primeira categoria"
+msgstr "Create your first category"
+
+#: .\profiles\onboarding.py:79
+msgid ""
+"Categorias organizam seu dinheiro: Salário, Mercado, Aluguel... Crie a "
+"primeira por aqui."
+msgstr ""
+"Categories organise your money: Salary, Groceries, Rent... Create the first "
+"one here."
+
+#: .\profiles\onboarding.py:83
+msgid ""
+"Dê um nome (ex.: Mercado) e escolha se ela é de entrada ou de saída. Cada "
+"transação usa uma categoria do mesmo tipo."
+msgstr ""
+"Give it a name (e.g. Groceries) and choose whether it is for income or "
+"expenses. Each transaction uses a category of the same type."
+
+#: .\profiles\onboarding.py:87
+msgid ""
+"Aqui você cria categorias de entrada e de saída para organizar suas "
+"transações."
+msgstr ""
+"This is where you create income and expense categories to organise your "
+"transactions."
+
+#: .\profiles\onboarding.py:90 .\templates\categories\category_form.html:4
+#: .\templates\categories\category_form.html:10
+#: .\templates\categories\category_list.html:14 .\templates\dashboard.html:25
+#: .\templates\dashboard.html:143
+#: .\templates\transactions\transaction_form.html:30
+msgid "Nova categoria"
+msgstr "New category"
+
+#: .\profiles\onboarding.py:96
+msgid "Registre sua primeira transação"
+msgstr "Record your first transaction"
+
+#: .\profiles\onboarding.py:98
+msgid ""
+"Agora registre um gasto ou um recebimento. É aqui que o seu saldo ganha vida."
+msgstr ""
+"Now record an expense or some income. This is where your balance comes to "
+"life."
+
+#: .\profiles\onboarding.py:102
+msgid ""
+"Informe a descrição, o valor, o tipo e a data, e escolha uma categoria do "
+"mesmo tipo. A conta principal já vem selecionada."
+msgstr ""
+"Enter the description, amount, type and date, and choose a category of the "
+"same type. Your main account is already selected."
+
+#: .\profiles\onboarding.py:106
+msgid ""
+"Aqui você registra entradas e saídas. O saldo das contas se atualiza na hora."
+msgstr ""
+"This is where you record income and expenses. Account balances update "
+"straight away."
+
+#: .\profiles\onboarding.py:109 .\templates\dashboard.html:22
+#: .\templates\dashboard.html:141
+#: .\templates\transactions\transaction_form.html:4
+#: .\templates\transactions\transaction_form.html:10
+#: .\templates\transactions\transaction_list.html:16
+msgid "Nova transação"
+msgstr "New transaction"
+
+#: .\profiles\onboarding.py:139
+#, python-format
+msgid "Missão %(number)s de %(total)s"
+msgstr "Mission %(number)s of %(total)s"
+
+#: .\profiles\onboarding.py:160
+msgid "Bem-vindo ao Finanpy!"
+msgstr "Welcome to Finanpy!"
+
+#: .\profiles\onboarding.py:162
+msgid ""
+"Em três missões rápidas você deixa suas finanças prontas: uma conta, uma "
+"categoria e a sua primeira transação. Vamos lá?"
+msgstr ""
+"Three quick missions will get your finances ready: an account, a category "
+"and your first transaction. Shall we start?"
+
+#: .\profiles\onboarding.py:165
+msgid "Começar"
+msgstr "Start"
+
+#: .\profiles\onboarding.py:172 .\profiles\onboarding.py:221
+msgid "Missões cumpridas!"
+msgstr "Missions accomplished!"
+
+#: .\profiles\onboarding.py:174
+msgid ""
+"Este é o seu saldo total, já com as suas transações. Daqui em diante, é só "
+"registrar suas entradas e saídas."
+msgstr ""
+"This is your total balance, including your transactions. From now on, just "
+"record your income and expenses."
+
+#: .\profiles\onboarding.py:210
+msgid "Próximo"
+msgstr "Next"
+
+#: .\profiles\onboarding.py:222
+msgid "Veja o resultado no dashboard e conclua o tutorial."
+msgstr "See the result on the dashboard and finish the tutorial."
+
+#: .\profiles\onboarding.py:224 .\templates\components\_navbar_public.html:14
+#: .\templates\home.html:28
+msgid "Ir para o dashboard"
+msgstr "Go to the dashboard"
+
+#: .\profiles\views.py:46
 msgid "Perfil atualizado com sucesso."
 msgstr "Profile updated successfully."
+
+#: .\profiles\views.py:146
+msgid "Tutorial concluído. Bom proveito!"
+msgstr "Tutorial completed. Enjoy!"
+
+#: .\profiles\views.py:148
+msgid "Tutorial encerrado. Você pode refazê-lo quando quiser no seu perfil."
+msgstr "Tutorial closed. You can take it again at any time from your profile."
+
+#: .\profiles\views.py:151
+msgid "Tutorial reiniciado."
+msgstr "Tutorial restarted."
 
 #: .\templates\accounts\account_confirm_delete.html:4
 #: .\templates\accounts\account_confirm_delete.html:10
@@ -347,7 +516,9 @@ msgstr "This action cannot be undone."
 msgid ""
 "Tem certeza de que deseja excluir a conta <strong class=\"font-semibold text-"
 "ink\">%(name)s</strong>?"
-msgstr "Are you sure you want to delete the account <strong class=\"font-semibold text-ink\">%(name)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the account <strong class=\"font-semibold "
+"text-ink\">%(name)s</strong>?"
 
 #: .\templates\accounts\account_confirm_delete.html:27
 msgid ""
@@ -385,15 +556,6 @@ msgstr "Delete"
 msgid "Editar conta"
 msgstr "Edit account"
 
-#: .\templates\accounts\account_form.html:4
-#: .\templates\accounts\account_form.html:10
-#: .\templates\accounts\account_list.html:19 .\templates\dashboard.html:22
-#: .\templates\dashboard.html:179
-#: .\templates\transactions\transaction_form.html:27
-#: .\templates\transfers\transfer_form.html:24
-msgid "Nova conta"
-msgstr "New account"
-
 #: .\templates\accounts\account_form.html:11
 #, python-format
 msgid "Atualize os dados da conta %(name)s."
@@ -407,6 +569,7 @@ msgstr "Add a bank, savings, wallet or investment account."
 #: .\templates\categories\category_form.html:25
 #: .\templates\profiles\profile_form.html:47
 #: .\templates\transactions\transaction_form.html:51
+#: .\templates\transfers\transfer_form.html:41
 msgid "Salvar"
 msgstr "Save"
 
@@ -421,11 +584,11 @@ msgstr "Accounts"
 msgid "Gerencie suas contas bancárias e carteiras."
 msgstr "Manage your bank accounts and wallets."
 
-#: .\templates\accounts\account_list.html:32
+#: .\templates\accounts\account_list.html:33
 msgid "Conta usada por padrão em saídas e transferências"
 msgstr "Account used by default for expenses and transfers"
 
-#: .\templates\accounts\account_list.html:32 .\templates\dashboard.html:165
+#: .\templates\accounts\account_list.html:33 .\templates\dashboard.html:168
 msgid "Principal"
 msgstr "Main"
 
@@ -460,7 +623,7 @@ msgstr "Edit"
 msgid "Excluir conta %(name)s"
 msgstr "Delete account %(name)s"
 
-#: .\templates\accounts\account_list.html:70 .\templates\dashboard.html:179
+#: .\templates\accounts\account_list.html:70 .\templates\dashboard.html:182
 msgid "Você ainda não cadastrou nenhuma conta."
 msgstr "You have not added any accounts yet."
 
@@ -492,7 +655,9 @@ msgstr "Delete category"
 msgid ""
 "Tem certeza de que deseja excluir a categoria <strong class=\"font-semibold "
 "text-ink\">%(name)s</strong>?"
-msgstr "Are you sure you want to delete the category <strong class=\"font-semibold text-ink\">%(name)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the category <strong class=\"font-semibold "
+"text-ink\">%(name)s</strong>?"
 
 #: .\templates\categories\category_confirm_delete.html:21
 msgid "Categorias com transações vinculadas não podem ser excluídas."
@@ -502,14 +667,6 @@ msgstr "Categories with linked transactions cannot be deleted."
 #: .\templates\categories\category_form.html:10
 msgid "Editar categoria"
 msgstr "Edit category"
-
-#: .\templates\categories\category_form.html:4
-#: .\templates\categories\category_form.html:10
-#: .\templates\categories\category_list.html:14 .\templates\dashboard.html:23
-#: .\templates\dashboard.html:140
-#: .\templates\transactions\transaction_form.html:30
-msgid "Nova categoria"
-msgstr "New category"
 
 #: .\templates\categories\category_form.html:11
 #, python-format
@@ -558,20 +715,24 @@ msgstr "Hidden balance"
 msgid "Acesso"
 msgstr "Access"
 
-#: .\templates\components\_navbar_public.html:14 .\templates\home.html:28
-msgid "Ir para o dashboard"
-msgstr "Go to the dashboard"
-
-#: .\templates\components\_navbar_public.html:18 .\templates\home.html:33
+#: .\templates\components\_navbar_public.html:19 .\templates\home.html:33
 #: .\templates\users\login.html:4 .\templates\users\login.html:33
 #: .\templates\users\signup.html:40
 msgid "Entrar"
 msgstr "Log in"
 
-#: .\templates\components\_navbar_public.html:19 .\templates\home.html:32
+#: .\templates\components\_navbar_public.html:20 .\templates\home.html:32
 #: .\templates\users\login.html:38
 msgid "Cadastre-se"
 msgstr "Sign up"
+
+#: .\templates\components\_onboarding.html:34
+msgid "Pular tutorial"
+msgstr "Skip tutorial"
+
+#: .\templates\components\_onboarding.html:42
+msgid "Concluir"
+msgstr "Finish"
 
 #: .\templates\components\_pagination.html:7
 msgid "Paginação"
@@ -638,71 +799,64 @@ msgstr "Light theme"
 msgid "Tema escuro"
 msgstr "Dark theme"
 
-#: .\templates\dashboard.html:15
+#: .\templates\dashboard.html:17
 #, python-format
 msgid "Olá, %(name)s!"
 msgstr "Hello, %(name)s!"
 
-#: .\templates\dashboard.html:15
+#: .\templates\dashboard.html:17
 msgid "Olá!"
 msgstr "Hello!"
 
-#: .\templates\dashboard.html:16
+#: .\templates\dashboard.html:18
 #, python-format
 msgid "Resumo de <span class=\"text-ink-2\">%(month_label)s</span>"
 msgstr "Summary for <span class=\"text-ink-2\">%(month_label)s</span>"
 
-#: .\templates\dashboard.html:19
+#: .\templates\dashboard.html:21
 msgid "Atalhos"
 msgstr "Shortcuts"
 
-#: .\templates\dashboard.html:20 .\templates\dashboard.html:138
-#: .\templates\transactions\transaction_form.html:4
-#: .\templates\transactions\transaction_form.html:10
-#: .\templates\transactions\transaction_list.html:16
-msgid "Nova transação"
-msgstr "New transaction"
-
-#: .\templates\dashboard.html:21 .\templates\transfers\transfer_form.html:4
+#: .\templates\dashboard.html:23 .\templates\transfers\transfer_form.html:4
 #: .\templates\transfers\transfer_form.html:10
 #: .\templates\transfers\transfer_list.html:14
 msgid "Nova transferência"
 msgstr "New transfer"
 
-#: .\templates\dashboard.html:33
+#: .\templates\dashboard.html:36
 msgid "Saldo total"
 msgstr "Total balance"
 
-#: .\templates\dashboard.html:44
+#: .\templates\dashboard.html:47
 msgid "Resultado do mês"
 msgstr "Month result"
 
-#: .\templates\dashboard.html:48 .\templates\dashboard.html:59
-#: .\templates\dashboard.html:72
+#: .\templates\dashboard.html:51 .\templates\dashboard.html:62
+#: .\templates\dashboard.html:75
 msgid "Valor oculto"
 msgstr "Hidden amount"
 
-#: .\templates\dashboard.html:55
+#: .\templates\dashboard.html:58
 msgid "Entradas do mês"
 msgstr "Month income"
 
-#: .\templates\dashboard.html:69
+#: .\templates\dashboard.html:72
 msgid "Saídas do mês"
 msgstr "Month expenses"
 
-#: .\templates\dashboard.html:88
+#: .\templates\dashboard.html:91
 msgid "Últimas transações"
 msgstr "Latest transactions"
 
-#: .\templates\dashboard.html:91
+#: .\templates\dashboard.html:94
 msgid "Ver todas as transações"
 msgstr "View all transactions"
 
-#: .\templates\dashboard.html:91
+#: .\templates\dashboard.html:94
 msgid "Ver todas"
 msgstr "View all"
 
-#: .\templates\dashboard.html:101
+#: .\templates\dashboard.html:104
 #: .\templates\transactions\transaction_confirm_delete.html:34
 #: .\templates\transactions\transaction_list.html:77
 #: .\templates\transfers\transfer_confirm_delete.html:32
@@ -711,19 +865,19 @@ msgstr "View all"
 msgid "Data"
 msgstr "Date"
 
-#: .\templates\dashboard.html:102
+#: .\templates\dashboard.html:105
 #: .\templates\transactions\transaction_list.html:78
 #: .\templates\transfers\transfer_list.html:24 .\transactions\forms.py:79
 #: .\transfers\forms.py:64
 msgid "Descrição"
 msgstr "Description"
 
-#: .\templates\dashboard.html:103
+#: .\templates\dashboard.html:106
 #: .\templates\transactions\transaction_list.html:79 .\transactions\forms.py:84
 msgid "Categoria"
 msgstr "Category"
 
-#: .\templates\dashboard.html:104
+#: .\templates\dashboard.html:107
 #: .\templates\transactions\transaction_confirm_delete.html:23
 #: .\templates\transactions\transaction_list.html:81
 #: .\templates\transfers\transfer_confirm_delete.html:23
@@ -732,29 +886,29 @@ msgstr "Category"
 msgid "Valor"
 msgstr "Amount"
 
-#: .\templates\dashboard.html:138
+#: .\templates\dashboard.html:141
 #: .\templates\transactions\transaction_list.html:125
 msgid "Você ainda não registrou nenhuma transação."
 msgstr "You have not recorded any transactions yet."
 
-#: .\templates\dashboard.html:140
+#: .\templates\dashboard.html:143
 msgid "Cadastre uma categoria para registrar sua primeira transação."
 msgstr "Add a category to record your first transaction."
 
-#: .\templates\dashboard.html:142
+#: .\templates\dashboard.html:145
 msgid ""
 "Cadastre uma conta e uma categoria para registrar sua primeira transação."
 msgstr "Add an account and a category to record your first transaction."
 
-#: .\templates\dashboard.html:151
+#: .\templates\dashboard.html:154
 msgid "Minhas contas"
 msgstr "My accounts"
 
-#: .\templates\dashboard.html:153
+#: .\templates\dashboard.html:156
 msgid "Gerenciar contas"
 msgstr "Manage accounts"
 
-#: .\templates\dashboard.html:153
+#: .\templates\dashboard.html:156
 msgid "Gerenciar"
 msgstr "Manage"
 
@@ -769,7 +923,8 @@ msgstr "Personal finance made simple"
 #: .\templates\home.html:16
 msgid ""
 "Suas finanças sob controle com o <span class=\"text-mint-ink\">Finanpy</span>"
-msgstr "Your finances under control with <span class=\"text-mint-ink\">Finanpy</span>"
+msgstr ""
+"Your finances under control with <span class=\"text-mint-ink\">Finanpy</span>"
 
 #: .\templates\home.html:22
 msgid ""
@@ -828,6 +983,21 @@ msgstr "Your email is used to log in and cannot be changed."
 msgid "Preferências"
 msgstr "Preferences"
 
+#: .\templates\profiles\profile_form.html:54
+msgid "Tutorial"
+msgstr "Tutorial"
+
+#: .\templates\profiles\profile_form.html:55
+msgid ""
+"Reveja o passo a passo do primeiro acesso: contas, categorias e transações."
+msgstr ""
+"Go through the first-access walkthrough again: accounts, categories and "
+"transactions."
+
+#: .\templates\profiles\profile_form.html:58
+msgid "Refazer tutorial"
+msgstr "Take the tutorial again"
+
 #: .\templates\transactions\transaction_confirm_delete.html:5
 #: .\templates\transactions\transaction_confirm_delete.html:11
 msgid "Excluir transação"
@@ -838,7 +1008,9 @@ msgstr "Delete transaction"
 msgid ""
 "Tem certeza de que deseja excluir a transação <strong class=\"font-semibold "
 "text-ink\">%(description)s</strong>?"
-msgstr "Are you sure you want to delete the transaction <strong class=\"font-semibold text-ink\">%(description)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the transaction <strong class=\"font-"
+"semibold text-ink\">%(description)s</strong>?"
 
 #: .\templates\transactions\transaction_confirm_delete.html:40
 #, python-format
@@ -926,7 +1098,10 @@ msgid ""
 "Tem certeza de que deseja excluir a transferência de <strong class=\"font-"
 "semibold text-ink\">%(source)s</strong> para <strong class=\"font-semibold "
 "text-ink\">%(target)s</strong>?"
-msgstr "Are you sure you want to delete the transfer from <strong class=\"font-semibold text-ink\">%(source)s</strong> to <strong class=\"font-semibold text-ink\">%(target)s</strong>?"
+msgstr ""
+"Are you sure you want to delete the transfer from <strong class=\"font-"
+"semibold text-ink\">%(source)s</strong> to <strong class=\"font-semibold "
+"text-ink\">%(target)s</strong>?"
 
 #: .\templates\transfers\transfer_confirm_delete.html:27
 #: .\templates\transfers\transfer_list.html:43

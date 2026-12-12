@@ -10,6 +10,7 @@
   {% url 'category_create' as category_create_url %}
 
     {# 8.2.1 Saudação + 8.2.6 atalhos. "Nova transação" é o único btn-primary da tela. #}
+    {# data-tour: alvos do tutorial de primeiro acesso (RF56, profiles/onboarding.py). #}
     {# Título em cima e ações numa linha própria: quatro atalhos ao lado do título espremiam o subtítulo. #}
     <div class="mb-6 flex flex-col gap-5">
       <div class="min-w-0">
@@ -18,10 +19,10 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <nav class="flex flex-wrap gap-3" aria-label="{% translate 'Atalhos' %}">
-          <a href="{{ transaction_create_url }}" class="btn-primary">{% translate 'Nova transação' %}</a>
+          <a href="{{ transaction_create_url }}" class="btn-primary" data-tour="transaction-create">{% translate 'Nova transação' %}</a>
           <a href="{% url 'transfer_create' %}" class="btn-secondary">{% translate 'Nova transferência' %}</a>
-          <a href="{{ account_create_url }}" class="btn-secondary">{% translate 'Nova conta' %}</a>
-          <a href="{{ category_create_url }}" class="btn-secondary">{% translate 'Nova categoria' %}</a>
+          <a href="{{ account_create_url }}" class="btn-secondary" data-tour="account-create">{% translate 'Nova conta' %}</a>
+          <a href="{{ category_create_url }}" class="btn-secondary" data-tour="category-create">{% translate 'Nova categoria' %}</a>
         </nav>
         {% include 'components/_balance_toggle.html' %}
       </div>
@@ -30,7 +31,7 @@
     {# 8.2.2 / 8.2.3 Cards de resumo: uma linha por moeda (valores de moedas diferentes nunca são somados). #}
     {# 3 colunas só a partir de xl: em lg a sidebar fixa deixa ~700px e os valores quebravam. #}
     <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
-      <section class="flex flex-col gap-4 rounded-3xl bg-brand p-5 text-on-brand sm:col-span-2 md:rounded-[30px] md:p-6 xl:col-span-1" aria-labelledby="total-balance-title">
+      <section class="flex flex-col gap-4 rounded-3xl bg-brand p-5 text-on-brand sm:col-span-2 md:rounded-[30px] md:p-6 xl:col-span-1" aria-labelledby="total-balance-title" data-tour="balance">
         <div>
           <h2 id="total-balance-title" class="text-sm font-semibold">{% translate 'Saldo total' %}</h2>
           {% for row in currency_totals %}

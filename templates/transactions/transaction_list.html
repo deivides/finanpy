@@ -13,7 +13,7 @@
       <p class="page-subtitle">{% translate 'Acompanhe e filtre suas entradas e saídas.' %}</p>
     </div>
     {# Único btn-primary da tela, sempre visível; o estado vazio não repete a ação. #}
-    <a href="{{ transaction_create_url }}" class="btn-primary shrink-0 self-start sm:self-auto">{% translate 'Nova transação' %}</a>
+    <a href="{{ transaction_create_url }}" class="btn-primary shrink-0 self-start sm:self-auto" data-tour="transaction-create">{% translate 'Nova transação' %}</a>
   </div>
 
   {# Filtros (GET): sempre visíveis, para o usuário poder limpar um filtro sem resultados. #}

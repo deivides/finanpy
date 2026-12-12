@@ -477,3 +477,22 @@
   - [X] 14.3.2 Testes do tema: padrão `system`, visitantes, troca pela sidebar, tema inválido, `next` inseguro, POST obrigatório, login, formulário do perfil.
 - [X] **14.4 Documentação**
   - [X] 14.4.1 Reescrever a seção 9 do PRD e `docs/design-system.md`; RNF03, RF54–RF55, US20, R18, schema e URLs; `docs/` e `CLAUDE.md`.
+
+### Sprint 15 — Tutorial de primeiro acesso em missões (RF56–RF58 / US21)
+
+- [X] **15.1 Perfil**
+  - [X] 15.1.1 Adicionar `Profile.onboarding_completed` (`BooleanField`, padrão `False`); a migração `profiles.0005_profile_onboarding_completed` marca os perfis existentes como `True` (só contas novas veem o tutorial).
+  - [X] 15.1.2 `UserPreferencesMiddleware` põe `request.onboarding_active` (perfil com o tutorial pendente), sem consulta extra.
+- [X] **15.2 Missões**
+  - [X] 15.2.1 `profiles/onboarding.py`: missões (conta, categoria, transação), estado vindo dos dados do usuário e etapas da tela atual (destaque no dashboard, dica nos formulários, missão atual nas outras telas, recapitulação com "Próximo" quando tudo já foi cumprido).
+  - [X] 15.2.2 `OnboardingUpdateView` (POST, `action` = `complete`/`skip`/`restart`, `next` seguro) na rota `profile/onboarding/` (`onboarding_update`), com mensagens de sucesso.
+- [X] **15.3 Templates**
+  - [X] 15.3.1 Classes `tour-spotlight`, `tour-popover` e `tour-arrow` no `base.html`.
+  - [X] 15.3.2 `components/_onboarding.html` (etapas via `json_script` + JavaScript inline: destaque, balão com seta, reposiciona no scroll/resize, "Pular tutorial"), incluído no `base_app.html`.
+  - [X] 15.3.3 Atributos `data-tour` nos alvos (atalhos e card de saldo do dashboard, botões de criação no cabeçalho das listagens) e "Refazer tutorial" no perfil.
+- [X] **15.4 Traduções**
+  - [X] 15.4.1 `makemessages -l en_GB`, traduzir os textos novos e `compilemessages`.
+- [X] **15.5 Testes**
+  - [X] 15.5.1 Migração/padrões, etapas por estado e por tela, view (POST, login, ações, `next` inseguro, isolamento), tutorial ausente para quem concluiu, telas em `en-gb`.
+- [X] **15.6 Documentação**
+  - [X] 15.6.1 Marcar US21 e as tarefas; atualizar `docs/` e o `CLAUDE.md`.

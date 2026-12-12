@@ -204,6 +204,15 @@
       /* Seletores segmentados (idioma, tema) */
       .segmented { @apply inline-flex rounded-full bg-ink/6 p-1; }
       .segmented-item-active { @apply segmented-item bg-surface text-ink ring-1 ring-line; }
+
+      /* Tutorial de primeiro acesso (RF56). O "escurecido" do destaque é um box-shadow enorme
+         em volta do recorte (não é sombra de card); nada disso bloqueia cliques, exceto o fundo
+         da boas-vindas (tour-backdrop). Posições calculadas pelo script de _onboarding.html. */
+      .tour-spotlight { @apply pointer-events-none fixed z-50 rounded-3xl ring-4 ring-brand shadow-[0_0_0_9999px_rgb(0_0_0/0.6)]; }
+      .tour-backdrop { @apply fixed inset-0 z-50 bg-black/60; }
+      .tour-popover { @apply fixed z-50 w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-brand bg-mint p-5 text-ink; }
+      .tour-popover :is(.btn-secondary, .btn-ghost) { @apply focus-visible:ring-offset-mint; }
+      .tour-arrow { @apply pointer-events-none fixed z-50 size-8 text-brand motion-safe:animate-bounce; }
     }
   </style>
 </head>

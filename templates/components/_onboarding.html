@@ -1,0 +1,185 @@
+{% load i18n %}
+{% comment %}
+  Tutorial de primeiro acesso em missões (PRD RF56-RF58). Renderizado pela tag {% onboarding_tour %}
+  (profiles/templatetags/onboarding.py) no base_app.html, só com request.onboarding_active.
+
+  As etapas da tela atual vêm de profiles/onboarding.py como JSON (json_script). Modos:
+  - center:    boas-vindas no meio da tela, com fundo escurecido (tour-backdrop).
+  - spotlight: recorte sobre o elemento [data-tour="<target>"] (o primeiro visível), seta e balão
+               ao lado. Sem o alvo na tela, vira dock (com o link da etapa).
+  - dock:      balão fixo no canto inferior (largura total no mobile), sem escurecer: o usuário
+               preenche o formulário ao lado. O body ganha padding-bottom para nada ficar coberto.
+  "Pular tutorial" e "Concluir" são formulários POST para onboarding_update; "Próximo" passa para a
+  próxima etapa da mesma tela. Botões btn-secondary: a tela já tem o seu btn-primary.
+{% endcomment %}
+{% url 'onboarding_update' as onboarding_update_url %}
+{{ steps|json_script:'onboarding-steps' }}
+
+<div id="tour-backdrop" class="tour-backdrop" hidden></div>
+<div id="tour-spotlight" class="tour-spotlight" hidden></div>
+<div id="tour-arrow" class="tour-arrow" hidden aria-hidden="true">
+  <svg class="size-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0-6.75 6.75M12 4.5l6.75 6.75" />
+  </svg>
+</div>
+
+<section id="tour" class="tour-popover" role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text" hidden>
+  <p id="tour-progress" class="eyebrow"></p>
+  <h2 id="tour-title" class="mt-1 text-lg font-semibold leading-tight tracking-tight text-ink focus:outline-hidden" tabindex="-1"></h2>
+  <p id="tour-text" class="mt-2 text-sm text-ink-2"></p>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+    <form method="post" action="{{ onboarding_update_url }}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="action" value="skip" class="btn-ghost -ml-3 px-3">{% translate 'Pular tutorial' %}</button>
+    </form>
+    <div class="flex flex-wrap gap-2">
+      <a id="tour-link" href="#" class="btn-secondary" hidden></a>
+      <button id="tour-next" type="button" class="btn-secondary" hidden></button>
+      <form id="tour-complete" method="post" action="{{ onboarding_update_url }}" hidden>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'dashboard' %}">
+        <button type="submit" name="action" value="complete" class="btn-secondary">{% translate 'Concluir' %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var data = document.getElementById('onboarding-steps');
+    var popover = document.getElementById('tour');
+    if (!data || !popover) return;
+
+    var steps = JSON.parse(data.textContent);
+    var backdrop = document.getElementById('tour-backdrop');
+    var spotlight = document.getElementById('tour-spotlight');
+    var arrow = document.getElementById('tour-arrow');
+    var arrowIcon = arrow.querySelector('svg');
+    var progress = document.getElementById('tour-progress');
+    var title = document.getElementById('tour-title');
+    var text = document.getElementById('tour-text');
+    var link = document.getElementById('tour-link');
+    var nextButton = document.getElementById('tour-next');
+    var completeForm = document.getElementById('tour-complete');
+
+    var MARGIN = 16;   // distância mínima das bordas da janela
+    var PAD = 6;       // folga do recorte em volta do alvo
+    var ARROW = 44;    // espaço da seta entre o alvo e o balão
+    var TOP_SPACE = 80; // abaixo do cabeçalho fixo do mobile
+    var index = 0;
+    var mode = 'dock';
+    var target = null;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(value, max));
+    }
+
+    // Primeiro elemento visível com o data-tour (o mesmo alvo pode existir em mais de um lugar).
+    function findTarget(name) {
+      if (!name) return null;
+      var nodes = document.querySelectorAll('[data-tour="' + name + '"]');
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].getClientRects().length) return nodes[i];
+      }
+      return null;
+    }
+
+    // Rola a página para caber o alvo, a seta e o balão abaixo dele.
+    function makeRoom() {
+      var rect = target.getBoundingClientRect();
+      var needed = rect.height + ARROW + popover.offsetHeight + MARGIN;
+      if (rect.top < TOP_SPACE || rect.top + needed > window.innerHeight) {
+        window.scrollBy(0, rect.top - TOP_SPACE);
+      }
+    }
+
+    function place() {
+      var width = document.documentElement.clientWidth;
+      var height = window.innerHeight;
+      var boxWidth = popover.offsetWidth;
+      var boxHeight = popover.offsetHeight;
+      var left;
+      var top;
+
+      if (mode === 'spotlight') {
+        var rect = target.getBoundingClientRect();
+        spotlight.style.left = (rect.left - PAD) + 'px';
+        spotlight.style.top = (rect.top - PAD) + 'px';
+        spotlight.style.width = (rect.width + PAD * 2) + 'px';
+        spotlight.style.height = (rect.height + PAD * 2) + 'px';
+        spotlight.style.borderRadius = getComputedStyle(target).borderRadius;
+
+        // Abaixo do alvo quando cabe (ou quando acima também não cabe); senão, acima.
+        var below = height - rect.bottom >= boxHeight + ARROW + MARGIN || rect.top < boxHeight + ARROW + MARGIN;
+        top = below ? rect.bottom + PAD + ARROW : rect.top - PAD - ARROW - boxHeight;
+        top = clamp(top, MARGIN, height - boxHeight - MARGIN);
+        // Centrado no alvo, mas sem passar da borda esquerda dele (não invade a sidebar).
+        left = clamp(Math.max(rect.left + rect.width / 2 - boxWidth / 2, rect.left), MARGIN, width - boxWidth - MARGIN);
+
+        arrow.style.left = (rect.left + rect.width / 2 - 16) + 'px';
+        arrow.style.top = (below ? rect.bottom + PAD + 4 : rect.top - PAD - 36) + 'px';
+        arrowIcon.classList.toggle('rotate-180', !below);
+      } else if (mode === 'center') {
+        left = (width - boxWidth) / 2;
+        top = Math.max(MARGIN, (height - boxHeight) / 2);
+      } else {
+        // Canto inferior direito; no mobile o balão ocupa a largura toda.
+        left = width - boxWidth - MARGIN;
+        top = height - boxHeight - MARGIN;
+        document.body.style.paddingBottom = (boxHeight + MARGIN * 2) + 'px';
+      }
+
+      popover.style.left = left + 'px';
+      popover.style.top = top + 'px';
+    }
+
+    function show(position) {
+      index = position;
+      var step = steps[index];
+      target = step.mode === 'spotlight' ? findTarget(step.target) : null;
+      mode = step.mode === 'spotlight' && !target ? 'dock' : step.mode;
+
+      progress.textContent = step.progress;
+      progress.hidden = !step.progress;
+      title.textContent = step.title;
+      text.textContent = step.text;
+
+      // No destaque, o próprio alvo é a ação; o link só aparece no balão do canto.
+      link.hidden = mode === 'spotlight' || !step.link_url;
+      link.href = step.link_url || '#';
+      link.textContent = step.link_label;
+      nextButton.hidden = !step.next_label || index >= steps.length - 1;
+      nextButton.textContent = step.next_label;
+      completeForm.hidden = !step.complete;
+
+      backdrop.hidden = mode !== 'center';
+      spotlight.hidden = mode !== 'spotlight';
+      arrow.hidden = mode !== 'spotlight';
+      if (mode !== 'dock') document.body.style.paddingBottom = '';
+
+      popover.hidden = false;
+      if (mode === 'spotlight') makeRoom();
+      place();
+    }
+
+    var frame = null;
+    function schedulePlace() {
+      if (frame !== null || popover.hidden) return;
+      frame = window.requestAnimationFrame(function () {
+        frame = null;
+        place();
+      });
+    }
+
+    nextButton.addEventListener('click', function () {
+      show(index + 1);
+      title.focus();
+    });
+    window.addEventListener('resize', schedulePlace);
+    window.addEventListener('scroll', schedulePlace, { passive: true });
+
+    show(0);
+    if (mode === 'center') nextButton.focus();
+  })();
+</script>
