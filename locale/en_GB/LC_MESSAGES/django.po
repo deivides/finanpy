@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 08:03+0000\n"
+"POT-Creation-Date: 2026-12-12 09:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -74,7 +74,7 @@ msgstr "Currency"
 msgid "Saldo inicial"
 msgstr "Opening balance"
 
-#: .\accounts\forms.py:94
+#: .\accounts\forms.py:94 .\profiles\onboarding.py:205
 msgid "Conta principal"
 msgstr "Main account"
 
@@ -152,12 +152,12 @@ msgstr "opening balance"
 msgid "conta principal"
 msgstr "main account"
 
-#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:49
+#: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:56
 #: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:11
 msgid "criado em"
 msgstr "created at"
 
-#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:50
+#: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:57
 #: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:12
 msgid "atualizado em"
 msgstr "updated at"
@@ -322,43 +322,23 @@ msgstr "theme"
 msgid "tutorial concluído"
 msgstr "tutorial completed"
 
-#: .\profiles\models.py:53
+#: .\profiles\models.py:51
+msgid "missão bônus aceita"
+msgstr "bonus mission accepted"
+
+#: .\profiles\models.py:55
+msgid "dicas vistas"
+msgstr "tips seen"
+
+#: .\profiles\models.py:60
 msgid "perfil"
 msgstr "profile"
 
-#: .\profiles\models.py:54
+#: .\profiles\models.py:61
 msgid "perfis"
 msgstr "profiles"
 
-#: .\profiles\onboarding.py:58
-msgid "Crie sua primeira conta"
-msgstr "Create your first account"
-
-#: .\profiles\onboarding.py:60
-msgid ""
-"Tudo começa por uma conta: seu banco, sua carteira ou uma poupança. Crie a "
-"primeira por aqui."
-msgstr ""
-"It all starts with an account: your bank, your wallet or a savings account. "
-"Create the first one here."
-
-#: .\profiles\onboarding.py:64
-msgid ""
-"Dê um nome à conta (ex.: Nubank), escolha o tipo e a moeda e informe o saldo "
-"que ela tem hoje. Depois, clique em Salvar."
-msgstr ""
-"Give the account a name (e.g. Monzo), choose its type and currency and enter"
-" the balance it has today. Then click Save."
-
-#: .\profiles\onboarding.py:68
-msgid ""
-"Aqui você cria suas contas: bancos, carteira, poupança. Cada uma tem sua "
-"moeda e seu saldo."
-msgstr ""
-"This is where you create your accounts: banks, wallet, savings. Each one has"
-" its own currency and balance."
-
-#: .\profiles\onboarding.py:71 .\templates\accounts\account_form.html:4
+#: .\profiles\onboarding.py:66 .\templates\accounts\account_form.html:4
 #: .\templates\accounts\account_form.html:10
 #: .\templates\accounts\account_list.html:19 .\templates\dashboard.html:24
 #: .\templates\dashboard.html:182
@@ -367,11 +347,39 @@ msgstr ""
 msgid "Nova conta"
 msgstr "New account"
 
-#: .\profiles\onboarding.py:77
+#: .\profiles\onboarding.py:73
+msgid "Crie sua primeira conta"
+msgstr "Create your first account"
+
+#: .\profiles\onboarding.py:75
+msgid ""
+"Tudo começa por uma conta: seu banco, sua carteira ou uma poupança. Crie a "
+"primeira por aqui."
+msgstr ""
+"It all starts with an account: your bank, your wallet or a savings account. "
+"Create the first one here."
+
+#: .\profiles\onboarding.py:79
+msgid ""
+"Dê um nome à conta (ex.: Nubank), escolha o tipo e a moeda e informe o saldo "
+"que ela tem hoje. Depois, clique em Salvar."
+msgstr ""
+"Give the account a name (e.g. Monzo), choose its type and currency and enter "
+"the balance it has today. Then click Save."
+
+#: .\profiles\onboarding.py:83
+msgid ""
+"Aqui você cria suas contas: bancos, carteira, poupança. Cada uma tem sua "
+"moeda e seu saldo."
+msgstr ""
+"This is where you create your accounts: banks, wallet, savings. Each one has "
+"its own currency and balance."
+
+#: .\profiles\onboarding.py:92
 msgid "Crie sua primeira categoria"
 msgstr "Create your first category"
 
-#: .\profiles\onboarding.py:79
+#: .\profiles\onboarding.py:94
 msgid ""
 "Categorias organizam seu dinheiro: Salário, Mercado, Aluguel... Crie a "
 "primeira por aqui."
@@ -379,7 +387,7 @@ msgstr ""
 "Categories organise your money: Salary, Groceries, Rent... Create the first "
 "one here."
 
-#: .\profiles\onboarding.py:83
+#: .\profiles\onboarding.py:98
 msgid ""
 "Dê um nome (ex.: Mercado) e escolha se ela é de entrada ou de saída. Cada "
 "transação usa uma categoria do mesmo tipo."
@@ -387,7 +395,7 @@ msgstr ""
 "Give it a name (e.g. Groceries) and choose whether it is for income or "
 "expenses. Each transaction uses a category of the same type."
 
-#: .\profiles\onboarding.py:87
+#: .\profiles\onboarding.py:102
 msgid ""
 "Aqui você cria categorias de entrada e de saída para organizar suas "
 "transações."
@@ -395,7 +403,7 @@ msgstr ""
 "This is where you create income and expense categories to organise your "
 "transactions."
 
-#: .\profiles\onboarding.py:90 .\templates\categories\category_form.html:4
+#: .\profiles\onboarding.py:105 .\templates\categories\category_form.html:4
 #: .\templates\categories\category_form.html:10
 #: .\templates\categories\category_list.html:14 .\templates\dashboard.html:25
 #: .\templates\dashboard.html:143
@@ -403,18 +411,18 @@ msgstr ""
 msgid "Nova categoria"
 msgstr "New category"
 
-#: .\profiles\onboarding.py:96
+#: .\profiles\onboarding.py:111
 msgid "Registre sua primeira transação"
 msgstr "Record your first transaction"
 
-#: .\profiles\onboarding.py:98
+#: .\profiles\onboarding.py:113
 msgid ""
 "Agora registre um gasto ou um recebimento. É aqui que o seu saldo ganha vida."
 msgstr ""
 "Now record an expense or some income. This is where your balance comes to "
 "life."
 
-#: .\profiles\onboarding.py:102
+#: .\profiles\onboarding.py:117
 msgid ""
 "Informe a descrição, o valor, o tipo e a data, e escolha uma categoria do "
 "mesmo tipo. A conta principal já vem selecionada."
@@ -422,14 +430,14 @@ msgstr ""
 "Enter the description, amount, type and date, and choose a category of the "
 "same type. Your main account is already selected."
 
-#: .\profiles\onboarding.py:106
+#: .\profiles\onboarding.py:121
 msgid ""
 "Aqui você registra entradas e saídas. O saldo das contas se atualiza na hora."
 msgstr ""
 "This is where you record income and expenses. Account balances update "
 "straight away."
 
-#: .\profiles\onboarding.py:109 .\templates\dashboard.html:22
+#: .\profiles\onboarding.py:124 .\templates\dashboard.html:22
 #: .\templates\dashboard.html:141
 #: .\templates\transactions\transaction_form.html:4
 #: .\templates\transactions\transaction_form.html:10
@@ -437,16 +445,117 @@ msgstr ""
 msgid "Nova transação"
 msgstr "New transaction"
 
-#: .\profiles\onboarding.py:139
+#: .\profiles\onboarding.py:135
+msgid "Crie uma segunda conta"
+msgstr "Create a second account"
+
+#: .\profiles\onboarding.py:137
+msgid ""
+"Para transferir, você precisa de duas contas. Crie a segunda (uma poupança, "
+"por exemplo) por aqui."
+msgstr ""
+"To make a transfer, you need two accounts. Create the second one (a savings "
+"account, for example) here."
+
+#: .\profiles\onboarding.py:141
+msgid ""
+"Dê um nome (ex.: Poupança), escolha o tipo e informe o saldo que ela tem "
+"hoje. A conta principal continua a mesma."
+msgstr ""
+"Give it a name (e.g. Savings), choose its type and enter the balance it has "
+"today. Your main account stays the same."
+
+#: .\profiles\onboarding.py:151
+msgid "Faça sua primeira transferência"
+msgstr "Make your first transfer"
+
+#: .\profiles\onboarding.py:153
+msgid ""
+"Transferências movem dinheiro entre as suas contas, sem contar como entrada "
+"nem saída. Faça a primeira por aqui."
+msgstr ""
+"Transfers move money between your accounts without counting as income or "
+"expenses. Make the first one here."
+
+#: .\profiles\onboarding.py:157
+msgid ""
+"Escolha a origem (a conta principal já vem selecionada), o destino e o "
+"valor. Entre moedas diferentes, informe também o valor recebido."
+msgstr ""
+"Choose the source (your main account is already selected), the destination "
+"and the amount. Between different currencies, also enter the amount "
+"received."
+
+#: .\profiles\onboarding.py:162
+msgid ""
+"Aqui você move dinheiro entre as suas contas. O saldo das duas muda, mas os "
+"totais do mês não."
+msgstr ""
+"This is where you move money between your accounts. Both balances change, "
+"but the month totals do not."
+
+#: .\profiles\onboarding.py:165 .\templates\dashboard.html:23
+#: .\templates\transfers\transfer_form.html:4
+#: .\templates\transfers\transfer_form.html:10
+#: .\templates\transfers\transfer_list.html:14
+msgid "Nova transferência"
+msgstr "New transfer"
+
+#: .\profiles\onboarding.py:185 .\templates\components\_balance_toggle.html:19
+msgid "Ocultar saldos"
+msgstr "Hide balances"
+
+#: .\profiles\onboarding.py:187
+msgid ""
+"Vai usar o Finanpy perto de outras pessoas? Use este botão para esconder os "
+"saldos e os totais do mês. A escolha fica salva."
+msgstr ""
+"Using Finanpy near other people? Use this button to hide the balances and "
+"the month totals. Your choice is saved."
+
+#: .\profiles\onboarding.py:195
+msgid "Idioma e tema"
+msgstr "Language and theme"
+
+#: .\profiles\onboarding.py:197
+msgid "No menu você troca o idioma (PT/EN) e o tema: sistema, claro ou escuro."
+msgstr ""
+"In the menu you can change the language (PT/EN) and the theme: system, light"
+" or dark."
+
+#: .\profiles\onboarding.py:207
+msgid ""
+"A conta principal já vem selecionada nas novas transações e transferências. "
+"Para trocar, edite outra conta e marque \"Conta principal\"."
+msgstr ""
+"Your main account is preselected for new transactions and transfers. To "
+"change it, edit another account and tick \"Main account\"."
+
+#: .\profiles\onboarding.py:216
+msgid "Filtros"
+msgstr "Filters"
+
+#: .\profiles\onboarding.py:218
+msgid ""
+"Filtre por mês e por tipo: os totais de entradas e saídas acompanham o "
+"filtro."
+msgstr "Filter by month and type: the income and expense totals follow the filter."
+
+#: .\profiles\onboarding.py:258
+#, python-format
+msgid "Missão bônus %(number)s de %(total)s"
+msgstr "Bonus mission %(number)s of %(total)s"
+
+#: .\profiles\onboarding.py:261
 #, python-format
 msgid "Missão %(number)s de %(total)s"
 msgstr "Mission %(number)s of %(total)s"
 
-#: .\profiles\onboarding.py:160
+#: .\profiles\onboarding.py:290
 msgid "Bem-vindo ao Finanpy!"
 msgstr "Welcome to Finanpy!"
 
-#: .\profiles\onboarding.py:162
+#: .\profiles\onboarding.py:292
 msgid ""
 "Em três missões rápidas você deixa suas finanças prontas: uma conta, uma "
 "categoria e a sua primeira transação. Vamos lá?"
@@ -454,15 +563,19 @@ msgstr ""
 "Three quick missions will get your finances ready: an account, a category "
 "and your first transaction. Shall we start?"
 
-#: .\profiles\onboarding.py:165
+#: .\profiles\onboarding.py:295
 msgid "Começar"
 msgstr "Start"
 
-#: .\profiles\onboarding.py:172 .\profiles\onboarding.py:221
-msgid "Missões cumpridas!"
-msgstr "Missions accomplished!"
+#: .\profiles\onboarding.py:302
+msgid ""
+"Este é o seu saldo total, já com as suas transações. Quer aprender a "
+"transferir entre contas? Encare a missão bônus."
+msgstr ""
+"This is your total balance, including your transactions. Want to learn how "
+"to transfer between accounts? Take on the bonus mission."
 
-#: .\profiles\onboarding.py:174
+#: .\profiles\onboarding.py:307
 msgid ""
 "Este é o seu saldo total, já com as suas transações. Daqui em diante, é só "
 "registrar suas entradas e saídas."
@@ -470,34 +583,65 @@ msgstr ""
 "This is your total balance, including your transactions. From now on, just "
 "record your income and expenses."
 
-#: .\profiles\onboarding.py:210
-msgid "Próximo"
-msgstr "Next"
+#: .\profiles\onboarding.py:312 .\profiles\onboarding.py:398
+msgid "Missões cumpridas!"
+msgstr "Missions accomplished!"
 
-#: .\profiles\onboarding.py:222
+#: .\profiles\onboarding.py:323 .\profiles\onboarding.py:398
+msgid "Missão bônus cumprida!"
+msgstr "Bonus mission accomplished!"
+
+#: .\profiles\onboarding.py:325
+msgid ""
+"Aqui estão os saldos das suas contas, já com a transferência. Agora você "
+"domina o Finanpy."
+msgstr ""
+"Here are your account balances, including the transfer. You have now "
+"mastered Finanpy."
+
+#: .\profiles\onboarding.py:345
+msgid "Dica"
+msgstr "Tip"
+
+#: .\profiles\onboarding.py:399
 msgid "Veja o resultado no dashboard e conclua o tutorial."
 msgstr "See the result on the dashboard and finish the tutorial."
 
-#: .\profiles\onboarding.py:224 .\templates\components\_navbar_public.html:14
+#: .\profiles\onboarding.py:401 .\templates\components\_navbar_public.html:14
 #: .\templates\home.html:28
 msgid "Ir para o dashboard"
 msgstr "Go to the dashboard"
+
+#: .\profiles\onboarding.py:422
+msgid "Próximo"
+msgstr "Next"
 
 #: .\profiles\views.py:46
 msgid "Perfil atualizado com sucesso."
 msgstr "Profile updated successfully."
 
-#: .\profiles\views.py:146
+#: .\profiles\views.py:151
 msgid "Tutorial concluído. Bom proveito!"
 msgstr "Tutorial completed. Enjoy!"
 
-#: .\profiles\views.py:148
+#: .\profiles\views.py:153
 msgid "Tutorial encerrado. Você pode refazê-lo quando quiser no seu perfil."
 msgstr "Tutorial closed. You can take it again at any time from your profile."
 
-#: .\profiles\views.py:151
+#: .\profiles\views.py:156
 msgid "Tutorial reiniciado."
 msgstr "Tutorial restarted."
+
+#: .\profiles\views.py:157
+msgid "Missão bônus iniciada."
+msgstr "Bonus mission started."
+
+#: .\profiles\views.py:160
+msgid ""
+"Dicas desativadas. Para vê-las de novo, refaça o tutorial no seu perfil."
+msgstr ""
+"Tips turned off. To see them again, take the tutorial again from your "
+"profile."
 
 #: .\templates\accounts\account_confirm_delete.html:4
 #: .\templates\accounts\account_confirm_delete.html:10
@@ -703,10 +847,6 @@ msgstr "No expense categories yet."
 msgid "Mostrar saldos"
 msgstr "Show balances"
 
-#: .\templates\components\_balance_toggle.html:19
-msgid "Ocultar saldos"
-msgstr "Hide balances"
-
 #: .\templates\components\_hidden_balance.html:4
 msgid "Saldo oculto"
 msgstr "Hidden balance"
@@ -726,11 +866,23 @@ msgstr "Log in"
 msgid "Cadastre-se"
 msgstr "Sign up"
 
-#: .\templates\components\_onboarding.html:34
+#: .\templates\components\_onboarding.html:39
 msgid "Pular tutorial"
 msgstr "Skip tutorial"
 
-#: .\templates\components\_onboarding.html:42
+#: .\templates\components\_onboarding.html:44
+msgid "Não mostrar dicas"
+msgstr "No more tips"
+
+#: .\templates\components\_onboarding.html:53
+msgid "Entendi"
+msgstr "Got it"
+
+#: .\templates\components\_onboarding.html:58
+msgid "Missão bônus"
+msgstr "Bonus mission"
+
+#: .\templates\components\_onboarding.html:63
 msgid "Concluir"
 msgstr "Finish"
 
@@ -816,12 +968,6 @@ msgstr "Summary for <span class=\"text-ink-2\">%(month_label)s</span>"
 #: .\templates\dashboard.html:21
 msgid "Atalhos"
 msgstr "Shortcuts"
-
-#: .\templates\dashboard.html:23 .\templates\transfers\transfer_form.html:4
-#: .\templates\transfers\transfer_form.html:10
-#: .\templates\transfers\transfer_list.html:14
-msgid "Nova transferência"
-msgstr "New transfer"
 
 #: .\templates\dashboard.html:36
 msgid "Saldo total"

@@ -11,7 +11,7 @@
       <p class="page-subtitle">{% translate 'Movimentações entre suas contas. Não contam como entrada nem saída.' %}</p>
     </div>
     {# Único btn-primary da tela, sempre visível; o estado vazio não repete a ação. #}
-    <a href="{% url 'transfer_create' %}" class="btn-primary shrink-0 self-start sm:self-auto">{% translate 'Nova transferência' %}</a>
+    <a href="{% url 'transfer_create' %}" class="btn-primary shrink-0 self-start sm:self-auto" data-tour="transfer-create">{% translate 'Nova transferência' %}</a>
   </div>
 
   {% if transfers %}

@@ -15,8 +15,9 @@ from accounts.models import Account
 from categories.models import Category, CategoryType
 from profiles.forms import ProfileForm, UserNameForm
 from profiles.models import Profile, Theme
-from profiles.onboarding import RECAP_SESSION_KEY
+from profiles.onboarding import RECAP_SESSION_KEY, TIP_KEYS
 from transactions.models import Transaction
+from transfers.models import Transfer
 
 User = get_user_model()
 
@@ -826,6 +827,28 @@ class OnboardingMigrationTests(TransactionTestCase):
             .onboarding_completed
         )
 
+    def test_existing_profiles_get_no_tips(self):
+        before = [('profiles', '0005_profile_onboarding_completed')]
+        after = [('profiles', '0006_profile_onboarding_bonus_seen_tips')]
+        executor = MigrationExecutor(connection)
+        executor.migrate(before)
+        old_apps = executor.loader.project_state(before).apps
+        user = old_apps.get_model('users', 'User').objects.create(
+            email='antiga@example.com',
+        )
+        old_apps.get_model('profiles', 'Profile').objects.create(
+            user_id=user.pk,
+        )
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(after)
+        new_apps = executor.loader.project_state(after).apps
+        profile = new_apps.get_model('profiles', 'Profile').objects.get(
+            user_id=user.pk,
+        )
+        self.assertEqual(profile.seen_tips, list(TIP_KEYS))
+        self.assertFalse(profile.onboarding_bonus)
+
 
 class OnboardingTests(TestCase):
     """First-access tutorial in missions (PRD RF56-RF58)."""
@@ -868,9 +891,10 @@ class OnboardingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return response.context['steps']
 
-    def complete(self):
+    def complete(self, tips_seen=False):
         Profile.objects.filter(user=self.user).update(
             onboarding_completed=True,
+            seen_tips=list(TIP_KEYS) if tips_seen else [],
         )
 
     # Who sees it
@@ -882,8 +906,8 @@ class OnboardingTests(TestCase):
         self.assertContains(response, 'id="onboarding-steps"')
         self.assertContains(response, 'Pular tutorial')
 
-    def test_completed_tutorial_is_not_rendered(self):
-        self.complete()
+    def test_completed_tutorial_without_tips_renders_nothing(self):
+        self.complete(tips_seen=True)
         for name in ('dashboard', 'account_list', 'account_create'):
             response = self.client.get(reverse(name))
             self.assertFalse(response.wsgi_request.onboarding_active)
@@ -1041,7 +1065,9 @@ class OnboardingTests(TestCase):
         messages = [str(m) for m in get_messages(response.wsgi_request)]
         self.assertEqual(messages, ['Tutorial concluído. Bom proveito!'])
         page = self.client.get(reverse('dashboard'))
-        self.assertNotContains(page, 'onboarding-steps')
+        self.assertFalse(page.wsgi_request.onboarding_active)
+        modes = {step['mode'] for step in page.context['steps']}
+        self.assertEqual(modes, {'tip'})
 
     def test_unsafe_next_goes_to_dashboard(self):
         response = self.client.post(
@@ -1080,3 +1106,250 @@ class OnboardingTests(TestCase):
         response = self.client.get(reverse('profile'))
         self.assertContains(response, 'value="restart"')
         self.assertContains(response, 'Refazer tutorial')
+
+
+class OnboardingBonusAndTipsTests(TestCase):
+    """Bonus mission and contextual tips (PRD RF59-RF61)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_user()
+        cls.url = reverse('onboarding_update')
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def profile(self):
+        return Profile.objects.get(user=self.user)
+
+    def set_profile(self, **fields):
+        Profile.objects.filter(user=self.user).update(**fields)
+
+    def create_basics(self):
+        self.main = Account.objects.create(
+            user=self.user, name='Nubank', is_main=True,
+        )
+        category = Category.objects.create(
+            user=self.user,
+            name='Mercado',
+            category_type=CategoryType.EXPENSE,
+        )
+        Transaction.objects.create(
+            user=self.user,
+            account=self.main,
+            category=category,
+            description='Feira',
+            amount=Decimal('50.00'),
+            transaction_type=CategoryType.EXPENSE,
+            date=timezone.localdate(),
+        )
+
+    def create_savings(self):
+        return Account.objects.create(user=self.user, name='Poupança')
+
+    def create_transfer(self, to_account):
+        Transfer.objects.create(
+            user=self.user,
+            from_account=self.main,
+            to_account=to_account,
+            amount=Decimal('10.00'),
+            received_amount=Decimal('10.00'),
+            date=timezone.localdate(),
+        )
+
+    def steps(self, name):
+        response = self.client.get(reverse(name))
+        self.assertEqual(response.status_code, 200)
+        return response.context['steps'] if response.context else []
+
+    # Bonus mission
+
+    def test_final_step_offers_bonus(self):
+        self.create_basics()
+        (step,) = self.steps('dashboard')
+        self.assertTrue(step['complete'])
+        self.assertTrue(step['bonus'])
+        self.assertIn('missão bônus', step['text'])
+        self.assertContains(
+            self.client.get(reverse('dashboard')), 'value="bonus"',
+        )
+
+    def test_no_bonus_offer_when_already_done(self):
+        self.create_basics()
+        self.create_transfer(self.create_savings())
+        (step,) = self.steps('dashboard')
+        self.assertTrue(step['complete'])
+        self.assertFalse(step['bonus'])
+
+    def test_bonus_action_starts_bonus_mission(self):
+        self.create_basics()
+        response = self.client.post(
+            self.url, {'action': 'bonus', 'next': reverse('dashboard')},
+        )
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertTrue(self.profile().onboarding_bonus)
+        self.assertFalse(self.profile().onboarding_completed)
+        messages = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertEqual(messages, ['Missão bônus iniciada.'])
+
+    def test_bonus_first_asks_for_second_account(self):
+        self.create_basics()
+        self.set_profile(onboarding_bonus=True)
+        (step,) = self.steps('dashboard')
+        self.assertEqual(step['target'], 'account-create')
+        self.assertEqual(step['title'], 'Crie uma segunda conta')
+        self.assertEqual(step['progress'], 'Missão bônus 1 de 2')
+        (form,) = self.steps('account_create')
+        self.assertEqual(form['mode'], 'dock')
+        self.assertIn('Poupança', form['text'])
+
+    def test_bonus_then_asks_for_transfer(self):
+        self.create_basics()
+        self.create_savings()
+        self.set_profile(onboarding_bonus=True)
+        (step,) = self.steps('account_list')
+        self.assertEqual(step['target'], 'transfer-create')
+        self.assertEqual(step['progress'], 'Missão bônus 2 de 2')
+        self.assertEqual(step['link_url'], reverse('transfer_create'))
+        (form,) = self.steps('transfer_create')
+        self.assertEqual(form['mode'], 'dock')
+        self.assertIn('valor recebido', form['text'])
+
+    def test_bonus_done_points_to_accounts(self):
+        self.create_basics()
+        self.create_transfer(self.create_savings())
+        self.set_profile(onboarding_bonus=True)
+        (step,) = self.steps('dashboard')
+        self.assertEqual(step['target'], 'accounts')
+        self.assertEqual(step['title'], 'Missão bônus cumprida!')
+        self.assertTrue(step['complete'])
+        (dock,) = self.steps('transfer_list')
+        self.assertEqual(dock['title'], 'Missão bônus cumprida!')
+        self.assertEqual(dock['link_url'], reverse('dashboard'))
+
+    def test_dashboard_marks_bonus_targets(self):
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'data-tour="transfer-create"')
+        self.assertContains(response, 'data-tour="accounts"')
+
+    def test_recap_includes_transfer_when_done(self):
+        self.create_basics()
+        self.create_transfer(self.create_savings())
+        session = self.client.session
+        session[RECAP_SESSION_KEY] = True
+        session.save()
+        targets = [step['target'] for step in self.steps('dashboard')]
+        self.assertEqual(targets, [
+            '', 'account-create', 'category-create', 'transaction-create',
+            'transfer-create', 'balance',
+        ])
+
+    def test_bonus_counts_only_own_data(self):
+        self.create_basics()
+        other = create_user(email='joao@example.com')
+        Account.objects.create(user=other, name='A', is_main=True)
+        Account.objects.create(user=other, name='B')
+        self.set_profile(onboarding_bonus=True)
+        (step,) = self.steps('dashboard')
+        self.assertEqual(step['target'], 'account-create')
+
+    # Tips
+
+    def test_new_user_has_all_tips_pending(self):
+        self.assertEqual(self.profile().seen_tips, [])
+        response = self.client.get(reverse('dashboard'))
+        self.assertEqual(
+            response.wsgi_request.pending_tips, list(TIP_KEYS),
+        )
+
+    def test_no_tips_during_tutorial(self):
+        steps = self.steps('dashboard')
+        self.assertNotIn('tip', {step['mode'] for step in steps})
+
+    def test_tips_by_page_after_tutorial(self):
+        self.set_profile(onboarding_completed=True)
+        expected = {
+            'dashboard': ['hide_balances', 'preferences'],
+            'account_list': ['hide_balances', 'main_account'],
+            'transaction_list': ['transaction_filters'],
+            'category_list': [],
+        }
+        for name, tips in expected.items():
+            steps = self.steps(name)
+            self.assertEqual([step['tip'] for step in steps], tips, name)
+            for step in steps:
+                self.assertEqual(step['mode'], 'tip')
+                self.assertEqual(step['progress'], 'Dica')
+
+    def test_pages_mark_tip_targets(self):
+        self.set_profile(onboarding_completed=True)
+        Account.objects.create(user=self.user, name='Nubank', is_main=True)
+        targets = {
+            'dashboard': ['balance-toggle', 'preferences'],
+            'account_list': ['balance-toggle', 'main-account'],
+            'transaction_list': ['transaction-filters'],
+        }
+        for name, names in targets.items():
+            response = self.client.get(reverse(name))
+            for target in names:
+                self.assertContains(response, f'data-tour="{target}"')
+        self.assertContains(
+            self.client.get(reverse('transfer_list')),
+            'data-tour="transfer-create"',
+        )
+
+    def test_tip_action_marks_tip_seen(self):
+        self.set_profile(onboarding_completed=True)
+        response = self.client.post(self.url, {
+            'action': 'tip',
+            'tip': 'hide_balances',
+            'next': reverse('account_list'),
+        })
+        self.assertRedirects(response, reverse('account_list'))
+        self.assertEqual(self.profile().seen_tips, ['hide_balances'])
+        self.assertEqual(list(get_messages(response.wsgi_request)), [])
+        steps = self.steps('account_list')
+        self.assertEqual([step['tip'] for step in steps], ['main_account'])
+
+    def test_tip_action_is_idempotent_and_rejects_unknown_tips(self):
+        self.client.post(self.url, {'action': 'tip', 'tip': 'preferences'})
+        self.client.post(self.url, {'action': 'tip', 'tip': 'preferences'})
+        self.client.post(self.url, {'action': 'tip', 'tip': 'bogus'})
+        self.assertEqual(self.profile().seen_tips, ['preferences'])
+
+    def test_tips_off_marks_every_tip(self):
+        self.set_profile(onboarding_completed=True)
+        response = self.client.post(self.url, {'action': 'tips_off'})
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertEqual(self.profile().seen_tips, list(TIP_KEYS))
+        page = self.client.get(reverse('dashboard'))
+        self.assertNotContains(page, 'onboarding-steps')
+
+    def test_restart_resets_tips_and_bonus(self):
+        self.set_profile(
+            onboarding_completed=True,
+            onboarding_bonus=True,
+            seen_tips=list(TIP_KEYS),
+        )
+        self.client.post(self.url, {'action': 'restart'})
+        profile = self.profile()
+        self.assertFalse(profile.onboarding_completed)
+        self.assertFalse(profile.onboarding_bonus)
+        self.assertEqual(profile.seen_tips, [])
+
+    def test_tip_actions_only_change_request_user(self):
+        other = create_user(email='joao@example.com')
+        self.client.post(self.url, {'action': 'tips_off'})
+        self.client.post(self.url, {'action': 'bonus'})
+        other.profile.refresh_from_db()
+        self.assertEqual(other.profile.seen_tips, [])
+        self.assertFalse(other.profile.onboarding_bonus)
+
+    def test_tips_in_english(self):
+        self.set_profile(onboarding_completed=True, language='en-gb')
+        steps = self.steps('dashboard')
+        self.assertEqual(steps[0]['title'], 'Hide balances')
+        self.assertEqual(steps[0]['progress'], 'Tip')
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'Got it')
+        self.assertContains(response, 'No more tips')

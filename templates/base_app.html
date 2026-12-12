@@ -15,7 +15,7 @@
       <header class="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-canvas/80 px-4 py-3 backdrop-blur lg:hidden">
         {% url 'dashboard' as dashboard_url %}
         {% include 'components/_logo.html' with url=dashboard_url %}
-        <button type="button" id="sidebar-open" class="btn-ghost px-2.5" aria-label="{% translate 'Abrir menu' %}" aria-controls="sidebar" aria-expanded="false">
+        <button type="button" id="sidebar-open" class="btn-ghost px-2.5" data-tour="preferences" aria-label="{% translate 'Abrir menu' %}" aria-controls="sidebar" aria-expanded="false">
           <svg class="size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
@@ -67,8 +67,8 @@
     })();
   </script>
 
-  {# Tutorial de primeiro acesso (RF56-RF58): só enquanto o perfil tem o tutorial pendente. #}
-  {% if request.onboarding_active %}
+  {# Tutorial de primeiro acesso (RF56-RF59) enquanto pendente; depois, dicas ainda não vistas (RF60). #}
+  {% if request.onboarding_active or request.pending_tips %}
     {% load onboarding %}
     {% onboarding_tour %}
   {% endif %}

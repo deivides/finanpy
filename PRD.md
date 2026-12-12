@@ -106,6 +106,9 @@ Oferecer uma forma **simples, rápida e visualmente agradável** de controlar as
 | RF56 | No primeiro acesso, o usuário recém-cadastrado é guiado por um tutorial em três missões, na ordem: criar a primeira conta, a primeira categoria e a primeira transação. Na tela em que a próxima ação acontece, um destaque (*spotlight*) escurece o resto da página e um balão com seta aponta o elemento ("Crie sua primeira conta por aqui"); nos formulários, um balão fixo no canto explica o que preencher sem cobrir os campos; nas demais telas, o mesmo balão mostra a missão atual com um botão que leva até ela. O usuário faz cada ação de verdade: nada é criado pelo tutorial. |
 | RF57 | O progresso das missões vem dos dados do usuário (ter conta, categoria e transação), então continua entre páginas e dispositivos sem nada salvo no navegador. Com as três missões cumpridas, o dashboard destaca o card de saldo e o botão "Concluir" encerra o tutorial. Quando o tutorial é refeito com as missões já cumpridas, o dashboard mostra as mesmas etapas como apresentação, com "Próximo". |
 | RF58 | Todo balão tem "Pular tutorial", que o encerra. Concluído ou pulado, o tutorial não aparece mais (`Profile.onboarding_completed`) até o usuário escolher "Refazer tutorial" no perfil. Usuários cadastrados antes desta funcionalidade não veem o tutorial (a migração os marca como concluído). |
+| RF59 | Com as três missões cumpridas, o balão final oferece, além de "Concluir", uma **missão bônus** opcional de transferência, em duas etapas: criar uma segunda conta e fazer a primeira transferência entre contas. Aceitá-la fica salvo no perfil (`onboarding_bonus`); o progresso vem dos dados (duas contas ou mais, alguma transferência), com o mesmo destaque, dica no formulário e balão no canto das missões. Cumprida, o dashboard destaca "Minhas contas" com "Concluir". Quem já tem duas contas e uma transferência não recebe a oferta. |
+| RF60 | Depois do tutorial (concluído ou pulado), **dicas contextuais** aparecem uma única vez, na primeira visita a um recurso: ocultar saldos (dashboard e contas), idioma e tema (dashboard; no mobile, apontando o botão do menu), conta principal (listagem de contas) e filtros de transações (listagem de transações). A dica destaca o elemento com o anel verde, sem escurecer a página, e mostra uma por vez. Só aparece se o elemento estiver visível. |
+| RF61 | "Entendi" marca a dica como vista (`Profile.seen_tips`); "Não mostrar dicas" marca todas. "Refazer tutorial" volta a mostrar as dicas e a oferta da missão bônus. Usuários cadastrados antes desta funcionalidade não veem as dicas (a migração as marca como vistas). |
 
 ### 6.4 Contas bancárias (app `accounts`)
 
@@ -367,7 +370,7 @@ finanpy
 | `/profile/toggle-balances/` | `BalanceVisibilityToggleView` (POST) | `toggle_balances` |
 | `/profile/language/` | `LanguageUpdateView` (POST; salva `Profile.language`, grava o cookie de idioma e volta para `next`) | `language_update` |
 | `/profile/theme/` | `ThemeUpdateView` (POST; salva `Profile.theme` e volta para `next`) | `theme_update` |
-| `/profile/onboarding/` | `OnboardingUpdateView` (POST; `action` = `complete` ou `skip` encerra o tutorial e volta para `next`; `restart` o reinicia e vai ao dashboard) | `onboarding_update` |
+| `/profile/onboarding/` | `OnboardingUpdateView` (POST; `action` = `complete` ou `skip` encerra o tutorial e volta para `next`; `restart` o reinicia, com dicas e missão bônus, e vai ao dashboard; `bonus` aceita a missão bônus; `tip` (+ `tip`) marca uma dica como vista; `tips_off` marca todas) | `onboarding_update` |
 | `/i18n/setlang/` | `set_language` nativo do Django (POST; só cookie, usado na navbar pública) | `set_language` |
 | `/accounts/` | `AccountListView` | `account_list` |
 | `/accounts/new/` | `AccountCreateView` | `account_create` |
@@ -416,6 +419,8 @@ erDiagram
         string timezone "nome IANA, padrão America/Sao_Paulo"
         string theme "system | light | dark, padrão system"
         boolean onboarding_completed "tutorial concluído ou pulado, padrão False"
+        boolean onboarding_bonus "missão bônus aceita, padrão False"
+        json seen_tips "chaves das dicas já vistas, padrão []"
         datetime created_at
         datetime updated_at
     }
@@ -548,7 +553,7 @@ O `<style type="text/tailwindcss">` do `base.html` é a fonte da verdade; a tabe
 | Menu lateral | `nav-link`, `nav-link-active` | Pílulas `font-semibold text-ink-2`; ativo: `bg-mint text-mint-ink`. |
 | Seletores | `segmented`, `segmented-item`, `segmented-item-active` | Controle segmentado em pílula (`bg-ink/6`); item ativo `bg-surface text-ink ring-1 ring-line`. Usado pelos seletores de idioma e de tema. |
 | Logo | `components/_logo.html` (`brand-logo`, `brand-mark`) | Quadrado verde `rounded-[10px]` com "F" `font-black` em `on-brand`, seguido de "Finanpy" `font-black text-ink`. |
-| Tutorial (RF56) | `tour-spotlight`, `tour-popover`, `tour-arrow` | `tour-spotlight`: recorte `rounded-3xl` com anel `brand` sobre o elemento-alvo e o resto da página escurecido (`box-shadow` de `black/60`), sem bloquear cliques (`pointer-events-none`). `tour-popover`: balão `card` com borda `brand` e `max-w-sm`, ao lado do alvo ou fixo no canto inferior (largura total no mobile). `tour-arrow`: seta `text-brand` que pula (`animate-bounce`, só com `motion-safe`) apontando o alvo. |
+| Tutorial (RF56) | `tour-spotlight`, `tour-popover`, `tour-arrow` | `tour-spotlight`: recorte `rounded-3xl` com anel `brand` sobre o elemento-alvo e o resto da página escurecido (`box-shadow` de `black/60`), sem bloquear cliques (`pointer-events-none`). `tour-popover`: balão `card` com borda `brand` e `max-w-sm`, ao lado do alvo ou fixo no canto inferior (largura total no mobile). `tour-arrow`: seta `text-brand` que pula (`animate-bounce`, só com `motion-safe`) apontando o alvo. `tour-spotlight-soft`: variante das dicas (RF60), só o anel, sem escurecer. |
 | Ícone de destaque | `feature-icon` | `size-12 rounded-2xl bg-mint text-mint-ink` (home, estado vazio). |
 
 - **Favicon**: SVG inline em data URI no `<head>`: quadrado `rx=10` em `#9fe870` com o "F" em `#163300` desenhado como `path`. `<meta name="theme-color">` em branco (claro) e `#0e0f0c` (escuro).
@@ -613,69 +618,69 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 ### Épico 1 — Acesso e autenticação
 
 **US01** — Como visitante, quero ver uma página de apresentação para entender o que é o Finanpy.
-- [ ] A página `/` é acessível sem login.
-- [ ] Exibe título, descrição do produto e botões "Cadastre-se" e "Entrar".
-- [ ] É responsiva e segue o design system.
+- [X] A página `/` é acessível sem login.
+- [X] Exibe título, descrição do produto e botões "Cadastre-se" e "Entrar".
+- [X] É responsiva e segue o design system.
 
 **US02** — Como visitante, quero me cadastrar com meu e-mail para começar a usar o sistema.
-- [ ] Formulário com nome, sobrenome, e-mail, senha e confirmação de senha.
-- [ ] E-mail duplicado exibe erro "Já existe um usuário com este e-mail."
-- [ ] Senhas fracas ou divergentes exibem erros em português.
-- [ ] Após cadastro, sou autenticado e levado ao dashboard.
-- [ ] Um perfil é criado automaticamente.
+- [X] Formulário com nome, sobrenome, e-mail, senha e confirmação de senha.
+- [X] E-mail duplicado exibe erro "Já existe um usuário com este e-mail."
+- [X] Senhas fracas ou divergentes exibem erros em português.
+- [X] Após cadastro, sou autenticado e levado ao dashboard.
+- [X] Um perfil é criado automaticamente.
 
 **US03** — Como usuário, quero entrar com e-mail e senha.
-- [ ] O campo de login é rotulado "E-mail".
-- [ ] Credenciais inválidas exibem mensagem de erro sem revelar qual campo está errado.
-- [ ] Após login, sou redirecionado ao dashboard.
+- [X] O campo de login é rotulado "E-mail".
+- [X] Credenciais inválidas exibem mensagem de erro sem revelar qual campo está errado.
+- [X] Após login, sou redirecionado ao dashboard.
 
 **US04** — Como usuário, quero sair do sistema.
-- [ ] O botão "Sair" encerra a sessão via POST.
-- [ ] Sou redirecionado à página inicial.
+- [X] O botão "Sair" encerra a sessão via POST.
+- [X] Sou redirecionado à página inicial.
 
 ### Épico 2 — Perfil
 
 **US05** — Como usuário, quero editar meus dados pessoais.
-- [ ] Posso alterar nome, sobrenome, telefone e data de nascimento.
-- [ ] Vejo mensagem "Perfil atualizado com sucesso."
+- [X] Posso alterar nome, sobrenome, telefone e data de nascimento.
+- [X] Vejo mensagem "Perfil atualizado com sucesso."
 
 **US14** — Como usuário, quero ocultar meus saldos para ter privacidade ao usar o sistema perto de outras pessoas.
-- [ ] No dashboard e na listagem de contas, há um botão "Ocultar saldos" / "Mostrar saldos".
-- [ ] Com os saldos ocultos, o saldo total, o saldo de cada conta e as entradas, saídas e resultado do mês aparecem como "R$ ••••••", em cor neutra (sem revelar valor negativo).
-- [ ] A preferência continua valendo depois de sair e entrar de novo.
-- [ ] Os valores das transações (últimas transações e listagem) continuam visíveis.
+- [X] No dashboard e na listagem de contas, há um botão "Ocultar saldos" / "Mostrar saldos".
+- [X] Com os saldos ocultos, o saldo total, o saldo de cada conta e as entradas, saídas e resultado do mês aparecem como "R$ ••••••", em cor neutra (sem revelar valor negativo).
+- [X] A preferência continua valendo depois de sair e entrar de novo.
+- [X] Os valores das transações (últimas transações e listagem) continuam visíveis.
 
 **US16** — Como usuário que vive fora do Brasil, quero usar o sistema em português ou em inglês.
-- [ ] No Perfil, há uma seção "Preferências" com "Idioma" (Português (Brasil) / English (UK)).
-- [ ] Na sidebar, o seletor "PT" / "EN" troca o idioma na hora e me mantém na mesma página.
-- [ ] Em inglês, menus, títulos, botões, formulários, mensagens, erros de validação, estados vazios e nomes de tipos e moedas aparecem em inglês.
-- [ ] Meus dados (nomes de contas e categorias, descrições, banco) aparecem exatamente como digitei, em qualquer idioma.
-- [ ] Em inglês e em português, as datas aparecem com o dia primeiro (`02/12/2026`); os números aparecem como `€ 1,234.56` em inglês e `€ 1.234,56` em português.
-- [ ] A escolha continua valendo depois de sair e entrar de novo, inclusive em outro dispositivo.
-- [ ] Na home, no login e no cadastro, o idioma segue o navegador e posso trocá-lo pela navbar; ao me cadastrar, esse idioma vira o do meu perfil.
+- [X] No Perfil, há uma seção "Preferências" com "Idioma" (Português (Brasil) / English (UK)).
+- [X] Na sidebar, o seletor "PT" / "EN" troca o idioma na hora e me mantém na mesma página.
+- [X] Em inglês, menus, títulos, botões, formulários, mensagens, erros de validação, estados vazios e nomes de tipos e moedas aparecem em inglês.
+- [X] Meus dados (nomes de contas e categorias, descrições, banco) aparecem exatamente como digitei, em qualquer idioma.
+- [X] Em inglês e em português, as datas aparecem com o dia primeiro (`02/12/2026`); os números aparecem como `€ 1,234.56` em inglês e `€ 1.234,56` em português.
+- [X] A escolha continua valendo depois de sair e entrar de novo, inclusive em outro dispositivo.
+- [X] Na home, no login e no cadastro, o idioma segue o navegador e posso trocá-lo pela navbar; ao me cadastrar, esse idioma vira o do meu perfil.
 
 **US17** — Como usuário que vive em outro fuso horário, quero que o "mês corrente" siga o meu relógio.
-- [ ] No Perfil, em "Preferências", escolho o fuso horário (por exemplo `Europe/Dublin`); o padrão é `America/Sao_Paulo`.
-- [ ] Os totais do mês no dashboard e a data padrão de uma nova transação usam o "hoje" do meu fuso.
+- [X] No Perfil, em "Preferências", escolho o fuso horário (por exemplo `Europe/Dublin`); o padrão é `America/Sao_Paulo`.
+- [X] Os totais do mês no dashboard e a data padrão de uma nova transação usam o "hoje" do meu fuso.
 
 ### Épico 3 — Contas bancárias
 
 **US06** — Como usuário, quero cadastrar minhas contas bancárias.
-- [ ] Informo nome, banco, tipo e saldo inicial.
-- [ ] A conta aparece na listagem com saldo atual calculado.
+- [X] Informo nome, banco, tipo e saldo inicial.
+- [X] A conta aparece na listagem com saldo atual calculado.
 
 **US07** — Como usuário, quero editar e excluir minhas contas.
-- [ ] Só vejo e altero contas minhas (acesso a conta de outro usuário retorna 404).
-- [ ] A exclusão exige confirmação e avisa que as transações da conta também serão excluídas.
+- [X] Só vejo e altero contas minhas (acesso a conta de outro usuário retorna 404).
+- [X] A exclusão exige confirmação e avisa que as transações da conta também serão excluídas.
 
 **US15** — Como usuário com contas em países diferentes, quero que cada conta tenha sua moeda.
-- [ ] Escolho a moeda (BRL, EUR, USD ou GBP) ao cadastrar ou editar a conta; o padrão é BRL.
-- [ ] A listagem de contas mostra a moeda (badge) e o saldo com o símbolo certo (`€ 1.234,56`).
-- [ ] No formulário de transação, cada conta aparece com a moeda ("AIB (EUR)").
-- [ ] Transações, saldos e totais aparecem com o símbolo da moeda da conta.
-- [ ] O dashboard e os totais da listagem de transações mostram uma linha por moeda; reais e euros nunca são somados.
-- [ ] Ao trocar a moeda de uma conta com transações, preciso confirmar, e vejo o aviso de que os valores não são convertidos.
-- [ ] Com os saldos ocultos, cada valor mascarado mantém o símbolo da sua moeda (`€ ••••••`).
+- [X] Escolho a moeda (BRL, EUR, USD ou GBP) ao cadastrar ou editar a conta; o padrão é BRL.
+- [X] A listagem de contas mostra a moeda (badge) e o saldo com o símbolo certo (`€ 1.234,56`).
+- [X] No formulário de transação, cada conta aparece com a moeda ("AIB (EUR)").
+- [X] Transações, saldos e totais aparecem com o símbolo da moeda da conta.
+- [X] O dashboard e os totais da listagem de transações mostram uma linha por moeda; reais e euros nunca são somados.
+- [X] Ao trocar a moeda de uma conta com transações, preciso confirmar, e vejo o aviso de que os valores não são convertidos.
+- [X] Com os saldos ocultos, cada valor mascarado mantém o símbolo da sua moeda (`€ ••••••`).
 
 **US18** — Como usuário com várias contas, quero ter uma conta principal para o dia a dia.
 - [X] A primeira conta que cadastro é a principal; só existe uma principal por vez.
@@ -704,40 +709,50 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 - [X] Posso pular o tutorial a qualquer momento e refazê-lo pelo perfil.
 - [X] Funciona no celular, no modo claro e no escuro e nos dois idiomas.
 
+**US22** — Como usuário que terminou o tutorial, quero uma missão bônus para aprender a transferir entre contas.
+- [X] Ao terminar as três missões, posso aceitar a missão bônus ou concluir o tutorial.
+- [X] A missão bônus me guia para criar uma segunda conta e fazer minha primeira transferência.
+- [X] Ao terminar, vejo os saldos das duas contas e concluo o tutorial.
+
+**US23** — Como usuário, quero dicas rápidas na primeira vez que encontro um recurso menos óbvio.
+- [X] Vejo uma dica de cada vez, sem a tela escurecer: ocultar saldos, idioma e tema, conta principal e filtros de transações.
+- [X] Cada dica aparece uma única vez; "Entendi" a dispensa e "Não mostrar dicas" dispensa todas.
+- [X] Refazer o tutorial volta a mostrar as dicas.
+
 ### Épico 4 — Categorias
 
 **US08** — Como usuário, quero criar categorias de entrada e saída.
-- [ ] Informo nome e tipo.
-- [ ] Não posso ter duas categorias com mesmo nome e tipo.
+- [X] Informo nome e tipo.
+- [X] Não posso ter duas categorias com mesmo nome e tipo.
 
 **US09** — Como usuário, quero editar e excluir categorias.
-- [ ] Categoria com transações não pode ser excluída; vejo mensagem explicativa.
+- [X] Categoria com transações não pode ser excluída; vejo mensagem explicativa.
 
 ### Épico 5 — Transações
 
 **US10** — Como usuário, quero registrar uma entrada ou saída.
-- [ ] Informo descrição, valor, tipo, data, conta e categoria.
-- [ ] Só vejo minhas contas e categorias nos selects.
-- [ ] Valor deve ser maior que zero.
-- [ ] Categoria deve ser do mesmo tipo da transação.
-- [ ] A data vem preenchida com o dia atual.
+- [X] Informo descrição, valor, tipo, data, conta e categoria.
+- [X] Só vejo minhas contas e categorias nos selects.
+- [X] Valor deve ser maior que zero.
+- [X] Categoria deve ser do mesmo tipo da transação.
+- [X] A data vem preenchida com o dia atual.
 
 **US11** — Como usuário, quero ver e filtrar minhas transações.
-- [ ] Lista ordenada por data decrescente, paginada (20 por página).
-- [ ] Filtro por mês/ano e por tipo.
-- [ ] Entradas em verde, saídas em rosa.
+- [X] Lista ordenada por data decrescente, paginada (20 por página).
+- [X] Filtro por mês/ano e por tipo.
+- [X] Entradas em verde, saídas em rosa.
 
 **US12** — Como usuário, quero editar e excluir transações.
-- [ ] Alterações refletem imediatamente no saldo das contas e no dashboard.
+- [X] Alterações refletem imediatamente no saldo das contas e no dashboard.
 
 ### Épico 6 — Dashboard
 
 **US13** — Como usuário, quero uma visão geral das minhas finanças.
-- [ ] Vejo saldo total, entradas do mês e saídas do mês.
-- [ ] Vejo saldo por conta.
-- [ ] Vejo as 5 últimas transações.
-- [ ] Vejo atalhos para criar transação, conta e categoria.
-- [ ] Sem dados, vejo estados vazios com chamada para ação.
+- [X] Vejo saldo total, entradas do mês e saídas do mês.
+- [X] Vejo saldo por conta.
+- [X] Vejo as 5 últimas transações.
+- [X] Vejo atalhos para criar transação, conta e categoria.
+- [X] Sem dados, vejo estados vazios com chamada para ação.
 
 ---
 
@@ -796,6 +811,7 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 | R17 | Excluir uma conta muda em silêncio o saldo de outra | Médio | `RESTRICT` nas duas contas da transferência (RF53); a conta principal só é excluída quando é a única (RF47). |
 | R18 | Cor fixa em um template quebra um dos modos (texto escuro no escuro) | Médio | Templates só usam tokens semânticos (9.2), nunca cores do Tailwind nem `dark:`; contraste conferido nos dois modos. |
 | R19 | Tutorial atrapalha quem já sabe usar o sistema ou trava a tela | Baixo | Sempre dá para pular; o destaque não bloqueia cliques; nos formulários o balão fica no canto; usuários antigos não o veem (RF58). |
+| R20 | Dicas em excesso viram ruído | Baixo | Uma dica por vez, uma única vez cada, sem escurecer a tela, só depois do tutorial; "Não mostrar dicas" desliga todas (RF60–RF61). |
 
 ### 12.1 Backlog futuro — multimoeda e idioma
 

@@ -1,7 +1,8 @@
 {% load i18n %}
 {% comment %}
-  Tutorial de primeiro acesso em missões (PRD RF56-RF58). Renderizado pela tag {% onboarding_tour %}
-  (profiles/templatetags/onboarding.py) no base_app.html, só com request.onboarding_active.
+  Tutorial de primeiro acesso em missões (PRD RF56-RF59) e dicas contextuais (RF60-RF61).
+  Renderizado pela tag {% onboarding_tour %} (profiles/templatetags/onboarding.py) no base_app.html,
+  com request.onboarding_active ou request.pending_tips; sem etapas para a tela, não renderiza nada.
 
   As etapas da tela atual vêm de profiles/onboarding.py como JSON (json_script). Modos:
   - center:    boas-vindas no meio da tela, com fundo escurecido (tour-backdrop).
@@ -9,9 +10,13 @@
                ao lado. Sem o alvo na tela, vira dock (com o link da etapa).
   - dock:      balão fixo no canto inferior (largura total no mobile), sem escurecer: o usuário
                preenche o formulário ao lado. O body ganha padding-bottom para nada ficar coberto.
-  "Pular tutorial" e "Concluir" são formulários POST para onboarding_update; "Próximo" passa para a
-  próxima etapa da mesma tela. Botões btn-secondary: a tela já tem o seu btn-primary.
+  - tip:       dica: como spotlight, mas só com o anel (tour-spotlight-soft), sem escurecer. Mostra
+               a primeira dica com alvo visível; sem nenhum, não mostra nada.
+  "Pular tutorial", "Concluir", "Missão bônus", "Entendi" e "Não mostrar dicas" são formulários POST
+  para onboarding_update; "Próximo" passa para a próxima etapa da mesma tela. Botões btn-secondary:
+  a tela já tem o seu btn-primary.
 {% endcomment %}
+{% if steps %}
 {% url 'onboarding_update' as onboarding_update_url %}
 {{ steps|json_script:'onboarding-steps' }}
 
@@ -28,14 +33,30 @@
   <h2 id="tour-title" class="mt-1 text-lg font-semibold leading-tight tracking-tight text-ink focus:outline-hidden" tabindex="-1"></h2>
   <p id="tour-text" class="mt-2 text-sm text-ink-2"></p>
   <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-    <form method="post" action="{{ onboarding_update_url }}">
+    <form id="tour-skip" method="post" action="{{ onboarding_update_url }}">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <button type="submit" name="action" value="skip" class="btn-ghost -ml-3 px-3">{% translate 'Pular tutorial' %}</button>
     </form>
+    <form id="tour-tips-off" method="post" action="{{ onboarding_update_url }}" hidden>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="action" value="tips_off" class="btn-ghost -ml-3 px-3">{% translate 'Não mostrar dicas' %}</button>
+    </form>
     <div class="flex flex-wrap gap-2">
       <a id="tour-link" href="#" class="btn-secondary" hidden></a>
       <button id="tour-next" type="button" class="btn-secondary" hidden></button>
+      <form id="tour-tip" method="post" action="{{ onboarding_update_url }}" hidden>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="tip" id="tour-tip-key" value="">
+        <button type="submit" name="action" value="tip" class="btn-secondary">{% translate 'Entendi' %}</button>
+      </form>
+      <form id="tour-bonus" method="post" action="{{ onboarding_update_url }}" hidden>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'dashboard' %}">
+        <button type="submit" name="action" value="bonus" class="btn-secondary">{% translate 'Missão bônus' %}</button>
+      </form>
       <form id="tour-complete" method="post" action="{{ onboarding_update_url }}" hidden>
         {% csrf_token %}
         <input type="hidden" name="next" value="{% url 'dashboard' %}">
@@ -62,6 +83,11 @@
     var link = document.getElementById('tour-link');
     var nextButton = document.getElementById('tour-next');
     var completeForm = document.getElementById('tour-complete');
+    var skipForm = document.getElementById('tour-skip');
+    var tipsOffForm = document.getElementById('tour-tips-off');
+    var tipForm = document.getElementById('tour-tip');
+    var tipKey = document.getElementById('tour-tip-key');
+    var bonusForm = document.getElementById('tour-bonus');
 
     var MARGIN = 16;   // distância mínima das bordas da janela
     var PAD = 6;       // folga do recorte em volta do alvo
@@ -76,17 +102,25 @@
     }
 
     // Primeiro elemento visível com o data-tour (o mesmo alvo pode existir em mais de um lugar).
+    // Visível: renderizado, sem visibility:hidden (sidebar fechada no mobile) e dentro da janela
+    // na horizontal (a sidebar fechada fica fora da tela).
     function findTarget(name) {
       if (!name) return null;
+      var width = document.documentElement.clientWidth;
       var nodes = document.querySelectorAll('[data-tour="' + name + '"]');
       for (var i = 0; i < nodes.length; i++) {
-        if (nodes[i].getClientRects().length) return nodes[i];
+        var rects = nodes[i].getClientRects();
+        if (!rects.length || getComputedStyle(nodes[i]).visibility === 'hidden') continue;
+        var rect = nodes[i].getBoundingClientRect();
+        if (rect.right > 0 && rect.left < width) return nodes[i];
       }
       return null;
     }
 
-    // Rola a página para caber o alvo, a seta e o balão abaixo dele.
+    // Rola a página para caber o alvo, a seta e o balão abaixo dele. Alvos na sidebar fixa não
+    // se movem com a rolagem.
     function makeRoom() {
+      if (target.closest('#sidebar')) return;
       var rect = target.getBoundingClientRect();
       var needed = rect.height + ARROW + popover.offsetHeight + MARGIN;
       if (rect.top < TOP_SPACE || rect.top + needed > window.innerHeight) {
@@ -102,7 +136,7 @@
       var left;
       var top;
 
-      if (mode === 'spotlight') {
+      if (mode === 'spotlight' || mode === 'tip') {
         var rect = target.getBoundingClientRect();
         spotlight.style.left = (rect.left - PAD) + 'px';
         spotlight.style.top = (rect.top - PAD) + 'px';
@@ -137,8 +171,10 @@
     function show(position) {
       index = position;
       var step = steps[index];
-      target = step.mode === 'spotlight' ? findTarget(step.target) : null;
+      target = step.mode === 'spotlight' || step.mode === 'tip' ? findTarget(step.target) : null;
       mode = step.mode === 'spotlight' && !target ? 'dock' : step.mode;
+      var pointing = mode === 'spotlight' || mode === 'tip';
+      var isTip = mode === 'tip';
 
       progress.textContent = step.progress;
       progress.hidden = !step.progress;
@@ -146,20 +182,27 @@
       text.textContent = step.text;
 
       // No destaque, o próprio alvo é a ação; o link só aparece no balão do canto.
-      link.hidden = mode === 'spotlight' || !step.link_url;
+      link.hidden = pointing || !step.link_url;
       link.href = step.link_url || '#';
       link.textContent = step.link_label;
       nextButton.hidden = !step.next_label || index >= steps.length - 1;
       nextButton.textContent = step.next_label;
       completeForm.hidden = !step.complete;
+      bonusForm.hidden = !step.bonus;
+      // No balão final, "Concluir" já encerra: "Pular tutorial" seria repetido.
+      skipForm.hidden = isTip || step.complete;
+      tipsOffForm.hidden = !isTip;
+      tipForm.hidden = !isTip;
+      tipKey.value = step.tip;
 
       backdrop.hidden = mode !== 'center';
-      spotlight.hidden = mode !== 'spotlight';
-      arrow.hidden = mode !== 'spotlight';
+      spotlight.hidden = !pointing;
+      spotlight.classList.toggle('tour-spotlight-soft', isTip);
+      arrow.hidden = !pointing;
       if (mode !== 'dock') document.body.style.paddingBottom = '';
 
       popover.hidden = false;
-      if (mode === 'spotlight') makeRoom();
+      if (pointing) makeRoom();
       place();
     }
 
@@ -179,7 +222,14 @@
     window.addEventListener('resize', schedulePlace);
     window.addEventListener('scroll', schedulePlace, { passive: true });
 
+    // Dicas: só a primeira com alvo visível; sem nenhuma, nada aparece.
+    if (steps[0].mode === 'tip') {
+      steps = steps.filter(function (step) { return findTarget(step.target); }).slice(0, 1);
+      if (!steps.length) return;
+    }
+
     show(0);
     if (mode === 'center') nextButton.focus();
   })();
 </script>
+{% endif %}

@@ -17,7 +17,7 @@
   </div>
 
   {# Filtros (GET): sempre visíveis, para o usuário poder limpar um filtro sem resultados. #}
-  <form method="get" action="{{ transaction_list_url }}" class="card mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end" role="search" aria-label="{% translate 'Filtrar transações' %}">
+  <form method="get" action="{{ transaction_list_url }}" class="card mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end" role="search" aria-label="{% translate 'Filtrar transações' %}" data-tour="transaction-filters">
     {# Mais largo que o filtro de tipo: o input month mostra "fevereiro de 2026" + ícone do calendário. #}
     <div class="sm:w-64">
       <label for="filter-month" class="form-label">{% translate 'Mês' %}</label>

@@ -3,6 +3,7 @@ import zoneinfo
 from django.utils import timezone, translation
 
 from profiles.models import Profile, Theme
+from profiles.onboarding import TIP_KEYS
 
 
 class UserPreferencesMiddleware:
@@ -15,7 +16,8 @@ class UserPreferencesMiddleware:
     The theme goes to `request.theme`, which base.html writes as
     `<html data-theme>`; visitors and users without a profile get SYSTEM.
     `request.onboarding_active` tells base_app.html whether to show the
-    first-access tutorial (PRD RF56), without another query.
+    first-access tutorial (PRD RF56) and `request.pending_tips` lists the
+    contextual tips not seen yet (RF60), without another query.
     """
 
     def __init__(self, get_response):
@@ -25,17 +27,23 @@ class UserPreferencesMiddleware:
         profile = None
         request.theme = Theme.SYSTEM
         request.onboarding_active = False
+        request.pending_tips = []
         if request.user.is_authenticated:
             profile = (
                 Profile.objects.filter(user=request.user)
                 .only(
                     'language', 'timezone', 'theme', 'onboarding_completed',
+                    'seen_tips',
                 )
                 .first()
             )
         if profile is not None:
             request.theme = profile.theme
             request.onboarding_active = not profile.onboarding_completed
+            seen = profile.seen_tips or []
+            request.pending_tips = [
+                key for key in TIP_KEYS if key not in seen
+            ]
             translation.activate(profile.language)
             request.LANGUAGE_CODE = translation.get_language()
             try:

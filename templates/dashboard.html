@@ -20,7 +20,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <nav class="flex flex-wrap gap-3" aria-label="{% translate 'Atalhos' %}">
           <a href="{{ transaction_create_url }}" class="btn-primary" data-tour="transaction-create">{% translate 'Nova transação' %}</a>
-          <a href="{% url 'transfer_create' %}" class="btn-secondary">{% translate 'Nova transferência' %}</a>
+          <a href="{% url 'transfer_create' %}" class="btn-secondary" data-tour="transfer-create">{% translate 'Nova transferência' %}</a>
           <a href="{{ account_create_url }}" class="btn-secondary" data-tour="account-create">{% translate 'Nova conta' %}</a>
           <a href="{{ category_create_url }}" class="btn-secondary" data-tour="category-create">{% translate 'Nova categoria' %}</a>
         </nav>
@@ -149,7 +149,7 @@
     </section>
 
     {# 8.2.5 Minhas contas. #}
-    <section class="card min-w-0" aria-labelledby="my-accounts-title">
+    <section class="card min-w-0" aria-labelledby="my-accounts-title" data-tour="accounts">
       <div class="flex items-center justify-between gap-3">
         <h2 id="my-accounts-title" class="section-title">{% translate 'Minhas contas' %}</h2>
         {% if accounts %}

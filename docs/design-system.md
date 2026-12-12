@@ -125,10 +125,12 @@ When a required select has no options (for example, "Nova transação" with no a
 
 New users get a tutorial in three missions (PRD RF56–RF58): first account, first category, first transaction. `profiles/onboarding.py` builds the steps of the current page from the user's data; `components/_onboarding.html` (included by `base_app.html` only while `request.onboarding_active`) renders them as JSON and positions them with a small inline script.
 
-- **Targets**: elements marked `data-tour="account-create"`, `category-create`, `transaction-create` (dashboard shortcuts and list headers) and `balance` (dashboard balance card). The script uses the first visible one; a page without the target gets the docked card with a link instead.
+- **Targets**: elements marked `data-tour="account-create"`, `category-create`, `transaction-create`, `transfer-create` (dashboard shortcuts and list headers), `balance` and `accounts` (dashboard cards); for tips, `balance-toggle`, `preferences` (sidebar footer; on mobile, the menu button), `main-account` (badge in the account list) and `transaction-filters`. The script uses the first visible one (rendered, not `visibility: hidden`, inside the viewport); a mission page without the target gets the docked card with a link instead.
+- **Bonus mission** (RF59): the final popover offers "Missão bônus" next to "Concluir" (unless the user already has two accounts and a transfer); it guides a second account and the first transfer, then points at "Minhas contas" with "Concluir".
 - **Modes**: `center` (welcome, `tour-backdrop` behind it), `spotlight` (`tour-spotlight` cut-out with a `ring-brand` and the page dimmed, `tour-arrow` bouncing towards the target, popover below or above it) and `dock` (popover fixed in the bottom-right corner, full width on mobile, no dimming, so forms stay usable; the body gets a matching `padding-bottom`).
 - **Popover** (`tour-popover`): `card-accent` look (`bg-mint`, `border-brand`), eyebrow "Missão N de 3", title, text, "Pular tutorial" (`btn-ghost`) and the step action ("Começar"/"Próximo", the mission link or "Concluir") as `btn-secondary`: the page keeps its own single `btn-primary`.
-- Nothing blocks clicks except the welcome backdrop. "Refazer tutorial" lives in a card on the profile page.
+- **Tips** (`tip` mode, RF60–RF61): after the tutorial, one tip at a time, once each: the target gets only the ring (`tour-spotlight-soft`, no dimming) and the popover shows the eyebrow "Dica", "Não mostrar dicas" (`btn-ghost`) and "Entendi" (`btn-secondary`). A tip whose target is not visible is not shown. Tip text must not describe positions ("logo abaixo"): the popover may cover what it describes on mobile.
+- Nothing blocks clicks except the welcome backdrop. "Refazer tutorial" lives in a card on the profile page and also brings back the tips and the bonus offer.
 
 ## Messages
 

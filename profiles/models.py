@@ -46,6 +46,13 @@ class Profile(models.Model):
     onboarding_completed = models.BooleanField(
         _('tutorial concluído'), default=False,
     )
+    # Optional transfer mission offered at the end of the tutorial (RF59).
+    onboarding_bonus = models.BooleanField(
+        _('missão bônus aceita'), default=False,
+    )
+    # Keys of the contextual tips already seen (RF60-RF61), from
+    # profiles.onboarding.TIP_KEYS.
+    seen_tips = models.JSONField(_('dicas vistas'), default=list, blank=True)
     created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
     updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 

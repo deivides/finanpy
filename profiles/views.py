@@ -9,7 +9,7 @@ from django.views import View
 
 from .forms import ProfileForm, UserNameForm
 from .models import Profile, Theme
-from .onboarding import RECAP_SESSION_KEY
+from .onboarding import RECAP_SESSION_KEY, TIP_KEYS
 
 LANGUAGE_CODES = {code for code, _name in settings.LANGUAGES}
 
@@ -132,13 +132,18 @@ class ThemeUpdateView(LoginRequiredMixin, View):
 
 
 class OnboardingUpdateView(LoginRequiredMixin, View):
-    """Complete, skip or restart the first-access tutorial (POST only).
+    """Tutorial and contextual tips actions (POST only, PRD RF56-RF61).
 
-    `action=complete` (the "Concluir" button) and `action=skip` ("Pular
-    tutorial") set `Profile.onboarding_completed` and return to a safe
-    `next` URL. `action=restart` ("Refazer tutorial" in the profile) clears
-    it, asks the dashboard to recap the missions already done and goes to
-    the dashboard (PRD RF58). An unknown action changes nothing.
+    - `complete` ("Concluir") and `skip` ("Pular tutorial") set
+      `Profile.onboarding_completed` and return to a safe `next` URL.
+    - `restart` ("Refazer tutorial" in the profile) clears it, the bonus
+      mission and the tips seen, asks the dashboard to recap the missions
+      already done and goes to the dashboard.
+    - `bonus` ("Missão bônus") accepts the transfer mission (RF59).
+    - `tip` ("Entendi") marks the tip in `tip` as seen; `tips_off` ("Não
+      mostrar dicas") marks every tip. No message: they only close a hint.
+
+    An unknown action or tip changes nothing.
     """
 
     http_method_names = ['post']
@@ -149,6 +154,12 @@ class OnboardingUpdateView(LoginRequiredMixin, View):
             'perfil.'
         ),
         'restart': _('Tutorial reiniciado.'),
+        'bonus': _('Missão bônus iniciada.'),
+        'tip': None,
+        'tips_off': _(
+            'Dicas desativadas. Para vê-las de novo, refaça o tutorial no '
+            'seu perfil.'
+        ),
     }
 
     def post(self, request, *args, **kwargs):
@@ -156,13 +167,31 @@ class OnboardingUpdateView(LoginRequiredMixin, View):
         if action not in self.messages_by_action:
             return redirect_to_next(request)
         profile = Profile.objects.get_or_create(user=request.user)[0]
-        profile.onboarding_completed = action != 'restart'
-        profile.save(update_fields=['onboarding_completed', 'updated_at'])
-        if action == 'restart':
+        if action == 'tip':
+            tip = request.POST.get('tip', '')
+            if tip not in TIP_KEYS:
+                return redirect_to_next(request)
+            if tip not in profile.seen_tips:
+                profile.seen_tips = [*profile.seen_tips, tip]
+        elif action == 'tips_off':
+            profile.seen_tips = list(TIP_KEYS)
+        elif action == 'bonus':
+            profile.onboarding_bonus = True
+        elif action == 'restart':
+            profile.onboarding_completed = False
+            profile.onboarding_bonus = False
+            profile.seen_tips = []
             request.session[RECAP_SESSION_KEY] = True
         else:
+            profile.onboarding_completed = True
             request.session.pop(RECAP_SESSION_KEY, None)
-        messages.success(request, self.messages_by_action[action])
+        profile.save(update_fields=[
+            'onboarding_completed', 'onboarding_bonus', 'seen_tips',
+            'updated_at',
+        ])
+        message = self.messages_by_action[action]
+        if message:
+            messages.success(request, message)
         if action == 'restart':
             return redirect('dashboard')
         return redirect_to_next(request)

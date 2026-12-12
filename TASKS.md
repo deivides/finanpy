@@ -496,3 +496,22 @@
   - [X] 15.5.1 Migração/padrões, etapas por estado e por tela, view (POST, login, ações, `next` inseguro, isolamento), tutorial ausente para quem concluiu, telas em `en-gb`.
 - [X] **15.6 Documentação**
   - [X] 15.6.1 Marcar US21 e as tarefas; atualizar `docs/` e o `CLAUDE.md`.
+
+### Sprint 16 — Missão bônus e dicas contextuais (RF59–RF61 / US22–US23)
+
+- [X] **16.1 Perfil**
+  - [X] 16.1.1 Adicionar `Profile.onboarding_bonus` (`BooleanField`, padrão `False`) e `Profile.seen_tips` (`JSONField`, padrão `[]`); a migração `profiles.0006` marca todas as dicas como vistas nos perfis existentes.
+  - [X] 16.1.2 `UserPreferencesMiddleware` põe `request.pending_tips` (dicas ainda não vistas), sem consulta extra.
+- [X] **16.2 Missão bônus e dicas**
+  - [X] 16.2.1 `profiles/onboarding.py`: missões com verificação própria (`is_done`), missão bônus (segunda conta, primeira transferência), oferta no balão final (só se a bônus ainda não estiver cumprida) e destaque final em "Minhas contas".
+  - [X] 16.2.2 Dicas (`TIPS`: ocultar saldos, idioma e tema, conta principal, filtros de transações) com página e alvo; etapas `tip` só depois do tutorial.
+  - [X] 16.2.3 `OnboardingUpdateView`: ações `bonus`, `tip` e `tips_off`; `restart` também zera as dicas e a missão bônus.
+- [X] **16.3 Templates**
+  - [X] 16.3.1 Classe `tour-spotlight-soft` no `base.html`; `_onboarding.html` com o modo `tip` (primeira dica com alvo visível, "Entendi", "Não mostrar dicas") e o botão "Missão bônus".
+  - [X] 16.3.2 Atributos `data-tour` novos: `transfer-create` (dashboard e listagem de transferências), `accounts` (dashboard), `balance-toggle`, `preferences` (rodapé da sidebar e botão do menu no mobile), `main-account` e `transaction-filters`.
+- [X] **16.4 Traduções**
+  - [X] 16.4.1 `makemessages -l en_GB`, traduzir os textos novos e `compilemessages`.
+- [X] **16.5 Testes**
+  - [X] 16.5.1 Migração, oferta e etapas da missão bônus, dicas por página e por estado, ações da view, isolamento, telas em `en-gb`.
+- [X] **16.6 Documentação**
+  - [X] 16.6.1 Marcar US22–US23 (e as US01–US20 já implementadas) e as tarefas; atualizar `docs/` e o `CLAUDE.md`.

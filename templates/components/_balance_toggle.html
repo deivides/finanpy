@@ -3,7 +3,7 @@
 <form method="post" action="{% url 'toggle_balances' %}" class="shrink-0">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
-  <button type="submit" class="btn-ghost">
+  <button type="submit" class="btn-ghost" data-tour="balance-toggle">
     {% if hide_balances %}
       {# Ícone "olho": ação de mostrar. #}
       <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
