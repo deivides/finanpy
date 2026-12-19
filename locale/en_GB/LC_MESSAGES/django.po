@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:37+0000\n"
+"POT-Creation-Date: 2026-12-19 19:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -123,7 +123,7 @@ msgid "Libra esterlina (£)"
 msgstr "Pound sterling (£)"
 
 #: .\accounts\models.py:43 .\categories\models.py:16 .\profiles\models.py:23
-#: .\transactions\models.py:20 .\transfers\models.py:23 .\users\models.py:20
+#: .\transactions\models.py:20 .\transfers\models.py:23 .\users\models.py:33
 msgid "usuário"
 msgstr "user"
 
@@ -153,12 +153,12 @@ msgid "conta principal"
 msgstr "main account"
 
 #: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:56
-#: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:11
+#: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:24
 msgid "criado em"
 msgstr "created at"
 
 #: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:57
-#: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:12
+#: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:25
 msgid "atualizado em"
 msgstr "updated at"
 
@@ -483,8 +483,7 @@ msgid ""
 "valor. Entre moedas diferentes, informe também o valor recebido."
 msgstr ""
 "Choose the source (your main account is already selected), the destination "
-"and the amount. Between different currencies, also enter the amount "
-"received."
+"and the amount. Between different currencies, also enter the amount received."
 
 #: .\profiles\onboarding.py:162
 msgid ""
@@ -520,8 +519,8 @@ msgstr "Language and theme"
 #: .\profiles\onboarding.py:197
 msgid "No menu você troca o idioma (PT/EN) e o tema: sistema, claro ou escuro."
 msgstr ""
-"In the menu you can change the language (PT/EN) and the theme: system, light"
-" or dark."
+"In the menu you can change the language (PT/EN) and the theme: system, light "
+"or dark."
 
 #: .\profiles\onboarding.py:207
 msgid ""
@@ -539,7 +538,8 @@ msgstr "Filters"
 msgid ""
 "Filtre por mês e por tipo: os totais de entradas e saídas acompanham o "
 "filtro."
-msgstr "Filter by month and type: the income and expense totals follow the filter."
+msgstr ""
+"Filter by month and type: the income and expense totals follow the filter."
 
 #: .\profiles\onboarding.py:258
 #, python-format
@@ -608,7 +608,8 @@ msgid "Veja o resultado no dashboard e conclua o tutorial."
 msgstr "See the result on the dashboard and finish the tutorial."
 
 #: .\profiles\onboarding.py:401 .\templates\components\_navbar_public.html:14
-#: .\templates\home.html:28
+#: .\templates\emails\welcome.html:21 .\templates\emails\welcome.txt:11
+#: .\templates\home.html:28 .\templates\users\verify_email_invalid.html:40
 msgid "Ir para o dashboard"
 msgstr "Go to the dashboard"
 
@@ -847,6 +848,16 @@ msgstr "No expense categories yet."
 msgid "Mostrar saldos"
 msgstr "Show balances"
 
+#: .\templates\components\_email_verification_notice.html:10
+#, python-format
+msgid "<strong>Confirme seu e-mail:</strong> enviamos um link para %(email)s."
+msgstr "<strong>Confirm your email:</strong> we sent a link to %(email)s."
+
+#: .\templates\components\_email_verification_notice.html:17
+#: .\templates\users\verify_email_invalid.html:44
+msgid "Reenviar link"
+msgstr "Resend link"
+
 #: .\templates\components\_hidden_balance.html:4
 msgid "Saldo oculto"
 msgstr "Hidden balance"
@@ -858,6 +869,7 @@ msgstr "Access"
 #: .\templates\components\_navbar_public.html:19 .\templates\home.html:33
 #: .\templates\users\login.html:4 .\templates\users\login.html:33
 #: .\templates\users\signup.html:40
+#: .\templates\users\verify_email_invalid.html:48
 msgid "Entrar"
 msgstr "Log in"
 
@@ -951,7 +963,8 @@ msgstr "Light theme"
 msgid "Tema escuro"
 msgstr "Dark theme"
 
-#: .\templates\dashboard.html:17
+#: .\templates\dashboard.html:17 .\templates\emails\verify_email.html:8
+#: .\templates\emails\verify_email.txt:1
 #, python-format
 msgid "Olá, %(name)s!"
 msgstr "Hello, %(name)s!"
@@ -1057,6 +1070,81 @@ msgstr "Manage accounts"
 #: .\templates\dashboard.html:156
 msgid "Gerenciar"
 msgstr "Manage"
+
+#: .\templates\emails\base_email.html:54
+msgid "Se o botão não funcionar, copie e cole este endereço no navegador:"
+msgstr "If the button does not work, copy and paste this address into your browser:"
+
+#: .\templates\emails\verify_email.html:4
+msgid "Confirme seu e-mail"
+msgstr "Confirm your email"
+
+#: .\templates\emails\verify_email.html:13
+#: .\templates\emails\verify_email.txt:5
+msgid ""
+"Falta pouco: confirme que este e-mail é seu para não perder nenhuma "
+"comunicação do Finanpy."
+msgstr "Almost there: confirm that this email address is yours so you do not miss any message from Finanpy."
+
+#: .\templates\emails\verify_email.html:16
+#: .\templates\emails\verify_email.txt:10
+#, python-format
+msgid "O link vale %(days)s dia e só pode ser usado uma vez."
+msgid_plural "O link vale %(days)s dias e só pode ser usado uma vez."
+msgstr[0] "The link is valid for %(days)s day and can only be used once."
+msgstr[1] "The link is valid for %(days)s days and can only be used once."
+
+#: .\templates\emails\verify_email.html:24
+msgid "Confirmar e-mail"
+msgstr "Confirm email"
+
+#: .\templates\emails\verify_email.html:27
+#: .\templates\emails\verify_email.txt:17
+msgid ""
+"Você recebeu este e-mail porque criou uma conta no Finanpy com este "
+"endereço. Se não foi você, ignore esta mensagem."
+msgstr "You received this email because you created a Finanpy account with this address. If it was not you, please ignore this message."
+
+#: .\templates\emails\verify_email.txt:7
+msgid "Para confirmar, abra o link abaixo:"
+msgstr "To confirm, open the link below:"
+
+#: .\templates\emails\welcome.html:5 .\templates\emails\welcome.txt:1
+#, python-format
+msgid "Boas-vindas ao Finanpy, %(name)s!"
+msgstr "Welcome to Finanpy, %(name)s!"
+
+#: .\templates\emails\welcome.html:12 .\templates\emails\welcome.txt:5
+msgid "Seu e-mail está confirmado. Para começar, são só três passos:"
+msgstr "Your email is confirmed. Getting started takes just three steps:"
+
+#: .\templates\emails\welcome.html:15 .\templates\emails\welcome.txt:7
+msgid "Crie uma conta"
+msgstr "Create an account"
+
+#: .\templates\emails\welcome.html:15 .\templates\emails\welcome.txt:7
+msgid "cadastre onde seu dinheiro está, como a conta corrente ou a carteira."
+msgstr "add where your money is, such as your current account or your wallet."
+
+#: .\templates\emails\welcome.html:16 .\templates\emails\welcome.txt:8
+msgid "Crie uma categoria"
+msgstr "Create a category"
+
+#: .\templates\emails\welcome.html:16 .\templates\emails\welcome.txt:8
+msgid "organize entradas e saídas, como Salário ou Mercado."
+msgstr "organise income and expenses, such as Salary or Groceries."
+
+#: .\templates\emails\welcome.html:17 .\templates\emails\welcome.txt:9
+msgid "Registre uma transação"
+msgstr "Record a transaction"
+
+#: .\templates\emails\welcome.html:17 .\templates\emails\welcome.txt:9
+msgid "lance sua primeira entrada ou saída e acompanhe o saldo."
+msgstr "enter your first income or expense and follow your balance."
+
+#: .\templates\emails\welcome.html:24 .\templates\emails\welcome.txt:15
+msgid "Você recebeu este e-mail porque confirmou seu endereço no Finanpy."
+msgstr "You received this email because you confirmed your address on Finanpy."
 
 #: .\templates\home.html:4
 msgid "Controle financeiro"
@@ -1332,6 +1420,38 @@ msgstr "Sign up"
 msgid "Já tem conta?"
 msgstr "Already have an account?"
 
+#: .\templates\users\verify_email_invalid.html:4
+msgid "Link de confirmação inválido"
+msgstr "Invalid confirmation link"
+
+#: .\templates\users\verify_email_invalid.html:27
+msgid "Este link expirou"
+msgstr "This link has expired"
+
+#: .\templates\users\verify_email_invalid.html:28
+msgid ""
+"O link de confirmação vale 3 dias. Peça um novo link para confirmar seu e-"
+"mail."
+msgstr "The confirmation link is valid for 3 days. Ask for a new link to confirm your email."
+
+#: .\templates\users\verify_email_invalid.html:30
+msgid "Este link já foi usado"
+msgstr "This link has already been used"
+
+#: .\templates\users\verify_email_invalid.html:31
+msgid "Este e-mail já está confirmado. Não é preciso fazer mais nada."
+msgstr "This email is already confirmed. There is nothing else to do."
+
+#: .\templates\users\verify_email_invalid.html:33
+msgid "Link inválido"
+msgstr "Invalid link"
+
+#: .\templates\users\verify_email_invalid.html:34
+msgid ""
+"Não reconhecemos este link de confirmação. Confira se ele foi copiado por "
+"inteiro ou peça um novo link."
+msgstr "We do not recognise this confirmation link. Check that it was copied in full or ask for a new link."
+
 #: .\transactions\forms.py:11
 msgid "A categoria selecionada não corresponde ao tipo da transação."
 msgstr "The selected category does not match the transaction type."
@@ -1456,6 +1576,14 @@ msgstr "Transfer deleted successfully."
 msgid "Usuários"
 msgstr "Users"
 
+#: .\users\emails.py:86
+msgid "Confirme seu e-mail no Finanpy"
+msgstr "Confirm your email on Finanpy"
+
+#: .\users\emails.py:99
+msgid "Boas-vindas ao Finanpy"
+msgstr "Welcome to Finanpy"
+
 #: .\users\forms.py:49
 msgid "Já existe um usuário com este e-mail."
 msgstr "A user with this email already exists."
@@ -1480,6 +1608,50 @@ msgstr "This account is inactive."
 msgid "e-mail"
 msgstr "email"
 
-#: .\users\models.py:21
+#: .\users\models.py:16
+msgid "e-mail confirmado"
+msgstr "email confirmed"
+
+#: .\users\models.py:19
+msgid "e-mail confirmado em"
+msgstr "email confirmed at"
+
+#: .\users\models.py:22
+msgid "link de confirmação enviado em"
+msgstr "confirmation link sent at"
+
+#: .\users\models.py:34
 msgid "usuários"
 msgstr "users"
+
+#: .\users\views.py:68
+msgid "Não conseguimos enviar o e-mail de confirmação. Use 'Reenviar link'."
+msgstr "We could not send the confirmation email. Use 'Resend link'."
+
+#: .\users\views.py:121
+msgid "E-mail confirmado. Boas-vindas ao Finanpy!"
+msgstr "Email confirmed. Welcome to Finanpy!"
+
+#: .\users\views.py:148
+msgid "Seu e-mail já está confirmado."
+msgstr "Your email is already confirmed."
+
+#: .\users\views.py:162
+#, python-format
+msgid ""
+"Acabamos de enviar um link. Aguarde %(seconds)d segundo para pedir outro."
+msgid_plural ""
+"Acabamos de enviar um link. Aguarde %(seconds)d segundos para pedir outro."
+msgstr[0] "We have just sent a link. Please wait %(seconds)d second before asking for another one."
+msgstr[1] "We have just sent a link. Please wait %(seconds)d seconds before asking for another one."
+
+#: .\users\views.py:174
+#, python-format
+msgid "Enviamos um novo link de confirmação para %(email)s."
+msgstr "We sent a new confirmation link to %(email)s."
+
+#: .\users\views.py:181
+msgid ""
+"Não conseguimos enviar o e-mail de confirmação. Tente novamente em alguns "
+"minutos."
+msgstr "We could not send the confirmation email. Please try again in a few minutes."

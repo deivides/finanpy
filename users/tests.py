@@ -1,9 +1,29 @@
+import re
+import smtplib
+from datetime import datetime, timedelta
+from unittest import mock
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.contrib.auth import SESSION_KEY, get_user_model
-from django.test import TestCase
+from django.core import mail
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.html import escape
+from django.utils.http import urlsafe_base64_encode
 
+from profiles.models import Profile
+from users.emails import send_verification_email, send_welcome_email
 from users.forms import LoginForm, SignUpForm
+from users.tokens import (
+    EMAIL_VERIFICATION_TIMEOUT,
+    EmailVerificationTokenGenerator,
+    email_verification_token,
+)
 
 User = get_user_model()
 
@@ -428,3 +448,445 @@ class SignUpLanguageTests(TestCase):
         self.client.post(reverse('signup'), signup_data())
         user = User.objects.get(email='joao@example.com')
         self.assertEqual(user.profile.language, 'en-gb')
+
+
+# E-mail confirmation and welcome (PRD Sprint 17, RF62-RF67).
+
+VERIFY_LINK_RE = re.compile(r'https?://\S+/verify-email/[^/\s]+/[^/\s]+/')
+SEND_PATH = 'users.emails.EmailMultiAlternatives.send'
+CONFIRMED_MESSAGE = 'E-mail confirmado. Boas-vindas ao Finanpy!'
+SIGNUP_FAILURE_MESSAGE = (
+    "Não conseguimos enviar o e-mail de confirmação. Use 'Reenviar link'."
+)
+
+
+def verify_path(user, token=None):
+    return reverse(
+        'verify_email',
+        kwargs={
+            'uidb64': urlsafe_base64_encode(force_bytes(user.pk)),
+            'token': token or email_verification_token.make_token(user),
+        },
+    )
+
+
+def link_path(message):
+    """Path of the confirmation link found in an e-mail's text body."""
+    match = VERIFY_LINK_RE.search(message.body)
+    return urlsplit(match.group(0)).path if match else None
+
+
+def set_language(user, language):
+    Profile.objects.filter(user=user).update(language=language)
+
+
+class SignUpVerificationEmailTests(TestCase):
+    """17.7.1: sign up sends the confirmation link (RF62, RF66)."""
+
+    def test_signup_sends_one_email_with_valid_link(self):
+        response = self.client.post(reverse('signup'), signup_data())
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ['joao@example.com'])
+        self.assertEqual(message.from_email, settings.DEFAULT_FROM_EMAIL)
+        self.assertEqual(message.subject, 'Confirme seu e-mail no Finanpy')
+        self.assertIn('Olá, João!', message.body)
+        html, mimetype = message.alternatives[0]
+        self.assertEqual(mimetype, 'text/html')
+        self.assertIn('Confirmar e-mail', html)
+
+        user = User.objects.get(email='joao@example.com')
+        self.assertFalse(user.email_verified)
+        self.assertIsNotNone(user.verification_sent_at)
+        path = link_path(message)
+        self.assertIsNotNone(path)
+        self.assertIn(path, html)
+        self.client.logout()
+        self.client.get(path)
+        user.refresh_from_db()
+        self.assertTrue(user.email_verified)
+
+    def test_signup_email_uses_active_language(self):
+        self.client.post(
+            reverse('signup'), signup_data(),
+            HTTP_ACCEPT_LANGUAGE='en-GB,en;q=0.9',
+        )
+        message = mail.outbox[0]
+        self.assertEqual(message.subject, 'Confirm your email on Finanpy')
+        self.assertIn('Hello, João!', message.body)
+        self.assertIn('lang="en-gb"', message.alternatives[0][0])
+
+    def test_smtp_failure_does_not_prevent_signup(self):
+        with (
+            mock.patch(SEND_PATH, side_effect=smtplib.SMTPException('down')),
+            self.assertLogs('users.emails', 'ERROR'),
+        ):
+            response = self.client.post(
+                reverse('signup'), signup_data(), follow=True,
+            )
+        self.assertRedirects(response, reverse('dashboard'))
+        user = User.objects.get(email='joao@example.com')
+        self.assertEqual(response.wsgi_request.user, user)
+        self.assertIsNone(user.verification_sent_at)
+        self.assertContains(response, escape(SIGNUP_FAILURE_MESSAGE))
+        self.assertContains(response, 'data-email-verification-notice')
+
+
+class EmailVerificationTokenTests(TestCase):
+    """17.3.1: 3-day, single-use token."""
+
+    def setUp(self):
+        self.user = create_user()
+
+    def test_token_is_valid_for_three_days(self):
+        self.assertEqual(EMAIL_VERIFICATION_TIMEOUT, 3 * 24 * 60 * 60)
+        token = email_verification_token.make_token(self.user)
+        self.assertTrue(email_verification_token.check_token(self.user, token))
+        cases = (
+            (timedelta(days=3, seconds=-1), True),
+            (timedelta(days=3, seconds=1), False),
+        )
+        for delta, expected in cases:
+            with self.subTest(delta=delta), mock.patch.object(
+                EmailVerificationTokenGenerator, '_now',
+                return_value=datetime.now() + delta,
+            ):
+                self.assertIs(
+                    email_verification_token.check_token(self.user, token),
+                    expected,
+                )
+
+    def test_token_stops_working_once_email_is_verified(self):
+        token = email_verification_token.make_token(self.user)
+        self.user.email_verified = True
+        self.assertFalse(
+            email_verification_token.check_token(self.user, token),
+        )
+
+    def test_token_ignores_password_reset_timeout(self):
+        token = email_verification_token.make_token(self.user)
+        with self.settings(PASSWORD_RESET_TIMEOUT=60), mock.patch.object(
+            EmailVerificationTokenGenerator, '_now',
+            return_value=datetime.now() + timedelta(days=1),
+        ):
+            self.assertTrue(
+                email_verification_token.check_token(self.user, token),
+            )
+
+
+class EmailVerifyViewTests(TestCase):
+    """17.7.2: the link confirms the e-mail (RF64) and welcomes (RF65)."""
+
+    def setUp(self):
+        self.user = create_user()
+
+    def assert_invalid(self, response, reason_text):
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'users/verify_email_invalid.html')
+        self.assertContains(response, reason_text)
+        self.user.refresh_from_db()
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_anonymous_link_confirms_and_goes_to_login(self):
+        response = self.client.get(verify_path(self.user), follow=True)
+        self.assertRedirects(response, reverse('login'))
+        self.assertContains(response, CONFIRMED_MESSAGE)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.email_verified)
+        self.assertIsNotNone(self.user.email_verified_at)
+
+    def test_logged_in_link_confirms_and_goes_to_dashboard(self):
+        self.client.force_login(self.user)
+        response = self.client.get(verify_path(self.user), follow=True)
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertContains(response, CONFIRMED_MESSAGE)
+        self.assertNotContains(response, 'data-email-verification-notice')
+
+    def test_link_opened_in_another_session_confirms(self):
+        self.client.force_login(self.user)
+        dashboard = self.client.get(reverse('dashboard'))
+        self.assertContains(dashboard, 'data-email-verification-notice')
+
+        other_device = self.client_class()
+        other_device.get(verify_path(self.user))
+
+        dashboard = self.client.get(reverse('dashboard'))
+        self.assertNotContains(dashboard, 'data-email-verification-notice')
+
+    def test_welcome_email_is_sent_once(self):
+        path = verify_path(self.user)
+        self.client.get(path)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ['maria@example.com'])
+        self.assertEqual(message.subject, 'Boas-vindas ao Finanpy')
+        self.assertIn('Boas-vindas ao Finanpy, Maria!', message.body)
+        self.assertIn('Crie uma categoria', message.body)
+        dashboard_url = 'http://testserver/dashboard/'
+        self.assertIn(dashboard_url, message.body)
+        self.assertIn(dashboard_url, message.alternatives[0][0])
+
+        response = self.client.get(path)
+        self.assertTemplateUsed(response, 'users/verify_email_invalid.html')
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_reused_link_is_refused(self):
+        path = verify_path(self.user)
+        self.client.get(path)
+        mail.outbox.clear()
+        response = self.client.get(path)
+        self.assert_invalid(response, 'Este link já foi usado')
+
+    def test_expired_link_is_refused(self):
+        path = verify_path(self.user)
+        with mock.patch.object(
+            EmailVerificationTokenGenerator, '_now',
+            return_value=datetime.now() + timedelta(days=3, seconds=1),
+        ):
+            response = self.client.get(path)
+        self.assert_invalid(response, 'Este link expirou')
+        self.assertFalse(self.user.email_verified)
+        self.assertContains(response, reverse('login'))
+
+    def test_tampered_links_are_refused(self):
+        token = email_verification_token.make_token(self.user)
+        tampered = token[:-1] + ('a' if token[-1] != 'a' else 'b')
+        other = create_user(email='outra@example.com')
+        paths = (
+            verify_path(self.user, tampered),
+            verify_path(self.user, 'abc'),
+            verify_path(other, token),
+            reverse('verify_email', kwargs={'uidb64': 'xx', 'token': token}),
+            reverse(
+                'verify_email',
+                kwargs={
+                    'uidb64': urlsafe_base64_encode(b'999999'),
+                    'token': token,
+                },
+            ),
+        )
+        for path in paths:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assert_invalid(response, 'Link inválido')
+                self.assertFalse(self.user.email_verified)
+
+    def test_link_for_old_email_is_refused(self):
+        path = verify_path(self.user)
+        User.objects.filter(pk=self.user.pk).update(email='nova@example.com')
+        response = self.client.get(path)
+        self.assert_invalid(response, 'Link inválido')
+
+    def test_invalid_page_offers_resend_to_logged_in_user(self):
+        self.client.force_login(self.user)
+        response = self.client.get(verify_path(self.user, 'abc'))
+        self.assertContains(response, reverse('verify_email_resend'))
+        self.assertContains(response, 'Reenviar link')
+
+    def test_post_is_not_allowed(self):
+        response = self.client.post(verify_path(self.user))
+        self.assertEqual(response.status_code, 405)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.email_verified)
+
+    def test_welcome_failure_still_confirms(self):
+        with (
+            mock.patch(SEND_PATH, side_effect=OSError('down')),
+            self.assertLogs('users.emails', 'ERROR'),
+        ):
+            response = self.client.get(verify_path(self.user))
+        self.assertRedirects(response, reverse('login'))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.email_verified)
+
+
+class EmailVerificationResendViewTests(TestCase):
+    """17.7.3: resend at most once every 2 minutes (RF63)."""
+
+    def setUp(self):
+        self.user = create_user()
+        self.url = reverse('verify_email_resend')
+        self.client.force_login(self.user)
+
+    def test_get_is_not_allowed(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_login_is_required(self):
+        self.client.logout()
+        response = self.client.post(self.url)
+        self.assertRedirects(
+            response, f'{reverse("login")}?next={self.url}',
+        )
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_post_sends_new_link_and_returns_to_next(self):
+        next_url = reverse('account_list')
+        response = self.client.post(self.url, {'next': next_url}, follow=True)
+        self.assertRedirects(response, next_url)
+        self.assertContains(
+            response,
+            'Enviamos um novo link de confirmação para maria@example.com.',
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['maria@example.com'])
+        self.assertIsNotNone(link_path(mail.outbox[0]))
+        self.user.refresh_from_db()
+        self.assertIsNotNone(self.user.verification_sent_at)
+
+    def test_second_request_within_two_minutes_is_refused(self):
+        self.client.post(self.url)
+        response = self.client.post(self.url, follow=True)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertContains(response, 'Acabamos de enviar um link. Aguarde')
+        self.assertContains(response, 'segundos para pedir outro.')
+
+    def test_request_after_two_minutes_is_sent(self):
+        User.objects.filter(pk=self.user.pk).update(
+            verification_sent_at=timezone.now() - timedelta(seconds=121),
+        )
+        self.client.post(self.url)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_unsafe_next_goes_to_dashboard(self):
+        response = self.client.post(
+            self.url, {'next': 'https://evil.example.com/'},
+        )
+        self.assertRedirects(
+            response, reverse('dashboard'), fetch_redirect_response=False,
+        )
+
+    def test_verified_user_gets_info_and_no_email(self):
+        User.objects.filter(pk=self.user.pk).update(email_verified=True)
+        response = self.client.post(self.url, follow=True)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertContains(response, 'Seu e-mail já está confirmado.')
+
+    def test_failure_shows_error_and_allows_retry(self):
+        with (
+            mock.patch(SEND_PATH, side_effect=smtplib.SMTPException('down')),
+            self.assertLogs('users.emails', 'ERROR'),
+        ):
+            response = self.client.post(self.url, follow=True)
+        self.assertContains(
+            response, 'Não conseguimos enviar o e-mail de confirmação.',
+        )
+        self.user.refresh_from_db()
+        self.assertIsNone(self.user.verification_sent_at)
+
+
+class EmailVerificationNoticeTests(TestCase):
+    """17.7.4: the notice shows only to unverified users (RF63)."""
+
+    def test_notice_shows_only_while_unverified(self):
+        user = create_user()
+        self.client.force_login(user)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'data-email-verification-notice')
+        self.assertContains(response, 'Confirme seu e-mail:')
+        self.assertContains(response, 'maria@example.com')
+        self.assertContains(response, reverse('verify_email_resend'))
+
+        User.objects.filter(pk=user.pk).update(email_verified=True)
+        response = self.client.get(reverse('dashboard'))
+        self.assertNotContains(response, 'data-email-verification-notice')
+        self.assertNotContains(response, reverse('verify_email_resend'))
+
+    def test_notice_in_english(self):
+        user = create_user()
+        set_language(user, 'en-gb')
+        self.client.force_login(user)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, 'Confirm your email:')
+        self.assertContains(response, 'Resend link')
+
+
+class EmailLanguageTests(TestCase):
+    """17.7.4: e-mails follow the profile language (RF66)."""
+
+    def setUp(self):
+        self.user = create_user()
+        set_language(self.user, 'en-gb')
+
+    def test_verification_email_in_english_without_request(self):
+        self.assertTrue(send_verification_email(self.user))
+        message = mail.outbox[0]
+        self.assertEqual(message.subject, 'Confirm your email on Finanpy')
+        self.assertIn('Hello, Maria!', message.body)
+        self.assertIn(f'{settings.SITE_URL}/verify-email/', message.body)
+        html = message.alternatives[0][0]
+        self.assertIn('lang="en-gb"', html)
+        self.assertIn('Confirm email', html)
+
+    def test_welcome_email_in_english(self):
+        self.assertTrue(send_welcome_email(self.user))
+        message = mail.outbox[0]
+        self.assertEqual(message.subject, 'Welcome to Finanpy')
+        self.assertIn('Welcome to Finanpy, Maria!', message.body)
+        self.assertIn('Create a category', message.body)
+        self.assertIn('Go to the dashboard', message.alternatives[0][0])
+
+    def test_send_failure_returns_false_and_logs(self):
+        with (
+            mock.patch(SEND_PATH, side_effect=smtplib.SMTPException('down')),
+            self.assertLogs('users.emails', 'ERROR') as logs,
+        ):
+            self.assertFalse(send_welcome_email(self.user))
+        self.assertIn('welcome', logs.output[0])
+
+
+class UserAdminEmailVerifiedTests(TestCase):
+    """17.2.2: email_verified in the admin list and filter."""
+
+    def test_changelist_shows_and_filters_email_verified(self):
+        admin = User.objects.create_superuser(
+            email='admin@example.com', password=PASSWORD, email_verified=True,
+        )
+        create_user()
+        self.client.force_login(admin)
+        url = reverse('admin:users_user_changelist')
+        response = self.client.get(url, {'email_verified__exact': '0'})
+        self.assertEqual(response.status_code, 200)
+        changelist = response.context['cl']
+        self.assertIn('email_verified', changelist.list_display)
+        self.assertIn('email_verified', changelist.list_filter)
+        self.assertEqual(
+            [user.email for user in changelist.result_list],
+            ['maria@example.com'],
+        )
+
+
+class EmailVerifiedMigrationTests(TransactionTestCase):
+    """17.7.4: the migration marks existing users as confirmed (RF67)."""
+
+    before = [('users', '0001_initial')]
+    after = [
+        ('users', '0002_user_email_verified_user_email_verified_at_and_more'),
+    ]
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.loader.build_graph()
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_existing_users_are_verified_and_new_ones_are_not(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.before)
+        old_apps = executor.loader.project_state(self.before).apps
+        old_user = old_apps.get_model('users', 'User').objects.create(
+            email='antiga@example.com',
+        )
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.after)
+        new_apps = executor.loader.project_state(self.after).apps
+        user_model = new_apps.get_model('users', 'User')
+        migrated = user_model.objects.get(pk=old_user.pk)
+        self.assertTrue(migrated.email_verified)
+        self.assertIsNotNone(migrated.email_verified_at)
+        self.assertEqual(len(mail.outbox), 0)
+        new_user = user_model.objects.create(email='nova@example.com')
+        self.assertFalse(new_user.email_verified)
+        self.assertIsNone(new_user.email_verified_at)

@@ -58,6 +58,7 @@ Day-to-day development stays on `.venv` + `runserver`. Docker (Sprint 10) runs t
 - `docker-compose.yml`: service `web`, port 8000, the SQLite database in the named volume `finanpy_data` mounted at `/app/data` (`SQLITE_PATH=/app/data/db.sqlite3`). It is a separate database from the local `db.sqlite3`.
 - The code is copied into the image (no bind mount): rebuild with `--build` after changes.
 - Settings read `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and `SQLITE_PATH` from the environment (`os.environ`, no python-dotenv). Compose fills them from `.env` (see `.env.example`) or its defaults; locally, the defaults in `core/settings.py` already suit development.
+- E-mail (Sprint 17) reads `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` and `SITE_URL` from the environment and builds `MAILERS['default']` (Django 6.1). In development the backend defaults to the **console**, so `runserver` prints the e-mails (including verification links) instead of sending them; a real SMTP/MAILERS setup is only needed in production.
 - `.dockerignore` keeps `.venv`, `.env`, `db.sqlite3`, `.git`, caches and `agents/` out of the image.
 
 ## Tests

@@ -1,0 +1,28 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Confirme seu e-mail' %}{% endblock %}
+
+{% block content %}
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with name=user.first_name %}
+      Olá, {{ name }}!
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0 0 12px 0;">
+    {% translate 'Falta pouco: confirme que este e-mail é seu para não perder nenhuma comunicação do Finanpy.' %}
+  </p>
+  <p style="margin:0;">
+    {% blocktranslate trimmed count days=valid_days %}
+      O link vale {{ days }} dia e só pode ser usado uma vez.
+    {% plural %}
+      O link vale {{ days }} dias e só pode ser usado uma vez.
+    {% endblocktranslate %}
+  </p>
+{% endblock %}
+
+{% block action_label %}{% translate 'Confirmar e-mail' %}{% endblock %}
+
+{% block footer %}
+  {% translate 'Você recebeu este e-mail porque criou uma conta no Finanpy com este endereço. Se não foi você, ignore esta mensagem.' %}
+{% endblock %}

@@ -175,11 +175,32 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
-# Email
+# Email (PRD RNF24, section 8.5)
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+#
+# Django 6.1 configures email through MAILERS and refuses the old
+# EMAIL_BACKEND/EMAIL_HOST/... settings next to it, so the environment
+# variables with those names are read into lowercase locals (not settings)
+# and become the default mailer. Development defaults to the console
+# backend (the email shows in the terminal); tests use locmem.
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+email_backend = os.environ.get(
+    'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend',
+)
+MAILERS = {'default': {'BACKEND': email_backend}}
+if email_backend == 'django.core.mail.backends.smtp.EmailBackend':
+    MAILERS['default']['OPTIONS'] = {
+        'host': os.environ.get('EMAIL_HOST', ''),
+        'port': int(os.environ.get('EMAIL_PORT', '587')),
+        'username': os.environ.get('EMAIL_HOST_USER', ''),
+        'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+        'use_tls': os.environ.get('EMAIL_USE_TLS', 'True').lower()
+        in ('true', '1', 'yes'),
+    }
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL', 'Finanpy <nao-responda@localhost>',
+)
+
+# Public address, for links in emails sent outside a request.
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')

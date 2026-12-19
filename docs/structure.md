@@ -22,7 +22,7 @@ finanpy
 │       └── onboarding.py  # `onboarding_tour` inclusion tag (components/_onboarding.html)
 ├── transactions/      # income and expenses
 ├── transfers/         # transfers between the user's accounts
-├── users/             # system user
+├── users/             # system user + e-mail verification (`tokens.py`, `emails.py`)
 ├── docs/              # this documentation
 ├── locale/            # translations (en_GB/LC_MESSAGES/django.po and .mo); Portuguese is the source language
 ├── templates/         # project templates (base, home, dashboard, one folder per app)

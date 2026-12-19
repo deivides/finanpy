@@ -1,0 +1,18 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate trimmed with name=user.first_name %}
+  Olá, {{ name }}!
+{% endblocktranslate %}
+
+{% translate 'Falta pouco: confirme que este e-mail é seu para não perder nenhuma comunicação do Finanpy.' %}
+
+{% translate 'Para confirmar, abra o link abaixo:' %}
+{{ action_url }}
+
+{% blocktranslate trimmed count days=valid_days %}
+  O link vale {{ days }} dia e só pode ser usado uma vez.
+{% plural %}
+  O link vale {{ days }} dias e só pode ser usado uma vez.
+{% endblocktranslate %}
+
+--
+{% translate 'Você recebeu este e-mail porque criou uma conta no Finanpy com este endereço. Se não foi você, ignore esta mensagem.' %}
+{% endautoescape %}

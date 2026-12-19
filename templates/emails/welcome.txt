@@ -1,0 +1,16 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate trimmed with name=user.first_name %}
+  Boas-vindas ao Finanpy, {{ name }}!
+{% endblocktranslate %}
+
+{% translate 'Seu e-mail está confirmado. Para começar, são só três passos:' %}
+
+1. {% translate 'Crie uma conta' %}: {% translate 'cadastre onde seu dinheiro está, como a conta corrente ou a carteira.' %}
+2. {% translate 'Crie uma categoria' %}: {% translate 'organize entradas e saídas, como Salário ou Mercado.' %}
+3. {% translate 'Registre uma transação' %}: {% translate 'lance sua primeira entrada ou saída e acompanhe o saldo.' %}
+
+{% translate 'Ir para o dashboard' %}:
+{{ action_url }}
+
+--
+{% translate 'Você recebeu este e-mail porque confirmou seu endereço no Finanpy.' %}
+{% endautoescape %}

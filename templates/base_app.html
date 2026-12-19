@@ -24,6 +24,9 @@
 
       <main class="flex-1">
         <div class="mx-auto w-full max-w-7xl px-4 md:px-8 py-6 md:py-8">
+          {% if not request.user.email_verified %}
+            {% include 'components/_email_verification_notice.html' %}
+          {% endif %}
           {% include 'components/_messages.html' %}
           {% block content %}{% endblock %}
         </div>

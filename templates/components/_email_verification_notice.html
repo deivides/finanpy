@@ -1,0 +1,19 @@
+{% load i18n %}
+{% comment %}
+  Aviso de e-mail não confirmado (PRD RF63, 9.4): incluído pelo base_app.html
+  só enquanto request.user.email_verified for falso; não é dispensável.
+  "Reenviar link" é um botão `link` (form POST), para não disputar com o
+  btn-primary da tela.
+{% endcomment %}
+<div class="notice-warning mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" role="status" data-email-verification-notice>
+  <p class="break-words">
+    {% blocktranslate trimmed with email=request.user.email %}
+      <strong>Confirme seu e-mail:</strong> enviamos um link para {{ email }}.
+    {% endblocktranslate %}
+  </p>
+  <form method="post" action="{% url 'verify_email_resend' %}" class="shrink-0">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="link">{% translate 'Reenviar link' %}</button>
+  </form>
+</div>

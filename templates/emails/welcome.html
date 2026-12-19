@@ -1,0 +1,25 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+
+{% block title %}
+  {% blocktranslate trimmed with name=user.first_name %}
+    Boas-vindas ao Finanpy, {{ name }}!
+  {% endblocktranslate %}
+{% endblock %}
+
+{% block content %}
+  <p style="margin:0 0 12px 0;">
+    {% translate 'Seu e-mail está confirmado. Para começar, são só três passos:' %}
+  </p>
+  <ol style="margin:0;padding-left:20px;">
+    <li style="margin-bottom:8px;"><strong style="color:#0e0f0c;">{% translate 'Crie uma conta' %}</strong>: {% translate 'cadastre onde seu dinheiro está, como a conta corrente ou a carteira.' %}</li>
+    <li style="margin-bottom:8px;"><strong style="color:#0e0f0c;">{% translate 'Crie uma categoria' %}</strong>: {% translate 'organize entradas e saídas, como Salário ou Mercado.' %}</li>
+    <li><strong style="color:#0e0f0c;">{% translate 'Registre uma transação' %}</strong>: {% translate 'lance sua primeira entrada ou saída e acompanhe o saldo.' %}</li>
+  </ol>
+{% endblock %}
+
+{% block action_label %}{% translate 'Ir para o dashboard' %}{% endblock %}
+
+{% block footer %}
+  {% translate 'Você recebeu este e-mail porque confirmou seu endereço no Finanpy.' %}
+{% endblock %}

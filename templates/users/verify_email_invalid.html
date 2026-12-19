@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Link de confirmação inválido' %} | Finanpy{% endblock %}
+
+{% block body %}
+  {% comment %}
+    Link de confirmação de e-mail recusado (PRD RF64), no layout público.
+    `reason`: expired (mais de 3 dias), used (e-mail já confirmado) ou
+    invalid (adulterado ou de outro usuário). Ação: "Reenviar link" para
+    quem está logado e ainda não confirmou; "Entrar" para visitantes.
+  {% endcomment %}
+  <div class="flex min-h-screen flex-col">
+    {% include 'components/_navbar_public.html' %}
+
+    <main class="flex flex-1 items-center justify-center px-4 py-10 md:px-8">
+      <div class="card w-full max-w-md space-y-6 text-center">
+        <div class="mx-auto feature-icon">
+          <svg class="size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          {% if reason == 'expired' %}
+            <h1 class="page-title">{% translate 'Este link expirou' %}</h1>
+            <p class="text-sm md:text-base text-ink-2">{% translate 'O link de confirmação vale 3 dias. Peça um novo link para confirmar seu e-mail.' %}</p>
+          {% elif reason == 'used' %}
+            <h1 class="page-title">{% translate 'Este link já foi usado' %}</h1>
+            <p class="text-sm md:text-base text-ink-2">{% translate 'Este e-mail já está confirmado. Não é preciso fazer mais nada.' %}</p>
+          {% else %}
+            <h1 class="page-title">{% translate 'Link inválido' %}</h1>
+            <p class="text-sm md:text-base text-ink-2">{% translate 'Não reconhecemos este link de confirmação. Confira se ele foi copiado por inteiro ou peça um novo link.' %}</p>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+          {% if user.email_verified %}
+            <a href="{% url 'dashboard' %}" class="btn-primary w-full">{% translate 'Ir para o dashboard' %}</a>
+          {% else %}
+            <form method="post" action="{% url 'verify_email_resend' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-primary w-full">{% translate 'Reenviar link' %}</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-primary w-full">{% translate 'Entrar' %}</a>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+{% endblock %}

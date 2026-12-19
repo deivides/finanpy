@@ -868,17 +868,17 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 - [X] Sou redirecionado à página inicial.
 
 **US24** — Como usuário recém-cadastrado, quero confirmar meu e-mail para provar que ele é meu e não perder comunicações do Finanpy.
-- [ ] Ao me cadastrar, recebo um e-mail com o link de confirmação, no meu idioma, e continuo indo direto ao dashboard.
-- [ ] Enquanto não confirmo, vejo o aviso "Confirme seu e-mail" em todas as páginas, com "Reenviar link".
-- [ ] Reenviar mais de uma vez em 2 minutos mostra quanto tempo falta.
-- [ ] Ao abrir o link (mesmo em outro dispositivo, sem estar logado), meu e-mail é confirmado e o aviso some.
-- [ ] Um link expirado (mais de 3 dias), inválido ou já usado mostra uma página explicando e oferece um novo link.
-- [ ] Se o envio falhar, meu cadastro é concluído mesmo assim e vejo como reenviar.
+- [X] Ao me cadastrar, recebo um e-mail com o link de confirmação, no meu idioma, e continuo indo direto ao dashboard.
+- [X] Enquanto não confirmo, vejo o aviso "Confirme seu e-mail" em todas as páginas, com "Reenviar link".
+- [X] Reenviar mais de uma vez em 2 minutos mostra quanto tempo falta.
+- [X] Ao abrir o link (mesmo em outro dispositivo, sem estar logado), meu e-mail é confirmado e o aviso some.
+- [X] Um link expirado (mais de 3 dias), inválido ou já usado mostra uma página explicando e oferece um novo link.
+- [X] Se o envio falhar, meu cadastro é concluído mesmo assim e vejo como reenviar.
 
 **US25** — Como usuário que confirmou o e-mail, quero receber boas-vindas com os primeiros passos.
-- [ ] Logo após confirmar, recebo um único e-mail de boas-vindas com meu primeiro nome, os três primeiros passos e um link para o dashboard.
-- [ ] O e-mail chega no idioma do meu perfil, em HTML e em texto puro.
-- [ ] Usuários antigos não recebem esse e-mail.
+- [X] Logo após confirmar, recebo um único e-mail de boas-vindas com meu primeiro nome, os três primeiros passos e um link para o dashboard.
+- [X] O e-mail chega no idioma do meu perfil, em HTML e em texto puro.
+- [X] Usuários antigos não recebem esse e-mail.
 
 **US31** — Como usuário que esqueceu a senha, quero criar uma nova pelo meu e-mail.
 - [ ] No login, "Esqueci minha senha" pede meu e-mail e mostra sempre a mesma resposta, exista a conta ou não.

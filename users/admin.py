@@ -11,8 +11,12 @@ class UserAdmin(BaseUserAdmin):
     add_form = UserAdminCreationForm
 
     ordering = ('email',)
-    list_display = ('email', 'first_name', 'last_name', 'is_staff')
-    list_filter = ('is_staff', 'is_superuser', 'is_active', 'groups')
+    list_display = (
+        'email', 'first_name', 'last_name', 'email_verified', 'is_staff',
+    )
+    list_filter = (
+        'email_verified', 'is_staff', 'is_superuser', 'is_active', 'groups',
+    )
     search_fields = ('email', 'first_name', 'last_name')
     readonly_fields = ('last_login', 'date_joined', 'created_at', 'updated_at')
 

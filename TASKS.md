@@ -518,31 +518,31 @@
 
 ### Sprint 17 — Confirmação de e-mail e boas-vindas (RF62–RF67 / US24–US25)
 
-- [ ] **17.1 Configuração de e-mail**
-  - [ ] 17.1.1 Ler `EMAIL_BACKEND` (padrão console), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` e `SITE_URL` de variáveis de ambiente (RNF24, seção 8.5) e documentá-las no `.env.example`.
-- [ ] **17.2 Modelo**
-  - [ ] 17.2.1 Adicionar `User.email_verified` (`BooleanField`, padrão `False`), `email_verified_at` e `verification_sent_at` (`DateTimeField`, nulos); a migração marca os usuários existentes como confirmados (RF67).
-  - [ ] 17.2.2 Exibir `email_verified` em `list_display` e `list_filter` do admin de usuários.
-- [ ] **17.3 Token e envio**
-  - [ ] 17.3.1 `users/tokens.py`: token do link com validade de 3 dias e uso único (o hash inclui `email_verified`).
-  - [ ] 17.3.2 `users/emails.py`: `send_verification_email(user, request)` e `send_welcome_email(user, request)`, com `EmailMultiAlternatives` (texto + HTML), assunto e corpo no idioma do perfil (`translation.override`), `try/except` com log da falha; retornam se o envio deu certo.
-  - [ ] 17.3.3 Templates `templates/emails/base_email.html`, `verify_email.*` e `welcome.*` (estilos inline, seção 9.10).
-- [ ] **17.4 Views**
-  - [ ] 17.4.1 `SignUpView.form_valid` envia o e-mail de confirmação e grava `verification_sent_at`; com falha, mensagem de aviso (RF66).
-  - [ ] 17.4.2 `EmailVerifyView` (GET, sem login, rota `verify-email/<uidb64>/<token>/`): confirma, envia as boas-vindas só na transição, mensagem e redireciona ao dashboard ou ao login; link inválido/expirado/usado renderiza `users/verify_email_invalid.html`.
-  - [ ] 17.4.3 `EmailVerificationResendView` (POST, login, rota `verify-email/resend/`): limite de 1 envio a cada 2 minutos, `next` seguro, mensagens; usuário já confirmado recebe mensagem informativa.
-- [ ] **17.5 Templates**
-  - [ ] 17.5.1 `components/_email_verification_notice.html` no `base_app.html` (só para usuário não confirmado), com "Reenviar link".
-  - [ ] 17.5.2 `users/verify_email_invalid.html` no layout público.
-- [ ] **17.6 Traduções**
-  - [ ] 17.6.1 `makemessages -l en_GB`, traduzir os textos novos (inclusive os e-mails) e `compilemessages`.
-- [ ] **17.7 Testes**
-  - [ ] 17.7.1 Cadastro envia um e-mail (`mail.outbox`) com link válido, no idioma ativo; falha de SMTP não impede o cadastro.
-  - [ ] 17.7.2 Link: confirma sem login e em outra sessão; expirado (3 dias), adulterado e reutilizado são recusados; boas-vindas enviadas uma única vez.
-  - [ ] 17.7.3 Reenvio: POST obrigatório, login, limite de 2 minutos, `next` inseguro, usuário já confirmado.
-  - [ ] 17.7.4 Aviso aparece só para não confirmados; migração marca existentes; e-mails em `en-gb`.
-- [ ] **17.8 Documentação**
-  - [ ] 17.8.1 Marcar US24–US25 e as tarefas; atualizar `docs/` (e-mail no desenvolvimento: backend de console) e o `CLAUDE.md`.
+- [X] **17.1 Configuração de e-mail**
+  - [X] 17.1.1 Ler `EMAIL_BACKEND` (padrão console), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` e `SITE_URL` de variáveis de ambiente (RNF24, seção 8.5) e documentá-las no `.env.example`.
+- [X] **17.2 Modelo**
+  - [X] 17.2.1 Adicionar `User.email_verified` (`BooleanField`, padrão `False`), `email_verified_at` e `verification_sent_at` (`DateTimeField`, nulos); a migração marca os usuários existentes como confirmados (RF67).
+  - [X] 17.2.2 Exibir `email_verified` em `list_display` e `list_filter` do admin de usuários.
+- [X] **17.3 Token e envio**
+  - [X] 17.3.1 `users/tokens.py`: token do link com validade de 3 dias e uso único (o hash inclui `email_verified`).
+  - [X] 17.3.2 `users/emails.py`: `send_verification_email(user, request)` e `send_welcome_email(user, request)`, com `EmailMultiAlternatives` (texto + HTML), assunto e corpo no idioma do perfil (`translation.override`), `try/except` com log da falha; retornam se o envio deu certo.
+  - [X] 17.3.3 Templates `templates/emails/base_email.html`, `verify_email.*` e `welcome.*` (estilos inline, seção 9.10).
+- [X] **17.4 Views**
+  - [X] 17.4.1 `SignUpView.form_valid` envia o e-mail de confirmação e grava `verification_sent_at`; com falha, mensagem de aviso (RF66).
+  - [X] 17.4.2 `EmailVerifyView` (GET, sem login, rota `verify-email/<uidb64>/<token>/`): confirma, envia as boas-vindas só na transição, mensagem e redireciona ao dashboard ou ao login; link inválido/expirado/usado renderiza `users/verify_email_invalid.html`.
+  - [X] 17.4.3 `EmailVerificationResendView` (POST, login, rota `verify-email/resend/`): limite de 1 envio a cada 2 minutos, `next` seguro, mensagens; usuário já confirmado recebe mensagem informativa.
+- [X] **17.5 Templates**
+  - [X] 17.5.1 `components/_email_verification_notice.html` no `base_app.html` (só para usuário não confirmado), com "Reenviar link".
+  - [X] 17.5.2 `users/verify_email_invalid.html` no layout público.
+- [X] **17.6 Traduções**
+  - [X] 17.6.1 `makemessages -l en_GB`, traduzir os textos novos (inclusive os e-mails) e `compilemessages`.
+- [X] **17.7 Testes**
+  - [X] 17.7.1 Cadastro envia um e-mail (`mail.outbox`) com link válido, no idioma ativo; falha de SMTP não impede o cadastro.
+  - [X] 17.7.2 Link: confirma sem login e em outra sessão; expirado (3 dias), adulterado e reutilizado são recusados; boas-vindas enviadas uma única vez.
+  - [X] 17.7.3 Reenvio: POST obrigatório, login, limite de 2 minutos, `next` inseguro, usuário já confirmado.
+  - [X] 17.7.4 Aviso aparece só para não confirmados; migração marca existentes; e-mails em `en-gb`.
+- [X] **17.8 Documentação**
+  - [X] 17.8.1 Marcar US24–US25 e as tarefas; atualizar `docs/` (e-mail no desenvolvimento: backend de console) e o `CLAUDE.md`.
 
 ### Sprint 18 — Segurança da conta e privacidade (RF76–RF86 / RNF28 / US31–US36)
 

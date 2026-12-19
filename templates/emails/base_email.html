@@ -1,0 +1,68 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+{% comment %}
+  Base dos e-mails HTML (PRD 9.10): estilos inline e tabelas, sempre no modo
+  claro (canvas #ffffff, ink #0e0f0c, ink-2 #454745, botão #9fe870 com texto
+  #163300). Logo em HTML, sem imagem externa; um único botão de ação
+  (`action_url` + bloco action_label), o link em texto puro abaixo dele e o
+  rodapé com o motivo do e-mail (bloco footer).
+{% endcomment %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f2f5f0;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#0e0f0c;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f2f5f0;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e3e6e1;border-radius:24px;">
+          <tr>
+            <td style="padding:32px 32px 0 32px;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td width="36" height="36" align="center" valign="middle" style="width:36px;height:36px;background-color:#9fe870;border-radius:10px;color:#163300;font-size:20px;font-weight:900;line-height:36px;">F</td>
+                  <td style="padding-left:10px;font-size:20px;font-weight:900;color:#0e0f0c;">Finanpy</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 32px 0 32px;">
+              <h1 style="margin:0;font-size:26px;line-height:1.2;font-weight:900;color:#0e0f0c;">{% block title %}{% endblock %}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 32px 0 32px;font-size:16px;line-height:1.6;color:#454745;">
+              {% block content %}{% endblock %}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 32px 0 32px;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#9fe870;border-radius:9999px;">
+                    <a href="{{ action_url }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#163300;text-decoration:none;border-radius:9999px;">{% block action_label %}{% endblock %}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 32px 0 32px;font-size:13px;line-height:1.5;color:#454745;">
+              {% translate 'Se o botão não funcionar, copie e cole este endereço no navegador:' %}<br>
+              <a href="{{ action_url }}" style="color:#0e0f0c;word-break:break-all;">{{ action_url }}</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 32px 32px 32px;">
+              <p style="margin:0;padding-top:16px;border-top:1px solid #e3e6e1;font-size:12px;line-height:1.5;color:#454745;">{% block footer %}{% endblock %}</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
