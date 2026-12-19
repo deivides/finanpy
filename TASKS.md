@@ -515,3 +515,143 @@
   - [X] 16.5.1 Migração, oferta e etapas da missão bônus, dicas por página e por estado, ações da view, isolamento, telas em `en-gb`.
 - [X] **16.6 Documentação**
   - [X] 16.6.1 Marcar US22–US23 (e as US01–US20 já implementadas) e as tarefas; atualizar `docs/` e o `CLAUDE.md`.
+
+### Sprint 17 — Confirmação de e-mail e boas-vindas (RF62–RF67 / US24–US25)
+
+- [ ] **17.1 Configuração de e-mail**
+  - [ ] 17.1.1 Ler `EMAIL_BACKEND` (padrão console), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` e `SITE_URL` de variáveis de ambiente (RNF24, seção 8.5) e documentá-las no `.env.example`.
+- [ ] **17.2 Modelo**
+  - [ ] 17.2.1 Adicionar `User.email_verified` (`BooleanField`, padrão `False`), `email_verified_at` e `verification_sent_at` (`DateTimeField`, nulos); a migração marca os usuários existentes como confirmados (RF67).
+  - [ ] 17.2.2 Exibir `email_verified` em `list_display` e `list_filter` do admin de usuários.
+- [ ] **17.3 Token e envio**
+  - [ ] 17.3.1 `users/tokens.py`: token do link com validade de 3 dias e uso único (o hash inclui `email_verified`).
+  - [ ] 17.3.2 `users/emails.py`: `send_verification_email(user, request)` e `send_welcome_email(user, request)`, com `EmailMultiAlternatives` (texto + HTML), assunto e corpo no idioma do perfil (`translation.override`), `try/except` com log da falha; retornam se o envio deu certo.
+  - [ ] 17.3.3 Templates `templates/emails/base_email.html`, `verify_email.*` e `welcome.*` (estilos inline, seção 9.10).
+- [ ] **17.4 Views**
+  - [ ] 17.4.1 `SignUpView.form_valid` envia o e-mail de confirmação e grava `verification_sent_at`; com falha, mensagem de aviso (RF66).
+  - [ ] 17.4.2 `EmailVerifyView` (GET, sem login, rota `verify-email/<uidb64>/<token>/`): confirma, envia as boas-vindas só na transição, mensagem e redireciona ao dashboard ou ao login; link inválido/expirado/usado renderiza `users/verify_email_invalid.html`.
+  - [ ] 17.4.3 `EmailVerificationResendView` (POST, login, rota `verify-email/resend/`): limite de 1 envio a cada 2 minutos, `next` seguro, mensagens; usuário já confirmado recebe mensagem informativa.
+- [ ] **17.5 Templates**
+  - [ ] 17.5.1 `components/_email_verification_notice.html` no `base_app.html` (só para usuário não confirmado), com "Reenviar link".
+  - [ ] 17.5.2 `users/verify_email_invalid.html` no layout público.
+- [ ] **17.6 Traduções**
+  - [ ] 17.6.1 `makemessages -l en_GB`, traduzir os textos novos (inclusive os e-mails) e `compilemessages`.
+- [ ] **17.7 Testes**
+  - [ ] 17.7.1 Cadastro envia um e-mail (`mail.outbox`) com link válido, no idioma ativo; falha de SMTP não impede o cadastro.
+  - [ ] 17.7.2 Link: confirma sem login e em outra sessão; expirado (3 dias), adulterado e reutilizado são recusados; boas-vindas enviadas uma única vez.
+  - [ ] 17.7.3 Reenvio: POST obrigatório, login, limite de 2 minutos, `next` inseguro, usuário já confirmado.
+  - [ ] 17.7.4 Aviso aparece só para não confirmados; migração marca existentes; e-mails em `en-gb`.
+- [ ] **17.8 Documentação**
+  - [ ] 17.8.1 Marcar US24–US25 e as tarefas; atualizar `docs/` (e-mail no desenvolvimento: backend de console) e o `CLAUDE.md`.
+
+### Sprint 18 — Segurança da conta e privacidade (RF76–RF86 / RNF28 / US31–US36)
+
+- [ ] **18.1 Base**
+  - [ ] 18.1.1 `CACHES` com `DatabaseCache` (tabela `finanpy_cache`); documentar `createcachetable` em `docs/setup.md` (RNF28).
+  - [ ] 18.1.2 `core/ratelimit.py`: contador por chave e janela no cache, `client_ip(request)` com `BEHIND_PROXY` (padrão `False`, lido de variável de ambiente).
+  - [ ] 18.1.3 Adicionar `User.pending_email`, `email_change_sent_at`, `terms_version` e `terms_accepted_at`; rodar `makemigrations users` e `migrate` (usuários existentes com `terms_version` vazio).
+  - [ ] 18.1.4 `PASSWORD_RESET_TIMEOUT = 3600`, `TERMS_VERSION` e `CONTACT_EMAIL` (variável de ambiente) no `settings.py` e no `.env.example`.
+- [ ] **18.2 Recuperação de senha (RF76–RF77)**
+  - [ ] 18.2.1 Rotas e views nativas `PasswordReset*` com `StyledFormMixin`, templates no design system e link "Esqueci minha senha" no login.
+  - [ ] 18.2.2 E-mail `password_reset` (texto + HTML, idioma do perfil via `send_mail` sobrescrito no form) e resposta sempre igual.
+  - [ ] 18.2.3 Ao definir a nova senha: confirmar o e-mail (com boas-vindas, se ainda não confirmado), alerta de segurança e redirecionar ao login com mensagem.
+- [ ] **18.3 Troca de senha e de e-mail (RF78–RF79)**
+  - [ ] 18.3.1 `PasswordChangeView` em `profile/password/` (sessão atual mantida, mensagem, alerta).
+  - [ ] 18.3.2 `EmailChangeForm` (novo e-mail único + senha atual), `EmailChangeView`, `EmailChangeConfirmView` (token com `pending_email` e hash da senha, 3 dias) e `EmailChangeCancelView`.
+  - [ ] 18.3.3 E-mails `email_change` (ao novo endereço) e `email_changed` (alerta ao antigo, endereço novo mascarado).
+- [ ] **18.4 Proteção contra abuso (RF80–RF82)**
+  - [ ] 18.4.1 `users.backends.EmailBackend` (subclasse do `ModelBackend`) com bloqueio por e-mail (5 em 15 min) e por IP (20 em 15 min), zerado no login certo; `AUTHENTICATION_BACKENDS`; mensagem de bloqueio no `LoginForm` e no admin; log das recusas.
+  - [ ] 18.4.2 Limites de recuperação de senha (2 min por e-mail, 10/h por IP), cadastro (5/h por IP) e troca de e-mail (2 min por usuário).
+  - [ ] 18.4.3 E-mail `password_changed` com data e hora no fuso do perfil.
+- [ ] **18.5 Termos e privacidade (RF83–RF84)**
+  - [ ] 18.5.1 Templates `legal/terms.html` e `legal/privacy.html` com o conteúdo mínimo do RF83 (marcados para tradução), `TermsView` e `PrivacyView`.
+  - [ ] 18.5.2 `components/_footer_public.html` em home, login, cadastro, recuperação de senha e páginas legais; links no rodapé dos e-mails.
+  - [ ] 18.5.3 Caixa de aceite obrigatória no `SignUpForm`, gravando `terms_version` e `terms_accepted_at`.
+  - [ ] 18.5.4 `TermsAcceptanceMiddleware` (depois do `UserPreferencesMiddleware`) e `TermsAcceptView` em `terms/accept/`, com as rotas liberadas do RF84.
+  - [ ] 18.5.5 Ajustar os helpers dos testes existentes para criar usuários com os termos aceitos (senão o middleware redireciona).
+- [ ] **18.6 Exportação e exclusão (RF85–RF86)**
+  - [ ] 18.6.1 `users/export.py` (ZIP em memória com `zipfile` + `csv`, UTF-8 com BOM) e `DataExportView` (POST) em `profile/export/`.
+  - [ ] 18.6.2 `UserDeleteView` em `profile/delete/`: senha atual, bloqueio para `is_staff`, exclusão, logout, mensagem na home e e-mail `account_deleted` (dados do e-mail lidos antes de excluir).
+  - [ ] 18.6.3 Seção "Segurança e privacidade" no perfil (alterar senha, alterar e-mail, troca pendente, exportar, termos, zona de perigo).
+- [ ] **18.7 Traduções**
+  - [ ] 18.7.1 `makemessages -l en_GB`, traduzir os textos novos (inclusive termos, política e e-mails) e `compilemessages`.
+- [ ] **18.8 Testes**
+  - [ ] 18.8.1 Recuperação: resposta igual com e sem conta, e-mail no idioma do perfil, link de 1 hora e de uso único, sessões antigas encerradas, e-mail não confirmado passa a confirmado, alerta enviado.
+  - [ ] 18.8.2 Troca de senha (sessão mantida, alerta) e de e-mail (senha errada, e-mail em uso, confirmação, cancelamento, token inválido após troca de senha, alerta ao antigo, login com o novo).
+  - [ ] 18.8.3 Bloqueio do login por e-mail e por IP (site e admin), desbloqueio após a janela, mensagem igual para e-mail inexistente, `X-Forwarded-For` forjado sem `BEHIND_PROXY`; limites de recuperação, cadastro e troca de e-mail.
+  - [ ] 18.8.4 Termos: aceite obrigatório no cadastro, redirecionamento por versão antiga, rotas liberadas, páginas públicas em `en-gb`.
+  - [ ] 18.8.5 Exportação: conteúdo, isolamento e POST obrigatório. Exclusão: senha errada, `is_staff`, todos os dados apagados (inclusive com transferências e avaliação), logout, e-mail.
+- [ ] **18.9 Validação manual**
+  - [ ] 18.9.1 Fluxos de recuperação, troca de senha e e-mail, aceite de termos, exportação (abrir os CSV no Excel) e exclusão, a 375/768/1280px, nos modos claro e escuro.
+- [ ] **18.10 Documentação**
+  - [ ] 18.10.1 Marcar US31–US36 e as tarefas; atualizar `docs/` e o `CLAUDE.md` (cache, termos, novas rotas e e-mails).
+
+### Sprint 19 — Avaliações do Finanpy (RF68–RF75 / US26–US29)
+
+- [ ] **19.1 App e modelo**
+  - [ ] 19.1.1 Criar o app `reviews` e o model `Review` (`user` OneToOne `CASCADE`, `rating` 1–5 com `CheckConstraint`, `comment`, `allow_publish`, `status` em `TextChoices`, `moderated_at`, campos de auditoria).
+  - [ ] 19.1.2 Adicionar `Profile.review_prompt_snoozed_until`, `review_prompt_dismissed` e `review_request_sent_at`; rodar `makemigrations` e `migrate`.
+  - [ ] 19.1.3 Admin: `list_display`, filtros por situação/nota/autorização, busca por e-mail e ações "Aprovar" e "Rejeitar" (gravam `moderated_at`).
+- [ ] **19.2 Regras**
+  - [ ] 19.2.1 `reviews/eligibility.py`: constantes (7 dias, 5 transações, 30 dias de adiamento, 14 dias para o e-mail, 3 avaliações mínimas na home) e funções `can_review`, `should_show_prompt` e `users_for_review_request`.
+- [ ] **19.3 Formulário e views**
+  - [ ] 19.3.1 `ReviewForm` (`StyledFormMixin`): nota em `RadioSelect` 1–5, comentário de 10 a 500 caracteres, autorização desmarcada.
+  - [ ] 19.3.2 `ReviewView` (login, rota `review/`): cria ou edita a própria avaliação; edição volta para `pending`; sem e-mail confirmado, mostra o aviso sem o formulário.
+  - [ ] 19.3.3 `ReviewDeleteView` (rota `review/delete/`) com confirmação e mensagem.
+  - [ ] 19.3.4 `ReviewPromptUpdateView` (POST, rota `review/prompt/`, `action` = `snooze` ou `dismiss`, `next` seguro).
+  - [ ] 19.3.5 Link "Minha avaliação" no perfil, quando houver avaliação ou o usuário puder avaliar.
+- [ ] **19.4 Pedido por e-mail**
+  - [ ] 19.4.1 Comando `send_review_requests` (com `--dry-run`): envia um único e-mail por usuário elegível (14 dias), grava `review_request_sent_at`, usa `SITE_URL` e o idioma do perfil; falhas não interrompem o lote.
+  - [ ] 19.4.2 Templates `templates/emails/review_request.*`.
+- [ ] **19.5 Templates**
+  - [ ] 19.5.1 Classes `rating-stars` e `rating-input` no `base.html`; `components/_rating_stars.html`.
+  - [ ] 19.5.2 `components/_review_prompt.html` no dashboard (fora do tutorial).
+  - [ ] 19.5.3 `reviews/review_form.html` e `review_confirm_delete.html`.
+  - [ ] 19.5.4 Seção "O que dizem nossos usuários" na `home.html` (`HomeView` com média, quantidade e até 6 avaliações publicáveis; mínimo de 3).
+- [ ] **19.6 Traduções**
+  - [ ] 19.6.1 `makemessages -l en_GB`, traduzir os textos novos e `compilemessages`.
+- [ ] **19.7 Testes**
+  - [ ] 19.7.1 Elegibilidade (cada critério isolado), card no dashboard, adiamento e "não perguntar mais".
+  - [ ] 19.7.2 Formulário: validações, uma avaliação por usuário, edição volta a pendente, exclusão, e-mail não confirmado, isolamento.
+  - [ ] 19.7.3 Comando: envia uma vez, respeita `dismissed`, quem já avaliou e `--dry-run`; links com `SITE_URL`; idioma.
+  - [ ] 19.7.4 Admin: ações aprovar/rejeitar. Home: só aprovadas e autorizadas, mínimo de 3, média, limite de 6, `en-gb`.
+- [ ] **19.8 Validação manual**
+  - [ ] 19.8.1 Card, formulário (teclado e leitor de tela nas estrelas) e seção da home a 375/768/1280px, nos modos claro e escuro.
+- [ ] **19.9 Documentação**
+  - [ ] 19.9.1 Marcar US26–US29 e as tarefas; atualizar `docs/` (moderação no admin, comando agendado) e o `CLAUDE.md`.
+
+### Sprint 20 — Produção (RNF20–RNF27 / US30)
+
+- [ ] **20.1 Dependências e configurações**
+  - [ ] 20.1.1 Adicionar `gunicorn`, `whitenoise` e `psycopg[binary]` ao `requirements.txt` (manter UTF-16, ou converter para UTF-8 e atualizar o `CLAUDE.md`).
+  - [ ] 20.1.2 `DATABASES`: PostgreSQL quando `POSTGRES_DB` estiver definido; senão, SQLite (RNF22).
+  - [ ] 20.1.3 Segurança com `DEBUG=False` (RNF21): SSL redirect, `SECURE_PROXY_SSL_HEADER`, HSTS, cookies `Secure`, `CSRF_TRUSTED_ORIGINS`, `ADMIN_URL`, recusa da `SECRET_KEY` de desenvolvimento.
+  - [ ] 20.1.4 CSP nativa (`ContentSecurityPolicyMiddleware`, `SECURE_CSP`) com nonce em todos os `<script>` e `<style>` inline (sidebar, tutorial, `json_script`).
+  - [ ] 20.1.5 `whitenoise` no `MIDDLEWARE` e `STORAGES` com `CompressedManifestStaticFilesStorage`.
+  - [ ] 20.1.6 `LOGGING` em stdout (`LOG_LEVEL`) e `ADMINS` por variável de ambiente.
+  - [ ] 20.1.7 Atualizar o `.env.example` com todas as variáveis da seção 8.5.
+- [ ] **20.2 CSS e fontes**
+  - [ ] 20.2.1 Mover tokens e componentes do `<style type="text/tailwindcss">` para `static/src/app.css`; compilar com o Tailwind standalone CLI em `static/css/app.css` (versionado) e trocar o CDN por `{% static %}` no `base.html`.
+  - [ ] 20.2.2 Servir a Inter de `static/fonts/` (woff2, pesos 400–900) e remover o Google Fonts.
+  - [ ] 20.2.3 Conferir que toda classe usada nos templates existe no CSS compilado e que as telas ficam iguais nos dois modos; documentar o CLI em `docs/setup.md`.
+- [ ] **20.3 Operação**
+  - [ ] 20.3.1 `HealthView` em `/health/` (200 com banco, 503 sem banco).
+  - [ ] 20.3.2 Templates `400.html`, `403.html`, `404.html` e `500.html` no design system.
+  - [ ] 20.3.3 `robots.txt` (libera home, termos e privacidade) e `meta description` + Open Graph na home.
+- [ ] **20.4 Docker**
+  - [ ] 20.4.1 `Dockerfile`: `CMD` com `migrate` + `createcachetable` + `gunicorn` (`WEB_CONCURRENCY`), usuário não root e `HEALTHCHECK` em `/health/`.
+  - [ ] 20.4.2 `docker-compose.yml` (desenvolvimento) continua com `runserver`, `DEBUG=True` e SQLite (sobrescreve o comando).
+  - [ ] 20.4.3 `docker-compose.prod.yml` com `web`, `db` (`postgres:17`, volume, healthcheck) e `caddy` (portas 80/443, volumes de dados e certificados); `Caddyfile` com `DOMAIN` e proxy para `web:8000`; `BEHIND_PROXY=True` no serviço `web`.
+- [ ] **20.5 Integração contínua**
+  - [ ] 20.5.1 `.github/workflows/ci.yml`: `ruff check .`, `makemigrations --check`, testes com cobertura em serviço PostgreSQL, `check --deploy` com variáveis de produção, CSS e `.mo` atualizados, build da imagem.
+  - [ ] 20.5.2 `fail_under = 80` no `.coveragerc`.
+- [ ] **20.6 Testes**
+  - [ ] 20.6.1 Settings: PostgreSQL vs SQLite pelas variáveis, recusa da chave de desenvolvimento com `DEBUG=False`, `ADMIN_URL`.
+  - [ ] 20.6.2 `/health/` (200 e 503), páginas de erro renderizadas, nonce da CSP presente nos scripts inline.
+  - [ ] 20.6.3 Suíte completa passando em PostgreSQL.
+- [ ] **20.7 Deploy e validação**
+  - [ ] 20.7.1 `docs/deploy.md`: servidor, DNS, `.env` de produção, SMTP com SPF/DKIM/DMARC, subida, `createsuperuser`, cron (`send_review_requests` e backup), migração de dados do SQLite (`dumpdata`/`loaddata`, conferência de saldos), backup e restauração.
+  - [ ] 20.7.2 Subir em produção e validar: HTTPS, `check --deploy` sem avisos, cadastro com e-mail real recebido (confirmação e boas-vindas), recuperação de senha com e-mail real, bloqueio do login com o IP real atrás do Caddy, tutorial e sidebar com a CSP ativa, admin na URL própria, `/health/` e monitor de disponibilidade externo configurado.
+  - [ ] 20.7.3 Executar um backup e restaurá-lo em ambiente separado.
+- [ ] **20.8 Documentação**
+  - [ ] 20.8.1 Marcar US30 e as tarefas; atualizar `README.md`, `docs/` e o `CLAUDE.md` (stack de produção, novas dependências, comandos).
