@@ -1017,25 +1017,25 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 ### Épico 7 — Avaliações
 
 **US26** — Como usuário que já usa o Finanpy há algum tempo, quero ser convidado a avaliá-lo sem ser incomodado.
-- [ ] Depois de 7 dias de cadastro e 5 transações, com o e-mail confirmado e o tutorial encerrado, vejo no dashboard o card "Está gostando do Finanpy?".
-- [ ] "Agora não" esconde o card por 30 dias; "Não perguntar mais" o esconde para sempre e impede o e-mail de pedido.
-- [ ] Se eu não avaliar em 14 dias, recebo um único e-mail de pedido, no meu idioma, com link para o formulário.
-- [ ] O card não aparece durante o tutorial nem depois que eu avalio.
+- [X] Depois de 7 dias de cadastro e 5 transações, com o e-mail confirmado e o tutorial encerrado, vejo no dashboard o card "Está gostando do Finanpy?".
+- [X] "Agora não" esconde o card por 30 dias; "Não perguntar mais" o esconde para sempre e impede o e-mail de pedido.
+- [X] Se eu não avaliar em 14 dias, recebo um único e-mail de pedido, no meu idioma, com link para o formulário.
+- [X] O card não aparece durante o tutorial nem depois que eu avalio.
 
 **US27** — Como usuário, quero dar uma nota e um comentário e decidir se eles aparecem no site.
-- [ ] Escolho de 1 a 5 estrelas (também pelo teclado) e escrevo um comentário de 10 a 500 caracteres.
-- [ ] Só autorizando explicitamente minha avaliação aparece na home, com meu primeiro nome e a inicial do sobrenome.
-- [ ] Vejo, edito e excluo minha avaliação; ao editar, ela volta para análise.
-- [ ] Sem o e-mail confirmado, sou orientado a confirmá-lo antes de avaliar.
+- [X] Escolho de 1 a 5 estrelas (também pelo teclado) e escrevo um comentário de 10 a 500 caracteres.
+- [X] Só autorizando explicitamente minha avaliação aparece na home, com meu primeiro nome e a inicial do sobrenome.
+- [X] Vejo, edito e excluo minha avaliação; ao editar, ela volta para análise.
+- [X] Sem o e-mail confirmado, sou orientado a confirmá-lo antes de avaliar.
 
 **US28** — Como administrador, quero moderar as avaliações antes que apareçam no site.
-- [ ] No admin, filtro por situação, nota e autorização e aprovo ou rejeito em lote.
-- [ ] Só avaliações aprovadas e autorizadas aparecem na home; rejeitadas nunca aparecem.
+- [X] No admin, filtro por situação, nota e autorização e aprovo ou rejeito em lote.
+- [X] Só avaliações aprovadas e autorizadas aparecem na home; rejeitadas nunca aparecem.
 
 **US29** — Como visitante, quero ver o que outros usuários acham do Finanpy antes de me cadastrar.
-- [ ] Na home, vejo a nota média, a quantidade de avaliações e até 6 avaliações recentes.
-- [ ] A seção só aparece quando há pelo menos 3 avaliações publicáveis.
-- [ ] A seção funciona nos modos claro e escuro, nos dois idiomas e no celular, e as estrelas são lidas por leitores de tela.
+- [X] Na home, vejo a nota média, a quantidade de avaliações e até 6 avaliações recentes.
+- [X] A seção só aparece quando há pelo menos 3 avaliações publicáveis.
+- [ ] A seção funciona nos modos claro e escuro, nos dois idiomas e no celular, e as estrelas são lidas por leitores de tela. (Pendente da validação visual 19.8.1.)
 
 ### Épico 8 — Privacidade e LGPD
 
@@ -1045,7 +1045,7 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 - [X] Quando os termos mudam, no próximo acesso vejo o resumo da mudança e aceito antes de continuar.
 
 **US35** — Como usuário, quero levar meus dados comigo.
-- [ ] "Exportar meus dados" baixa um ZIP com CSV de perfil, contas, categorias, transações, transferências e avaliação. (Pendente apenas o CSV de avaliação, que entra com o app `reviews` na Sprint 19.)
+- [X] "Exportar meus dados" baixa um ZIP com CSV de perfil, contas, categorias, transações, transferências e avaliação.
 - [X] Os CSV abrem corretamente no Excel e contêm só os meus dados.
 
 **US36** — Como usuário, quero excluir minha conta e todos os meus dados.

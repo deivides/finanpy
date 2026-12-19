@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'categories.apps.CategoriesConfig',
     'profiles.apps.ProfilesConfig',
+    'reviews.apps.ReviewsConfig',
     'transactions.apps.TransactionsConfig',
     'transfers.apps.TransfersConfig',
     'users.apps.UsersConfig',

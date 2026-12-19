@@ -215,6 +215,17 @@
       .tour-arrow { @apply pointer-events-none fixed z-50 size-8 text-brand motion-safe:animate-bounce; }
       /* Dicas contextuais (RF60): só o anel, sem escurecer a página. */
       .tour-spotlight-soft { @apply shadow-none; }
+
+      /* Avaliações (RF68, RF71, RF75). Estrelas preenchidas em ink e vazias em ink/20 (o brand
+         não tem contraste sobre o claro). rating-input: radios reais (sr-only) dentro dos rótulos;
+         um rótulo fica preenchido quando tem o radio marcado ou quando um rótulo seguinte o tem
+         (:has, sem JavaScript); o foco do teclado aparece no rótulo. */
+      .card-accent :is(.btn-secondary, .btn-ghost) { @apply focus-visible:ring-offset-mint; }
+      .rating-stars { @apply inline-flex shrink-0 items-center gap-0.5; }
+      .rating-input { @apply m-0 min-w-0 border-0 p-0; }
+      .rating-input label { @apply cursor-pointer rounded-lg p-1 text-ink/20 transition hover:text-ink/40 has-focus-visible:ring-2 has-focus-visible:ring-focus; }
+      .rating-input label:has(input:checked),
+      .rating-input label:has(~ label input:checked) { @apply text-ink; }
     }
   </style>
 </head>

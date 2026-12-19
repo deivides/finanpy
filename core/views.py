@@ -2,6 +2,7 @@ from datetime import date
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Avg, Count
 from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.views.generic import TemplateView
@@ -13,6 +14,12 @@ from core.currency import (
     user_currencies,
 )
 from profiles.models import Profile
+from reviews.eligibility import (
+    MAX_PUBLIC_REVIEWS,
+    MIN_PUBLIC_REVIEWS,
+    should_show_prompt,
+)
+from reviews.models import Review, ReviewStatus
 from transactions.models import Transaction
 
 
@@ -71,6 +78,38 @@ class BalanceVisibilityMixin:
 
 class HomeView(TemplateView):
     template_name = 'home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(public_reviews_context())
+        return context
+
+
+def public_reviews_context():
+    """Section "O que dizem nossos usuários" of the home (PRD RF74-RF75).
+
+    Only shown with at least MIN_PUBLIC_REVIEWS approved reviews that the
+    users allowed to publish; it lists up to MAX_PUBLIC_REVIEWS of them,
+    newest first. The average and the count consider every approved
+    review. Returns an empty dict when the section is hidden.
+    """
+    approved = Review.objects.filter(status=ReviewStatus.APPROVED)
+    publishable = approved.filter(allow_publish=True)
+    if publishable.count() < MIN_PUBLIC_REVIEWS:
+        return {}
+    stats = approved.aggregate(average=Avg('rating'), total=Count('pk'))
+    reviews = list(
+        publishable.select_related('user')[:MAX_PUBLIC_REVIEWS]
+    )
+    for review in reviews:
+        review.month = month_label(timezone.localtime(review.created_at))
+    return {
+        'public_reviews': reviews,
+        'reviews_average': stats['average'],
+        # Stars of the average, rounded half up (4.5 -> 5).
+        'reviews_average_stars': int(stats['average'] + 0.5),
+        'reviews_total': stats['total'],
+    }
 
 
 class LegalPageMixin:
@@ -131,6 +170,9 @@ class DashboardView(LoginRequiredMixin, BalanceVisibilityMixin, TemplateView):
                 'result': month['income'] - month['expense'],
             })
 
+        # Review card (RF68): never during the tutorial (already a rule of
+        # should_show_prompt) and only while "Agora não" is not active.
+        context['show_review_prompt'] = should_show_prompt(user)
         context['today'] = today
         context['month_label'] = month_label(today)
         context['accounts'] = accounts

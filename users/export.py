@@ -13,11 +13,10 @@ import zipfile
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from django.apps import apps
-
 from accounts.models import Account
 from categories.models import Category
 from profiles.models import Profile
+from reviews.models import Review
 from transactions.models import Transaction
 from transfers.models import Transfer
 
@@ -29,6 +28,8 @@ USER_FIELDS = [
 PROFILE_FIELDS = [
     'phone', 'birth_date', 'language', 'timezone', 'theme', 'hide_balances',
     'onboarding_completed', 'onboarding_bonus', 'seen_tips',
+    'review_prompt_snoozed_until', 'review_prompt_dismissed',
+    'review_request_sent_at',
 ]
 ACCOUNT_FIELDS = [
     'id', 'name', 'bank_name', 'account_type', 'currency',
@@ -44,8 +45,8 @@ TRANSFER_FIELDS = [
     'description', 'date', 'created_at', 'updated_at',
 ]
 REVIEW_FIELDS = [
-    'rating', 'comment', 'allow_publish', 'status', 'created_at',
-    'updated_at',
+    'rating', 'comment', 'allow_publish', 'status', 'moderated_at',
+    'created_at', 'updated_at',
 ]
 
 
@@ -123,13 +124,10 @@ def export_files(user):
             Transfer.objects.filter(user=user).order_by('date', 'pk'),
             TRANSFER_FIELDS,
         ))),
+        ('review.csv', csv_bytes(REVIEW_FIELDS, model_rows(
+            Review.objects.filter(user=user), REVIEW_FIELDS,
+        ))),
     ]
-    # The review (Sprint 19) joins the export once the app exists.
-    if apps.is_installed('reviews'):
-        review_model = apps.get_model('reviews', 'Review')
-        files.append(('review.csv', csv_bytes(REVIEW_FIELDS, model_rows(
-            review_model.objects.filter(user=user), REVIEW_FIELDS,
-        ))))
     return files
 
 

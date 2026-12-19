@@ -1,5 +1,6 @@
 {% extends 'base_app.html' %}
 {% load i18n %}
+{% load reviews %}
 
 {% block title %}{% translate 'Perfil' %} | Finanpy{% endblock %}
 
@@ -115,6 +116,18 @@
       </div>
     {% endif %}
   </section>
+
+  {# Avaliação do Finanpy (RF72, 19.3.5): só quando há avaliação ou o usuário pode avaliar. #}
+  {% show_review_link request.user as review_link_visible %}
+  {% if review_link_visible %}
+    <section class="card mt-6 max-w-xl" aria-labelledby="review-title" data-review-link>
+      <h2 id="review-title" class="section-title">{% translate 'Avaliação do Finanpy' %}</h2>
+      <div class="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-ink-2">{% translate 'Veja, edite ou exclua sua avaliação.' %}</p>
+        <a href="{% url 'review' %}" class="btn-ghost shrink-0">{% translate 'Minha avaliação' %}</a>
+      </div>
+    </section>
+  {% endif %}
 
   {# Tutorial de primeiro acesso (RF58): formulário próprio, fora do formulário do perfil. #}
   <section class="card mt-6 max-w-xl" aria-labelledby="onboarding-title">

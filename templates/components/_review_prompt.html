@@ -1,0 +1,27 @@
+{% load i18n %}
+{% comment %}
+  Card de avaliação do dashboard (PRD RF68-RF69, 9.4). Incluído só quando
+  DashboardView põe show_review_prompt (reviews.eligibility, nunca durante o
+  tutorial). Fica no fluxo da página, abaixo dos cards de resumo. "Avaliar" é
+  btn-secondary (o btn-primary do dashboard é "Nova transação"); "Agora não"
+  e "Não perguntar mais" são forms POST com btn-ghost.
+{% endcomment %}
+<section class="card-accent mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between" aria-labelledby="review-prompt-title" data-review-prompt>
+  <div class="min-w-0">
+    <h2 id="review-prompt-title" class="section-title">{% translate 'Está gostando do Finanpy?' %}</h2>
+    <p class="mt-1 text-sm text-ink-2">{% translate 'Conte para a gente o que está achando. Leva menos de um minuto.' %}</p>
+  </div>
+  <div class="flex shrink-0 flex-wrap items-center gap-2">
+    <a href="{% url 'review' %}" class="btn-secondary">{% translate 'Avaliar' %}</a>
+    <form method="post" action="{% url 'review_prompt_update' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="action" value="snooze" class="btn-ghost">{% translate 'Agora não' %}</button>
+    </form>
+    <form method="post" action="{% url 'review_prompt_update' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="action" value="dismiss" class="btn-ghost">{% translate 'Não perguntar mais' %}</button>
+    </form>
+  </div>
+</section>

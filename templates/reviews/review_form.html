@@ -1,0 +1,88 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% translate 'Minha avaliação' %}{% else %}{% translate 'Avaliar o Finanpy' %}{% endif %} | Finanpy{% endblock %}
+
+{% block content %}
+  {% url 'dashboard' as dashboard_url %}
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <h1 class="page-title">{% if object %}{% translate 'Minha avaliação' %}{% else %}{% translate 'Avaliar o Finanpy' %}{% endif %}</h1>
+      <p class="page-subtitle">{% translate 'Sua opinião ajuda a melhorar o Finanpy e outras pessoas a conhecê-lo.' %}</p>
+    </div>
+    {% if object %}
+      <a href="{% url 'review_delete' %}" class="btn-ghost shrink-0 text-danger-ink">{% translate 'Excluir avaliação' %}</a>
+    {% endif %}
+  </div>
+
+  {% if email_unverified %}
+    {# RF71: sem e-mail confirmado, só o aviso; o "Reenviar link" fica no aviso do topo (base_app.html). #}
+    <div class="card max-w-xl space-y-5">
+      <div class="notice-warning" role="status" data-review-email-unverified>
+        {% blocktranslate trimmed with email=request.user.email %}
+          Para avaliar o Finanpy, confirme primeiro o seu e-mail pelo link que enviamos para <strong class="break-all">{{ email }}</strong>.
+        {% endblocktranslate %}
+      </div>
+      <div class="flex justify-end">
+        <a href="{{ dashboard_url }}" class="btn-secondary">{% translate 'Voltar ao dashboard' %}</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="card max-w-xl">
+      {% if object %}
+        {# Situação da avaliação (RF72-RF73). #}
+        <div class="notice-info mb-5" role="status" data-review-status="{{ object.status }}">
+          <p><span class="font-semibold">{% translate 'Situação:' %}</span> {{ object.get_status_display }}</p>
+          <p class="mt-1 text-ink-2">
+            {% if object.status == 'pending' %}
+              {% translate 'Sua avaliação será analisada antes de aparecer no site.' %}
+            {% elif object.status == 'approved' and object.allow_publish %}
+              {% translate 'Sua avaliação foi aprovada e pode aparecer na página inicial.' %}
+            {% elif object.status == 'approved' %}
+              {% translate 'Sua avaliação foi aprovada, mas não aparece na página inicial porque você não autorizou a exibição.' %}
+            {% else %}
+              {% translate 'Sua avaliação não foi aprovada para exibição no site.' %}
+            {% endif %}
+          </p>
+          <p class="mt-1 text-ink-2">{% translate 'Se você editar a avaliação, ela volta para análise.' %}</p>
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-5" novalidate>
+        {% csrf_token %}
+        {% include 'components/_non_field_errors.html' %}
+
+        {# Entrada de nota (RF71, 9.4): cinco radios reais, navegáveis por teclado, desenhados como estrelas. #}
+        <fieldset class="rating-input"{% if form.rating.errors %} aria-describedby="{{ form.rating.auto_id }}_error"{% endif %}>
+          <legend class="form-label">{{ form.rating.label }}</legend>
+          <div class="-ml-1 flex flex-wrap items-center gap-1">
+            {% for radio in form.rating %}
+              <label for="{{ radio.id_for_label }}">
+                {{ radio.tag }}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-9" aria-hidden="true" focusable="false">
+                  <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>
+                </svg>
+                <span class="sr-only">{% blocktranslate trimmed count counter=radio.data.value %}{{ counter }} estrela{% plural %}{{ counter }} estrelas{% endblocktranslate %}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% if form.rating.errors %}
+            <ul class="form-error space-y-0.5" id="{{ form.rating.auto_id }}_error">
+              {% for error in form.rating.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </fieldset>
+
+        {% include 'components/_form_field.html' with field=form.comment %}
+        {% include 'components/_form_field.html' with field=form.allow_publish %}
+
+        <div class="flex justify-end gap-3">
+          <a href="{{ dashboard_url }}" class="btn-secondary">{% translate 'Cancelar' %}</a>
+          <button type="submit" class="btn-primary">{% if object %}{% translate 'Salvar alterações' %}{% else %}{% translate 'Enviar avaliação' %}{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+{% endblock %}

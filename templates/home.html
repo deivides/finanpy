@@ -88,6 +88,43 @@
           </article>
         </div>
       </section>
+
+      {# O que dizem nossos usuários (RF75): só com 3+ avaliações aprovadas e autorizadas; comentários nunca são traduzidos. #}
+      {% if public_reviews %}
+        <section class="border-t border-line" aria-labelledby="reviews-title" data-public-reviews>
+          <div class="mx-auto w-full max-w-7xl px-4 py-12 md:px-8 md:py-16">
+            <h2 id="reviews-title" class="section-title">{% translate 'O que dizem nossos usuários' %}</h2>
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p class="text-4xl font-black tracking-tight tabular-nums text-ink">
+                {% blocktranslate trimmed with average=reviews_average|floatformat:1 %}
+                  {{ average }} <span class="text-base font-semibold text-ink-2">de 5</span>
+                {% endblocktranslate %}
+              </p>
+              {% blocktranslate trimmed asvar average_label with average=reviews_average|floatformat:1 %}
+                Nota média: {{ average }} de 5 estrelas
+              {% endblocktranslate %}
+              {% include 'components/_rating_stars.html' with rating=reviews_average_stars label=average_label size='size-6' %}
+              <p class="text-sm text-ink-2">
+                {% blocktranslate trimmed count counter=reviews_total %}
+                  baseado em {{ counter }} avaliação
+                {% plural %}
+                  baseado em {{ counter }} avaliações
+                {% endblocktranslate %}
+              </p>
+            </div>
+
+            <ul class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+              {% for review in public_reviews %}
+                <li class="card flex flex-col gap-3" data-review-card>
+                  {% include 'components/_rating_stars.html' with rating=review.rating %}
+                  <p class="whitespace-pre-line break-words text-base text-ink">{{ review.comment }}</p>
+                  <p class="mt-auto text-sm text-ink-2">{{ review.public_name }} · {{ review.month }}</p>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+      {% endif %}
     </main>
 
     {% include 'components/_footer_public.html' %}

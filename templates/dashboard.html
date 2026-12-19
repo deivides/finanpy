@@ -82,6 +82,11 @@
       </section>
     </div>
 
+  {# Card de avaliação (RF68): abaixo dos cards de resumo, fora do tutorial. #}
+  {% if show_review_prompt %}
+    {% include 'components/_review_prompt.html' %}
+  {% endif %}
+
   {# Dois blocos: transações (principal) e contas. #}
   <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 

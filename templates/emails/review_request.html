@@ -1,0 +1,26 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+
+{% block title %}
+  {% blocktranslate trimmed with name=user.first_name %}
+    {{ name }}, está gostando do Finanpy?
+  {% endblocktranslate %}
+{% endblock %}
+
+{% block content %}
+  <p style="margin:0 0 12px 0;">
+    {% translate 'Você já usa o Finanpy há algumas semanas. Conte para a gente o que está achando: é só dar uma nota de 1 a 5 estrelas e escrever um comentário curto.' %}
+  </p>
+  <p style="margin:0;">
+    {% translate 'Sua avaliação passa por uma análise antes de aparecer no site, e ela só é exibida na página inicial se você autorizar.' %}
+  </p>
+{% endblock %}
+
+{% block action_label %}{% translate 'Avaliar o Finanpy' %}{% endblock %}
+
+{% block footer %}
+  {% translate 'Este é o único e-mail que enviaremos com este pedido.' %}
+  {% blocktranslate trimmed %}
+    Se não quiser mais ser convidado a avaliar, escolha "Não perguntar mais" no aviso do <a href="{{ dashboard_url }}" style="color:#0e0f0c;">dashboard</a>.
+  {% endblocktranslate %}
+{% endblock %}

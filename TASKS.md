@@ -588,37 +588,37 @@
 
 ### Sprint 19 — Avaliações do Finanpy (RF68–RF75 / US26–US29)
 
-- [ ] **19.1 App e modelo**
-  - [ ] 19.1.1 Criar o app `reviews` e o model `Review` (`user` OneToOne `CASCADE`, `rating` 1–5 com `CheckConstraint`, `comment`, `allow_publish`, `status` em `TextChoices`, `moderated_at`, campos de auditoria).
-  - [ ] 19.1.2 Adicionar `Profile.review_prompt_snoozed_until`, `review_prompt_dismissed` e `review_request_sent_at`; rodar `makemigrations` e `migrate`.
-  - [ ] 19.1.3 Admin: `list_display`, filtros por situação/nota/autorização, busca por e-mail e ações "Aprovar" e "Rejeitar" (gravam `moderated_at`).
-- [ ] **19.2 Regras**
-  - [ ] 19.2.1 `reviews/eligibility.py`: constantes (7 dias, 5 transações, 30 dias de adiamento, 14 dias para o e-mail, 3 avaliações mínimas na home) e funções `can_review`, `should_show_prompt` e `users_for_review_request`.
-- [ ] **19.3 Formulário e views**
-  - [ ] 19.3.1 `ReviewForm` (`StyledFormMixin`): nota em `RadioSelect` 1–5, comentário de 10 a 500 caracteres, autorização desmarcada.
-  - [ ] 19.3.2 `ReviewView` (login, rota `review/`): cria ou edita a própria avaliação; edição volta para `pending`; sem e-mail confirmado, mostra o aviso sem o formulário.
-  - [ ] 19.3.3 `ReviewDeleteView` (rota `review/delete/`) com confirmação e mensagem.
-  - [ ] 19.3.4 `ReviewPromptUpdateView` (POST, rota `review/prompt/`, `action` = `snooze` ou `dismiss`, `next` seguro).
-  - [ ] 19.3.5 Link "Minha avaliação" no perfil, quando houver avaliação ou o usuário puder avaliar.
-- [ ] **19.4 Pedido por e-mail**
-  - [ ] 19.4.1 Comando `send_review_requests` (com `--dry-run`): envia um único e-mail por usuário elegível (14 dias), grava `review_request_sent_at`, usa `SITE_URL` e o idioma do perfil; falhas não interrompem o lote.
-  - [ ] 19.4.2 Templates `templates/emails/review_request.*`.
-- [ ] **19.5 Templates**
-  - [ ] 19.5.1 Classes `rating-stars` e `rating-input` no `base.html`; `components/_rating_stars.html`.
-  - [ ] 19.5.2 `components/_review_prompt.html` no dashboard (fora do tutorial).
-  - [ ] 19.5.3 `reviews/review_form.html` e `review_confirm_delete.html`.
-  - [ ] 19.5.4 Seção "O que dizem nossos usuários" na `home.html` (`HomeView` com média, quantidade e até 6 avaliações publicáveis; mínimo de 3).
-- [ ] **19.6 Traduções**
-  - [ ] 19.6.1 `makemessages -l en_GB`, traduzir os textos novos e `compilemessages`.
-- [ ] **19.7 Testes**
-  - [ ] 19.7.1 Elegibilidade (cada critério isolado), card no dashboard, adiamento e "não perguntar mais".
-  - [ ] 19.7.2 Formulário: validações, uma avaliação por usuário, edição volta a pendente, exclusão, e-mail não confirmado, isolamento.
-  - [ ] 19.7.3 Comando: envia uma vez, respeita `dismissed`, quem já avaliou e `--dry-run`; links com `SITE_URL`; idioma.
-  - [ ] 19.7.4 Admin: ações aprovar/rejeitar. Home: só aprovadas e autorizadas, mínimo de 3, média, limite de 6, `en-gb`.
+- [X] **19.1 App e modelo**
+  - [X] 19.1.1 Criar o app `reviews` e o model `Review` (`user` OneToOne `CASCADE`, `rating` 1–5 com `CheckConstraint`, `comment`, `allow_publish`, `status` em `TextChoices`, `moderated_at`, campos de auditoria).
+  - [X] 19.1.2 Adicionar `Profile.review_prompt_snoozed_until`, `review_prompt_dismissed` e `review_request_sent_at`; rodar `makemigrations` e `migrate`.
+  - [X] 19.1.3 Admin: `list_display`, filtros por situação/nota/autorização, busca por e-mail e ações "Aprovar" e "Rejeitar" (gravam `moderated_at`).
+- [X] **19.2 Regras**
+  - [X] 19.2.1 `reviews/eligibility.py`: constantes (7 dias, 5 transações, 30 dias de adiamento, 14 dias para o e-mail, 3 avaliações mínimas na home) e funções `can_review`, `should_show_prompt` e `users_for_review_request`.
+- [X] **19.3 Formulário e views**
+  - [X] 19.3.1 `ReviewForm` (`StyledFormMixin`): nota em `RadioSelect` 1–5, comentário de 10 a 500 caracteres, autorização desmarcada.
+  - [X] 19.3.2 `ReviewView` (login, rota `review/`): cria ou edita a própria avaliação; edição volta para `pending`; sem e-mail confirmado, mostra o aviso sem o formulário.
+  - [X] 19.3.3 `ReviewDeleteView` (rota `review/delete/`) com confirmação e mensagem.
+  - [X] 19.3.4 `ReviewPromptUpdateView` (POST, rota `review/prompt/`, `action` = `snooze` ou `dismiss`, `next` seguro).
+  - [X] 19.3.5 Link "Minha avaliação" no perfil, quando houver avaliação ou o usuário puder avaliar.
+- [X] **19.4 Pedido por e-mail**
+  - [X] 19.4.1 Comando `send_review_requests` (com `--dry-run`): envia um único e-mail por usuário elegível (14 dias), grava `review_request_sent_at`, usa `SITE_URL` e o idioma do perfil; falhas não interrompem o lote.
+  - [X] 19.4.2 Templates `templates/emails/review_request.*`.
+- [X] **19.5 Templates**
+  - [X] 19.5.1 Classes `rating-stars` e `rating-input` no `base.html`; `components/_rating_stars.html`.
+  - [X] 19.5.2 `components/_review_prompt.html` no dashboard (fora do tutorial).
+  - [X] 19.5.3 `reviews/review_form.html` e `review_confirm_delete.html`.
+  - [X] 19.5.4 Seção "O que dizem nossos usuários" na `home.html` (`HomeView` com média, quantidade e até 6 avaliações publicáveis; mínimo de 3).
+- [X] **19.6 Traduções**
+  - [X] 19.6.1 `makemessages -l en_GB`, traduzir os textos novos e `compilemessages`.
+- [X] **19.7 Testes**
+  - [X] 19.7.1 Elegibilidade (cada critério isolado), card no dashboard, adiamento e "não perguntar mais".
+  - [X] 19.7.2 Formulário: validações, uma avaliação por usuário, edição volta a pendente, exclusão, e-mail não confirmado, isolamento.
+  - [X] 19.7.3 Comando: envia uma vez, respeita `dismissed`, quem já avaliou e `--dry-run`; links com `SITE_URL`; idioma.
+  - [X] 19.7.4 Admin: ações aprovar/rejeitar. Home: só aprovadas e autorizadas, mínimo de 3, média, limite de 6, `en-gb`.
 - [ ] **19.8 Validação manual**
-  - [ ] 19.8.1 Card, formulário (teclado e leitor de tela nas estrelas) e seção da home a 375/768/1280px, nos modos claro e escuro.
-- [ ] **19.9 Documentação**
-  - [ ] 19.9.1 Marcar US26–US29 e as tarefas; atualizar `docs/` (moderação no admin, comando agendado) e o `CLAUDE.md`.
+  - [ ] 19.8.1 Card, formulário (teclado e leitor de tela nas estrelas) e seção da home a 375/768/1280px, nos modos claro e escuro. (Estrelas via RadioSelect + CSS :has(), sem JS — teclado nativo; falta a passada visual no navegador.)
+- [X] **19.9 Documentação**
+  - [X] 19.9.1 Marcar US26–US29 e as tarefas; atualizar `docs/` (moderação no admin, comando agendado) e o `CLAUDE.md`.
 
 ### Sprint 20 — Produção (RNF20–RNF27 / US30)
 

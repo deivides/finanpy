@@ -53,6 +53,18 @@ class Profile(models.Model):
     # Keys of the contextual tips already seen (RF60-RF61), from
     # profiles.onboarding.TIP_KEYS.
     seen_tips = models.JSONField(_('dicas vistas'), default=list, blank=True)
+    # Review prompt (PRD RF68-RF70, reviews.eligibility): "Agora não"
+    # hides the dashboard card until this date; "Não perguntar mais" turns
+    # off the card and the request e-mail; the e-mail is sent only once.
+    review_prompt_snoozed_until = models.DateField(
+        _('card de avaliação adiado até'), null=True, blank=True,
+    )
+    review_prompt_dismissed = models.BooleanField(
+        _('não perguntar mais sobre a avaliação'), default=False,
+    )
+    review_request_sent_at = models.DateTimeField(
+        _('pedido de avaliação enviado em'), null=True, blank=True,
+    )
     created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
     updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 

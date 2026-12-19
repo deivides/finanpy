@@ -26,6 +26,7 @@ urlpatterns = [
     path('privacy/', PrivacyView.as_view(), name='privacy'),
     path('', include('users.urls')),
     path('', include('profiles.urls')),
+    path('', include('reviews.urls')),
     path('accounts/', include('accounts.urls')),
     path('categories/', include('categories.urls')),
     path('transactions/', include('transactions.urls')),

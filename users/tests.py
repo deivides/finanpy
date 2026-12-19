@@ -26,6 +26,7 @@ from django.utils.http import urlsafe_base64_encode
 from accounts.models import Account, Currency
 from categories.models import Category, CategoryType
 from profiles.models import Profile
+from reviews.models import Review, ReviewStatus
 from transactions.models import Transaction, TransactionType
 from transfers.models import Transfer
 from users.emails import (
@@ -1739,9 +1740,49 @@ class DataExportTests(TestCase):
             sorted(self.read_zip(response)),
             [
                 'accounts.csv', 'categories.csv', 'profile.csv',
-                'transactions.csv', 'transfers.csv',
+                'review.csv', 'transactions.csv', 'transfers.csv',
             ],
         )
+
+    def test_review_csv(self):
+        moderated_at = datetime(2026, 12, 10, 15, 30, tzinfo=UTC)
+        Review.objects.create(
+            user=self.user, rating=4, comment='Ótimo, "recomendo", muito.',
+            allow_publish=True, status=ReviewStatus.APPROVED,
+            moderated_at=moderated_at,
+        )
+        Review.objects.create(
+            user=self.other, rating=1, comment='Avaliação do João aqui.',
+        )
+        rows = self.rows(self.read_zip(self.client.post(self.url))[
+            'review.csv'
+        ])
+        self.assertEqual(rows[0], [
+            'rating', 'comment', 'allow_publish', 'status', 'moderated_at',
+            'created_at', 'updated_at',
+        ])
+        self.assertEqual(len(rows), 2)
+        record = dict(zip(*rows))
+        self.assertEqual(record['rating'], '4')
+        self.assertEqual(record['comment'], 'Ótimo, "recomendo", muito.')
+        self.assertEqual(record['allow_publish'], 'true')
+        self.assertEqual(record['status'], 'approved')
+        self.assertEqual(record['moderated_at'], '2026-12-10T15:30:00+00:00')
+        self.assertTrue(record['created_at'].endswith('+00:00'))
+
+    def test_review_csv_without_review_has_only_the_header(self):
+        rows = self.rows(self.read_zip(self.client.post(self.url))[
+            'review.csv'
+        ])
+        self.assertEqual(len(rows), 1)
+
+    def test_profile_csv_has_review_prompt_fields(self):
+        profile = dict(zip(*self.rows(
+            self.read_zip(self.client.post(self.url))['profile.csv'],
+        )))
+        self.assertEqual(profile['review_prompt_dismissed'], 'false')
+        self.assertEqual(profile['review_prompt_snoozed_until'], '')
+        self.assertEqual(profile['review_request_sent_at'], '')
 
     def test_csv_content_is_neutral(self):
         files = self.read_zip(self.client.post(self.url))
@@ -1868,6 +1909,38 @@ class UserDeleteTests(TestCase):
         self.assertFalse(self.client.login(
             username='maria@example.com', password=PASSWORD,
         ))
+
+    def test_deletes_review_and_removes_it_from_home(self):
+        """18.8.5 (case left for Sprint 19): the review goes with the user
+        and leaves the home at once (RF74, RF86).
+        """
+        Review.objects.create(
+            user=self.user, rating=5, comment='Avaliação da Maria aqui.',
+            allow_publish=True, status=ReviewStatus.APPROVED,
+            moderated_at=timezone.now(),
+        )
+        for number in range(3):
+            author = create_user(
+                email=f'autor{number}@example.com', first_name='Ana',
+            )
+            Review.objects.create(
+                user=author, rating=4, comment=f'Outra avaliação {number}.',
+                allow_publish=True, status=ReviewStatus.APPROVED,
+            )
+        self.assertContains(
+            self.client.get(reverse('home')), 'Avaliação da Maria aqui.',
+        )
+
+        self.client.post(self.url, {'password': PASSWORD})
+
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+        self.assertFalse(
+            Review.objects.filter(comment='Avaliação da Maria aqui.').exists()
+        )
+        self.assertEqual(Review.objects.count(), 3)
+        response = self.client.get(reverse('home'))
+        self.assertNotContains(response, 'Avaliação da Maria aqui.')
+        self.assertContains(response, 'Outra avaliação 0.')
 
     def test_login_is_required(self):
         self.client.logout()

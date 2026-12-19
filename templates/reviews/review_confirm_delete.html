@@ -1,0 +1,28 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Excluir avaliação' %} | Finanpy{% endblock %}
+
+{% block content %}
+  <div class="mb-6">
+    <h1 class="page-title">{% translate 'Excluir avaliação' %}</h1>
+    <p class="page-subtitle">{% translate 'Esta ação não pode ser desfeita.' %}</p>
+  </div>
+
+  <div class="card max-w-xl">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      <p class="text-sm text-ink-2 md:text-base">{% translate 'Tem certeza de que deseja excluir sua avaliação do Finanpy? Se ela estiver na página inicial, sai de lá na hora.' %}</p>
+
+      <div class="rounded-xl border border-line bg-ink/4 p-4">
+        {% include 'components/_rating_stars.html' with rating=object.rating %}
+        <p class="mt-2 whitespace-pre-line break-words text-sm text-ink">{{ object.comment }}</p>
+      </div>
+
+      <div class="flex justify-end gap-3">
+        <a href="{% url 'review' %}" class="btn-secondary">{% translate 'Cancelar' %}</a>
+        <button type="submit" class="btn-danger">{% translate 'Excluir' %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
