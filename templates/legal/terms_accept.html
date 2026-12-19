@@ -1,0 +1,62 @@
+{% extends 'users/auth_base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Atualizamos nossos termos' %} | Finanpy{% endblock %}
+
+{% block auth_content %}
+  {% url 'terms' as terms_url %}
+  {% url 'privacy' as privacy_url %}
+  <div class="space-y-1 text-center">
+    <h1 class="page-title">{% translate 'Atualizamos nossos termos' %}</h1>
+    <p class="text-sm md:text-base text-ink-2">
+      {% blocktranslate trimmed with date=terms_date|date:"DATE_FORMAT" %}
+        Versão de {{ date }}. Para continuar usando o Finanpy, leia e aceite os novos termos.
+      {% endblocktranslate %}
+    </p>
+  </div>
+
+  {% include 'components/_messages.html' %}
+
+  {# Resumo das mudanças desta versão (RF84). #}
+  <div class="notice-info" role="note">
+    <p class="font-semibold">{% translate 'O que mudou' %}</p>
+    <ul class="mt-2 list-disc space-y-0.5 pl-5">
+      <li>{% translate 'Publicamos os Termos de uso e a Política de privacidade do Finanpy.' %}</li>
+      <li>{% translate 'Você pode exportar seus dados e excluir sua conta no perfil.' %}</li>
+      <li>{% translate 'Tentativas de login e envios de e-mail repetidos passam a ser limitados.' %}</li>
+    </ul>
+  </div>
+
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+    {% with field=form.accept_terms %}
+      <div>
+        <div class="flex items-start gap-3">
+          {{ field }}
+          <label for="{{ field.id_for_label }}" class="text-sm text-ink-2">
+            {% blocktranslate trimmed %}
+              Li e aceito os <a href="{{ terms_url }}" target="_blank" rel="noopener" class="link text-mint-ink">Termos de uso</a> e a <a href="{{ privacy_url }}" target="_blank" rel="noopener" class="link text-mint-ink">Política de privacidade</a>
+            {% endblocktranslate %}
+          </label>
+        </div>
+        {% if field.errors %}
+          <ul class="form-error space-y-0.5" id="{{ field.auto_id }}_error">
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endwith %}
+
+    <button type="submit" class="btn-primary w-full">{% translate 'Aceitar e continuar' %}</button>
+  </form>
+
+  <form method="post" action="{% url 'logout' %}" class="border-t border-line pt-5 text-center">
+    {% csrf_token %}
+    <button type="submit" class="link text-sm text-ink-2">{% translate 'Sair' %}</button>
+  </form>
+{% endblock %}

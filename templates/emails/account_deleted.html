@@ -1,0 +1,31 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+
+{% comment %}Confirmação da exclusão da conta (RF86): sem botão de ação.{% endcomment %}
+
+{% block title %}{% translate 'Sua conta foi excluída' %}{% endblock %}
+
+{% block content %}
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with name=user.first_name %}
+      Olá, {{ name }}!
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with when=when|date:"DATETIME_FORMAT" %}
+      Sua conta no Finanpy foi excluída em {{ when }}, com todas as suas contas, categorias, transações, transferências, perfil e avaliação.
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0 0 12px 0;">
+    {% translate 'As cópias de segurança são apagadas em até 7 dias. Obrigado por ter usado o Finanpy.' %}
+  </p>
+  <p style="margin:0;">
+    {% blocktranslate trimmed with contact=contact_email %}
+      Se não foi você quem pediu a exclusão, escreva para {{ contact }}.
+    {% endblocktranslate %}
+  </p>
+{% endblock %}
+
+{% block footer %}
+  {% translate 'Você recebeu este e-mail porque a conta do Finanpy ligada a este endereço foi excluída.' %}
+{% endblock %}

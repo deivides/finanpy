@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Link de troca de e-mail inválido' %} | Finanpy{% endblock %}
+
+{% block body %}
+  {% comment %}
+    Link de confirmação do novo e-mail recusado (PRD RF79). `reason`:
+    expired (mais de 3 dias), taken (o endereço passou a ser de outra conta)
+    ou invalid (adulterado, já usado, cancelado, substituído ou a senha mudou).
+  {% endcomment %}
+  <div class="flex min-h-screen flex-col">
+    {% include 'components/_navbar_public.html' %}
+
+    <main class="flex flex-1 items-center justify-center px-4 py-10 md:px-8">
+      <div class="card w-full max-w-md space-y-6 text-center">
+        <div class="space-y-2">
+          {% if reason == 'expired' %}
+            <h1 class="page-title">{% translate 'Este link expirou' %}</h1>
+            <p class="text-sm md:text-base text-ink-2">{% translate 'O link de confirmação do novo e-mail vale 3 dias. Peça a troca de novo no seu perfil.' %}</p>
+          {% elif reason == 'taken' %}
+            <h1 class="page-title">{% translate 'E-mail indisponível' %}</h1>
+            <p class="text-sm md:text-base text-ink-2">{% translate 'Este endereço passou a ser usado por outra conta, então a troca foi cancelada. Escolha outro e-mail no seu perfil.' %}</p>
+          {% else %}
+            <h1 class="page-title">{% translate 'Link inválido' %}</h1>
+            <p class="text-sm md:text-base text-ink-2">{% translate 'Este link já foi usado, a troca foi cancelada ou substituída por outra, ou a senha foi alterada depois do pedido. Peça a troca de novo no seu perfil.' %}</p>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}" class="btn-primary w-full">{% translate 'Ir para o perfil' %}</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-primary w-full">{% translate 'Entrar' %}</a>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+{% endblock %}

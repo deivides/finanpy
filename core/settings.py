@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Settings, root URLs and the migration that creates the cache table.
+    'core',
     'accounts.apps.AccountsConfig',
     'categories.apps.CategoriesConfig',
     'profiles.apps.ProfilesConfig',
@@ -66,6 +68,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     # Language and time zone of the logged-in user's profile (RF38, RF41).
     'core.middleware.UserPreferencesMiddleware',
+    # Sends users who did not accept the current terms to terms/accept/
+    # (RF84); after the preferences, so that page uses their language.
+    'core.middleware.TermsAcceptanceMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -83,6 +88,7 @@ TEMPLATES = [
                 'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.legal',
             ],
         },
     },
@@ -109,9 +115,43 @@ DATABASES = {
 
 AUTH_USER_MODEL = 'users.User'
 
+# Login by e-mail with the brute force block (PRD RF80); it also covers
+# the admin login.
+AUTHENTICATION_BACKENDS = ['users.backends.EmailBackend']
+
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
+
+# The password reset link is valid for 1 hour (RF76).
+PASSWORD_RESET_TIMEOUT = 3600
+
+
+# Cache (PRD RNF28): attempt limits shared by every worker, in the
+# database. The table is created by the core migration (createcachetable).
+# https://docs.djangoproject.com/en/6.1/topics/cache/#database-caching
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'finanpy_cache',
+    }
+}
+
+# True behind a reverse proxy: the client IP comes from X-Forwarded-For.
+# Off by default, since without a proxy the header can be forged.
+BEHIND_PROXY = os.environ.get('BEHIND_PROXY', 'False').lower() in (
+    'true', '1', 'yes',
+)
+
+
+# Terms of use and privacy policy (PRD RF83-RF84)
+
+# Date of the current version; changing it asks every user to accept again.
+TERMS_VERSION = '2026-12-19'
+
+# Contact shown in the privacy policy, the public footer and the e-mails.
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'contato@localhost')
 
 
 # Password validation

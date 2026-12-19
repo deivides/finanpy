@@ -2,10 +2,17 @@ from datetime import timedelta
 
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.crypto import constant_time_compare
-from django.utils.http import base36_to_int
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import (
+    base36_to_int,
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 
 # The confirmation link is valid for 3 days (PRD RF62).
 EMAIL_VERIFICATION_TIMEOUT = int(timedelta(days=3).total_seconds())
+# The e-mail change link is valid for 3 days as well (RF79).
+EMAIL_CHANGE_TIMEOUT = int(timedelta(days=3).total_seconds())
 
 VALID = 'valid'
 EXPIRED = 'expired'
@@ -51,4 +58,38 @@ class EmailVerificationTokenGenerator(PasswordResetTokenGenerator):
         return self.get_status(user, token) == VALID
 
 
+class EmailChangeTokenGenerator(EmailVerificationTokenGenerator):
+    """Token of the e-mail change link sent to the new address (RF79).
+
+    The hash includes `pending_email` and the password hash, so the link
+    stops working when the change is confirmed, cancelled or replaced by
+    another request (single use) and when the password changes. The URL
+    has a single `<token>`, so `make_link_token()` puts the user id in it.
+    """
+
+    key_salt = 'users.tokens.EmailChangeTokenGenerator'
+    timeout = EMAIL_CHANGE_TIMEOUT
+
+    def _make_hash_value(self, user, timestamp):
+        return f'{user.pk}{user.pending_email}{user.password}{timestamp}'
+
+    def make_link_token(self, user):
+        """`<uidb64>.<token>`, the value of the link's `<token>`."""
+        uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
+        return f'{uidb64}.{self.make_token(user)}'
+
+    def parse_link_token(self, link_token, user_model):
+        """Return (user or None, status) for a `make_link_token()` value."""
+        uidb64, _dot, token = link_token.partition('.')
+        try:
+            pk = force_str(urlsafe_base64_decode(uidb64))
+            user = user_model.objects.get(pk=pk)
+        except (TypeError, ValueError, OverflowError, user_model.DoesNotExist):
+            return None, INVALID
+        if not user.pending_email:
+            return user, INVALID
+        return user, self.get_status(user, token)
+
+
 email_verification_token = EmailVerificationTokenGenerator()
+email_change_token = EmailChangeTokenGenerator()

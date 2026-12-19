@@ -1,8 +1,11 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .forms import UserAdminChangeForm, UserAdminCreationForm
+from .forms import AdminLoginForm, UserAdminChangeForm, UserAdminCreationForm
 from .models import User
+
+# The admin login shows the brute force block message as well (RF80).
+admin.site.login_form = AdminLoginForm
 
 
 @admin.register(User)

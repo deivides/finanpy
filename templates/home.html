@@ -8,6 +8,12 @@
     {% include 'components/_navbar_public.html' %}
 
     <main class="flex-1">
+      {% if messages %}
+        {# Ex.: "Sua conta foi excluída." (RF86). #}
+        <div class="mx-auto w-full max-w-7xl px-4 pt-6 md:px-8">
+          {% include 'components/_messages.html' %}
+        </div>
+      {% endif %}
       {# Hero: título display (900, entrelinha 0.85), alinhado à esquerda; o nome em verde-escuro (verde no modo escuro). #}
       <section class="border-b border-line">
         <div class="mx-auto w-full max-w-7xl px-4 py-16 md:px-8 md:py-24 lg:py-32">
@@ -84,11 +90,6 @@
       </section>
     </main>
 
-    <footer class="border-t border-line">
-      <div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-center sm:flex-row md:px-8">
-        <span class="font-black tracking-tight text-ink">Finanpy</span>
-        <p class="text-xs text-ink-2">&copy; {% now 'Y' %} Finanpy. {% translate 'Controle financeiro pessoal.' %}</p>
-      </div>
-    </footer>
+    {% include 'components/_footer_public.html' %}
   </div>
 {% endblock %}

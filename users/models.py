@@ -21,6 +21,25 @@ class User(AbstractUser):
     verification_sent_at = models.DateTimeField(
         _('link de confirmação enviado em'), null=True, blank=True,
     )
+    # E-mail change (RF79): the new address waits in `pending_email` until
+    # its link is opened; `email_change_sent_at` limits the requests (RF81).
+    # `db_default` covers rows inserted without the column (historical
+    # models in the migration tests).
+    pending_email = models.EmailField(
+        _('novo e-mail pendente'), blank=True, default='', db_default='',
+    )
+    email_change_sent_at = models.DateTimeField(
+        _('troca de e-mail pedida em'), null=True, blank=True,
+    )
+    # Terms of use and privacy policy accepted (RF84). Empty or different
+    # from settings.TERMS_VERSION leads to the accept page.
+    terms_version = models.CharField(
+        _('versão dos termos aceita'), max_length=20, blank=True, default='',
+        db_default='',
+    )
+    terms_accepted_at = models.DateTimeField(
+        _('termos aceitos em'), null=True, blank=True,
+    )
     created_at = models.DateTimeField(_('criado em'), auto_now_add=True)
     updated_at = models.DateTimeField(_('atualizado em'), auto_now=True)
 

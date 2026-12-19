@@ -1,0 +1,33 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+
+{% comment %}
+  Alerta de segurança ao endereço antigo (RF82), com o novo mascarado; sem
+  link de ação além de "Esqueci minha senha".
+{% endcomment %}
+
+{% block title %}{% translate 'O e-mail da sua conta foi alterado' %}{% endblock %}
+
+{% block content %}
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with name=user.first_name %}
+      Olá, {{ name }}!
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with when=when|date:"DATETIME_FORMAT" email=masked_email %}
+      Em {{ when }}, o e-mail da sua conta no Finanpy foi alterado para {{ email }}. Este endereço não será mais usado para entrar.
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0;">
+    {% blocktranslate trimmed with contact=contact_email %}
+      Se foi você, não é preciso fazer nada. Se não foi, escreva agora para {{ contact }} para recuperarmos o acesso à sua conta.
+    {% endblocktranslate %}
+  </p>
+{% endblock %}
+
+{% block action_label %}{% translate 'Esqueci minha senha' %}{% endblock %}
+
+{% block footer %}
+  {% translate 'Você recebeu este alerta de segurança porque este era o e-mail da sua conta no Finanpy.' %}
+{% endblock %}

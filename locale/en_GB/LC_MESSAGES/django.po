@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:50+0000\n"
+"POT-Creation-Date: 2026-12-19 21:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,7 +53,7 @@ msgstr ""
 "with the wrong currency."
 
 #: .\accounts\forms.py:89 .\categories\forms.py:26 .\profiles\forms.py:18
-#: .\users\forms.py:43
+#: .\users\forms.py:72
 msgid "Nome"
 msgstr "Name"
 
@@ -123,7 +123,7 @@ msgid "Libra esterlina (£)"
 msgstr "Pound sterling (£)"
 
 #: .\accounts\models.py:43 .\categories\models.py:16 .\profiles\models.py:23
-#: .\transactions\models.py:20 .\transfers\models.py:23 .\users\models.py:33
+#: .\transactions\models.py:20 .\transfers\models.py:23 .\users\models.py:52
 msgid "usuário"
 msgstr "user"
 
@@ -153,12 +153,12 @@ msgid "conta principal"
 msgstr "main account"
 
 #: .\accounts\models.py:71 .\categories\models.py:24 .\profiles\models.py:56
-#: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:24
+#: .\transactions\models.py:47 .\transfers\models.py:54 .\users\models.py:43
 msgid "criado em"
 msgstr "created at"
 
 #: .\accounts\models.py:72 .\categories\models.py:25 .\profiles\models.py:57
-#: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:25
+#: .\transactions\models.py:48 .\transfers\models.py:55 .\users\models.py:44
 msgid "atualizado em"
 msgstr "updated at"
 
@@ -198,7 +198,7 @@ msgstr "Account deleted successfully."
 
 #: .\categories\apps.py:7 .\templates\categories\category_list.html:4
 #: .\templates\categories\category_list.html:10
-#: .\templates\components\_sidebar.html:70 .\templates\home.html:67
+#: .\templates\components\_sidebar.html:70 .\templates\home.html:73
 msgid "Categorias"
 msgstr "Categories"
 
@@ -250,7 +250,7 @@ msgstr "Select an option"
 msgid "Perfis"
 msgstr "Profiles"
 
-#: .\profiles\forms.py:19 .\users\forms.py:44
+#: .\profiles\forms.py:19 .\users\forms.py:73
 msgid "Sobrenome"
 msgstr "Last name"
 
@@ -609,7 +609,7 @@ msgstr "See the result on the dashboard and finish the tutorial."
 
 #: .\profiles\onboarding.py:401 .\templates\components\_navbar_public.html:14
 #: .\templates\emails\welcome.html:21 .\templates\emails\welcome.txt:11
-#: .\templates\home.html:28 .\templates\users\verify_email_invalid.html:40
+#: .\templates\home.html:34 .\templates\users\verify_email_invalid.html:40
 msgid "Ir para o dashboard"
 msgstr "Go to the dashboard"
 
@@ -682,6 +682,7 @@ msgstr ""
 #: .\templates\transactions\transaction_form.html:50
 #: .\templates\transfers\transfer_confirm_delete.html:42
 #: .\templates\transfers\transfer_form.html:40
+#: .\templates\users\user_confirm_delete.html:38
 msgid "Cancelar"
 msgstr "Cancel"
 
@@ -720,7 +721,7 @@ msgstr "Save"
 
 #: .\templates\accounts\account_list.html:5
 #: .\templates\accounts\account_list.html:11
-#: .\templates\components\_sidebar.html:61 .\templates\home.html:56
+#: .\templates\components\_sidebar.html:61 .\templates\home.html:62
 #: .\templates\transfers\transfer_list.html:23
 msgid "Contas"
 msgstr "Accounts"
@@ -858,6 +859,24 @@ msgstr "<strong>Confirm your email:</strong> we sent a link to %(email)s."
 msgid "Reenviar link"
 msgstr "Resend link"
 
+#: .\templates\components\_footer_public.html:10
+msgid "Informações legais"
+msgstr "Legal information"
+
+#: .\templates\components\_footer_public.html:11
+#: .\templates\emails\_footer.txt:1 .\templates\emails\base_email.html:65
+#: .\templates\legal\terms.html:4 .\templates\legal\terms.html:6
+#: .\templates\profiles\profile_form.html:101
+msgid "Termos de uso"
+msgstr "Terms of use"
+
+#: .\templates\components\_footer_public.html:12
+#: .\templates\emails\_footer.txt:2 .\templates\emails\base_email.html:67
+#: .\templates\legal\privacy.html:4 .\templates\legal\privacy.html:6
+#: .\templates\profiles\profile_form.html:102
+msgid "Política de privacidade"
+msgstr "Privacy policy"
+
 #: .\templates\components\_hidden_balance.html:4
 msgid "Saldo oculto"
 msgstr "Hidden balance"
@@ -866,15 +885,16 @@ msgstr "Hidden balance"
 msgid "Acesso"
 msgstr "Access"
 
-#: .\templates\components\_navbar_public.html:19 .\templates\home.html:33
-#: .\templates\users\login.html:4 .\templates\users\login.html:33
-#: .\templates\users\signup.html:40
+#: .\templates\components\_navbar_public.html:19 .\templates\home.html:39
+#: .\templates\users\email_change_invalid.html:34
+#: .\templates\users\login.html:4 .\templates\users\login.html:29
+#: .\templates\users\signup.html:59
 #: .\templates\users\verify_email_invalid.html:48
 msgid "Entrar"
 msgstr "Log in"
 
-#: .\templates\components\_navbar_public.html:20 .\templates\home.html:32
-#: .\templates\users\login.html:38
+#: .\templates\components\_navbar_public.html:20 .\templates\home.html:38
+#: .\templates\users\login.html:34
 msgid "Cadastre-se"
 msgstr "Sign up"
 
@@ -929,7 +949,7 @@ msgstr "Main navigation"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\templates\components\_sidebar.html:45 .\templates\home.html:80
+#: .\templates\components\_sidebar.html:45 .\templates\home.html:86
 #: .\templates\transactions\transaction_list.html:5
 #: .\templates\transactions\transaction_list.html:12 .\transactions\apps.py:7
 msgid "Transações"
@@ -948,6 +968,7 @@ msgid "Perfil"
 msgstr "Profile"
 
 #: .\templates\components\_sidebar.html:95
+#: .\templates\legal\terms_accept.html:60
 msgid "Sair"
 msgstr "Log out"
 
@@ -963,8 +984,16 @@ msgstr "Light theme"
 msgid "Tema escuro"
 msgstr "Dark theme"
 
-#: .\templates\dashboard.html:17 .\templates\emails\verify_email.html:8
-#: .\templates\emails\verify_email.txt:1
+#: .\templates\dashboard.html:17 .\templates\emails\account_deleted.html:11
+#: .\templates\emails\account_deleted.txt:1
+#: .\templates\emails\email_change.html:8 .\templates\emails\email_change.txt:1
+#: .\templates\emails\email_changed.html:13
+#: .\templates\emails\email_changed.txt:1
+#: .\templates\emails\password_changed.html:12
+#: .\templates\emails\password_changed.txt:1
+#: .\templates\emails\password_reset.html:8
+#: .\templates\emails\password_reset.txt:1
+#: .\templates\emails\verify_email.html:8 .\templates\emails\verify_email.txt:1
 #, python-format
 msgid "Olá, %(name)s!"
 msgstr "Hello, %(name)s!"
@@ -1071,9 +1100,196 @@ msgstr "Manage accounts"
 msgid "Gerenciar"
 msgstr "Manage"
 
-#: .\templates\emails\base_email.html:54
+#: .\templates\emails\_footer.txt:3 .\templates\legal\privacy.html:15
+#: .\templates\legal\privacy.html:76 .\templates\legal\terms.html:16
+#: .\templates\legal\terms.html:77
+msgid "Contato"
+msgstr "Contact"
+
+#: .\templates\emails\account_deleted.html:7
+msgid "Sua conta foi excluída"
+msgstr "Your account has been deleted"
+
+#: .\templates\emails\account_deleted.html:16
+#: .\templates\emails\account_deleted.txt:5
+#, python-format
+msgid ""
+"Sua conta no Finanpy foi excluída em %(when)s, com todas as suas contas, "
+"categorias, transações, transferências, perfil e avaliação."
+msgstr "Your Finanpy account was deleted on %(when)s, together with all your accounts, categories, transactions, transfers, profile and review."
+
+#: .\templates\emails\account_deleted.html:21
+#: .\templates\emails\account_deleted.txt:9
+msgid ""
+"As cópias de segurança são apagadas em até 7 dias. Obrigado por ter usado o "
+"Finanpy."
+msgstr "Backup copies are erased within 7 days. Thank you for using Finanpy."
+
+#: .\templates\emails\account_deleted.html:24
+#: .\templates\emails\account_deleted.txt:11
+#, python-format
+msgid "Se não foi você quem pediu a exclusão, escreva para %(contact)s."
+msgstr "If you did not ask for the deletion, write to %(contact)s."
+
+#: .\templates\emails\account_deleted.html:31
+#: .\templates\emails\account_deleted.txt:16
+msgid ""
+"Você recebeu este e-mail porque a conta do Finanpy ligada a este endereço "
+"foi excluída."
+msgstr "You received this email because the Finanpy account linked to this address was deleted."
+
+#: .\templates\emails\base_email.html:55
 msgid "Se o botão não funcionar, copie e cole este endereço no navegador:"
-msgstr "If the button does not work, copy and paste this address into your browser:"
+msgstr ""
+"If the button does not work, copy and paste this address into your browser:"
+
+#: .\templates\emails\email_change.html:4
+msgid "Confirme seu novo e-mail"
+msgstr "Confirm your new email"
+
+#: .\templates\emails\email_change.html:13
+#, python-format
+msgid ""
+"Você pediu para usar %(email)s na sua conta do Finanpy. Confirme pelo botão "
+"abaixo: até lá, o login continua com o e-mail atual."
+msgstr "You asked to use %(email)s on your Finanpy account. Confirm it with the button below: until then, you keep logging in with your current email."
+
+#: .\templates\emails\email_change.html:18
+#: .\templates\emails\email_change.txt:12
+#: .\templates\emails\verify_email.html:16
+#: .\templates\emails\verify_email.txt:10
+#, python-format
+msgid "O link vale %(days)s dia e só pode ser usado uma vez."
+msgid_plural "O link vale %(days)s dias e só pode ser usado uma vez."
+msgstr[0] "The link is valid for %(days)s day and can only be used once."
+msgstr[1] "The link is valid for %(days)s days and can only be used once."
+
+#: .\templates\emails\email_change.html:26
+msgid "Confirmar novo e-mail"
+msgstr "Confirm new email"
+
+#: .\templates\emails\email_change.html:29
+#: .\templates\emails\email_change.txt:19
+msgid ""
+"Você recebeu este e-mail porque este endereço foi informado como novo e-mail "
+"de uma conta no Finanpy. Se não foi você, ignore esta mensagem."
+msgstr "You received this email because this address was entered as the new email of a Finanpy account. If it was not you, please ignore this message."
+
+#: .\templates\emails\email_change.txt:5
+#, python-format
+msgid ""
+"Você pediu para usar %(email)s na sua conta do Finanpy. Até a confirmação, o "
+"login continua com o e-mail atual."
+msgstr "You asked to use %(email)s on your Finanpy account. Until you confirm it, you keep logging in with your current email."
+
+#: .\templates\emails\email_change.txt:9 .\templates\emails\verify_email.txt:7
+msgid "Para confirmar, abra o link abaixo:"
+msgstr "To confirm, open the link below:"
+
+#: .\templates\emails\email_changed.html:9
+msgid "O e-mail da sua conta foi alterado"
+msgstr "Your account email has been changed"
+
+#: .\templates\emails\email_changed.html:18
+#: .\templates\emails\email_changed.txt:5
+#, python-format
+msgid ""
+"Em %(when)s, o e-mail da sua conta no Finanpy foi alterado para %(email)s. "
+"Este endereço não será mais usado para entrar."
+msgstr "On %(when)s, the email of your Finanpy account was changed to %(email)s. This address will no longer be used to log in."
+
+#: .\templates\emails\email_changed.html:23
+#: .\templates\emails\email_changed.txt:9
+#, python-format
+msgid ""
+"Se foi você, não é preciso fazer nada. Se não foi, escreva agora para "
+"%(contact)s para recuperarmos o acesso à sua conta."
+msgstr "If it was you, there is nothing to do. If it was not, write to %(contact)s now so we can recover access to your account."
+
+#: .\templates\emails\email_changed.html:29
+#: .\templates\emails\email_changed.txt:13
+#: .\templates\emails\password_changed.html:26 .\templates\users\login.html:26
+#: .\templates\users\password_reset_form.html:4
+#: .\templates\users\password_reset_form.html:8
+msgid "Esqueci minha senha"
+msgstr "Forgot my password"
+
+#: .\templates\emails\email_changed.html:32
+#: .\templates\emails\email_changed.txt:17
+msgid ""
+"Você recebeu este alerta de segurança porque este era o e-mail da sua conta "
+"no Finanpy."
+msgstr "You received this security alert because this was the email of your Finanpy account."
+
+#: .\templates\emails\password_changed.html:8
+msgid "Sua senha foi alterada"
+msgstr "Your password has been changed"
+
+#: .\templates\emails\password_changed.html:17
+#: .\templates\emails\password_changed.txt:5
+#, python-format
+msgid ""
+"A senha da sua conta no Finanpy foi alterada em %(when)s. As sessões abertas "
+"em outros dispositivos foram encerradas."
+msgstr "The password of your Finanpy account was changed on %(when)s. Sessions open on other devices have been ended."
+
+#: .\templates\emails\password_changed.html:22
+msgid ""
+"Se foi você, não é preciso fazer nada. Se não foi, crie uma nova senha agora "
+"pelo botão abaixo ('Esqueci minha senha') e confira o e-mail cadastrado no "
+"seu perfil."
+msgstr "If it was you, there is nothing to do. If it was not, create a new password now with the button below ('Forgot my password') and check the email saved in your profile."
+
+#: .\templates\emails\password_changed.html:29
+#: .\templates\emails\password_changed.txt:13
+msgid ""
+"Você recebeu este alerta de segurança porque a senha da sua conta no Finanpy "
+"foi alterada."
+msgstr "You received this security alert because the password of your Finanpy account was changed."
+
+#: .\templates\emails\password_changed.txt:9
+msgid ""
+"Se foi você, não é preciso fazer nada. Se não foi, crie uma nova senha agora "
+"e confira o e-mail cadastrado no seu perfil:"
+msgstr "If it was you, there is nothing to do. If it was not, create a new password now and check the email saved in your profile:"
+
+#: .\templates\emails\password_reset.html:4
+msgid "Crie uma nova senha"
+msgstr "Create a new password"
+
+#: .\templates\emails\password_reset.html:13
+msgid ""
+"Recebemos um pedido para criar uma nova senha para a sua conta no Finanpy. "
+"Para continuar, use o botão abaixo."
+msgstr "We received a request to create a new password for your Finanpy account. To continue, use the button below."
+
+#: .\templates\emails\password_reset.html:16
+#: .\templates\emails\password_reset.txt:10
+#, python-format
+msgid "O link vale %(minutes)s minuto e só pode ser usado uma vez."
+msgid_plural "O link vale %(minutes)s minutos e só pode ser usado uma vez."
+msgstr[0] "The link is valid for %(minutes)s minute and can only be used once."
+msgstr[1] "The link is valid for %(minutes)s minutes and can only be used once."
+
+#: .\templates\emails\password_reset.html:24
+msgid "Criar nova senha"
+msgstr "Create new password"
+
+#: .\templates\emails\password_reset.html:27
+#: .\templates\emails\password_reset.txt:17
+msgid ""
+"Você recebeu este e-mail porque alguém pediu uma nova senha para esta conta. "
+"Se não foi você, ignore esta mensagem: sua senha continua a mesma."
+msgstr "You received this email because someone asked for a new password for this account. If it was not you, please ignore this message: your password stays the same."
+
+#: .\templates\emails\password_reset.txt:5
+msgid ""
+"Recebemos um pedido para criar uma nova senha para a sua conta no Finanpy."
+msgstr "We received a request to create a new password for your Finanpy account."
+
+#: .\templates\emails\password_reset.txt:7
+msgid "Para criar a nova senha, abra o link abaixo:"
+msgstr "To create the new password, open the link below:"
 
 #: .\templates\emails\verify_email.html:4
 msgid "Confirme seu e-mail"
@@ -1084,15 +1300,9 @@ msgstr "Confirm your email"
 msgid ""
 "Falta pouco: confirme que este e-mail é seu para não perder nenhuma "
 "comunicação do Finanpy."
-msgstr "Almost there: confirm that this email address is yours so you do not miss any message from Finanpy."
-
-#: .\templates\emails\verify_email.html:16
-#: .\templates\emails\verify_email.txt:10
-#, python-format
-msgid "O link vale %(days)s dia e só pode ser usado uma vez."
-msgid_plural "O link vale %(days)s dias e só pode ser usado uma vez."
-msgstr[0] "The link is valid for %(days)s day and can only be used once."
-msgstr[1] "The link is valid for %(days)s days and can only be used once."
+msgstr ""
+"Almost there: confirm that this email address is yours so you do not miss "
+"any message from Finanpy."
 
 #: .\templates\emails\verify_email.html:24
 msgid "Confirmar e-mail"
@@ -1103,11 +1313,9 @@ msgstr "Confirm email"
 msgid ""
 "Você recebeu este e-mail porque criou uma conta no Finanpy com este "
 "endereço. Se não foi você, ignore esta mensagem."
-msgstr "You received this email because you created a Finanpy account with this address. If it was not you, please ignore this message."
-
-#: .\templates\emails\verify_email.txt:7
-msgid "Para confirmar, abra o link abaixo:"
-msgstr "To confirm, open the link below:"
+msgstr ""
+"You received this email because you created a Finanpy account with this "
+"address. If it was not you, please ignore this message."
 
 #: .\templates\emails\welcome.html:5 .\templates\emails\welcome.txt:1
 #, python-format
@@ -1150,17 +1358,17 @@ msgstr "You received this email because you confirmed your address on Finanpy."
 msgid "Controle financeiro"
 msgstr "Money management"
 
-#: .\templates\home.html:14
+#: .\templates\home.html:20
 msgid "Finanças pessoais sem complicação"
 msgstr "Personal finance made simple"
 
-#: .\templates\home.html:16
+#: .\templates\home.html:22
 msgid ""
 "Suas finanças sob controle com o <span class=\"text-mint-ink\">Finanpy</span>"
 msgstr ""
 "Your finances under control with <span class=\"text-mint-ink\">Finanpy</span>"
 
-#: .\templates\home.html:22
+#: .\templates\home.html:28
 msgid ""
 "Cadastre suas contas, organize entradas e saídas por categoria e acompanhe o "
 "saldo do mês em um só lugar."
@@ -1168,11 +1376,11 @@ msgstr ""
 "Add your accounts, organise income and expenses by category and follow the "
 "month balance in one place."
 
-#: .\templates\home.html:41
+#: .\templates\home.html:47
 msgid "Tudo o que você precisa para organizar o seu dinheiro"
 msgstr "Everything you need to organise your money"
 
-#: .\templates\home.html:57
+#: .\templates\home.html:63
 msgid ""
 "Cadastre contas correntes, poupanças, carteiras e investimentos e veja o "
 "saldo de cada uma atualizado automaticamente."
@@ -1180,7 +1388,7 @@ msgstr ""
 "Add current, savings, wallet and investment accounts and see each balance "
 "updated automatically."
 
-#: .\templates\home.html:68
+#: .\templates\home.html:74
 msgid ""
 "Organize seus gastos e ganhos com categorias próprias de entrada e de saída, "
 "do jeito que fizer sentido para você."
@@ -1188,7 +1396,7 @@ msgstr ""
 "Organise your spending and earnings with your own income and expense "
 "categories, the way that makes sense to you."
 
-#: .\templates\home.html:81
+#: .\templates\home.html:87
 msgid ""
 "Registre entradas e saídas, filtre por mês e por tipo e entenda para onde "
 "vai o seu dinheiro."
@@ -1196,39 +1404,396 @@ msgstr ""
 "Record income and expenses, filter by month and type and see where your "
 "money goes."
 
-#: .\templates\home.html:90
-msgid "Controle financeiro pessoal."
-msgstr "Personal money management."
+#: .\templates\legal\base_legal.html:17
+#, python-format
+msgid "Última atualização: %(date)s"
+msgstr "Last updated: %(date)s"
+
+#: .\templates\legal\base_legal.html:23 .\templates\legal\base_legal.html:24
+msgid "Nesta página"
+msgstr "On this page"
+
+#: .\templates\legal\privacy.html:9 .\templates\legal\privacy.html:20
+msgid "Dados coletados"
+msgstr "Data we collect"
+
+#: .\templates\legal\privacy.html:10 .\templates\legal\privacy.html:34
+msgid "Para que usamos e base legal"
+msgstr "What we use it for and legal basis"
+
+#: .\templates\legal\privacy.html:11 .\templates\legal\privacy.html:43
+msgid "Com quem compartilhamos"
+msgstr "Who we share it with"
+
+#: .\templates\legal\privacy.html:12 .\templates\legal\privacy.html:50
+msgid "Cookies"
+msgstr "Cookies"
+
+#: .\templates\legal\privacy.html:13 .\templates\legal\privacy.html:57
+msgid "Por quanto tempo guardamos"
+msgstr "How long we keep it"
+
+#: .\templates\legal\privacy.html:14 .\templates\legal\privacy.html:64
+msgid "Seus direitos"
+msgstr "Your rights"
+
+#: .\templates\legal\privacy.html:22
+msgid "O Finanpy guarda apenas o necessário para funcionar:"
+msgstr "Finanpy keeps only what it needs to work:"
+
+#: .\templates\legal\privacy.html:24
+msgid ""
+"Cadastro: nome, sobrenome, e-mail, senha (guardada apenas como hash, nunca "
+"em texto) e a data em que você aceitou estes termos."
+msgstr "Sign up: first name, last name, email, password (stored only as a hash, never as text) and the date you accepted these terms."
+
+#: .\templates\legal\privacy.html:25
+msgid ""
+"Perfil: telefone e data de nascimento (opcionais), idioma, fuso horário e "
+"tema."
+msgstr "Profile: phone and date of birth (optional), language, time zone and theme."
+
+#: .\templates\legal\privacy.html:26
+msgid ""
+"Dados financeiros que você digita: contas, saldos iniciais, categorias, "
+"transações e transferências."
+msgstr "Financial data you type in: accounts, opening balances, categories, transactions and transfers."
+
+#: .\templates\legal\privacy.html:27
+msgid ""
+"Avaliações do Finanpy que você escrever, com a sua autorização ou não para "
+"publicação."
+msgstr "Reviews of Finanpy you write, with your permission (or not) to publish them."
+
+#: .\templates\legal\privacy.html:28
+msgid ""
+"Registros técnicos (logs): endereço IP, data e hora de acessos, tentativas "
+"de login recusadas e erros, usados para segurança."
+msgstr "Technical records (logs): IP address, date and time of visits, refused login attempts and errors, used for security."
+
+#: .\templates\legal\privacy.html:36
+msgid ""
+"Usamos seus dados para criar e manter sua conta, mostrar seus saldos e "
+"relatórios, enviar os e-mails do sistema (confirmação, recuperação de senha, "
+"alertas de segurança e exclusão de conta) e proteger a conta contra acessos "
+"indevidos."
+msgstr "We use your data to create and keep your account, show your balances and reports, send the system emails (confirmation, password reset, security alerts and account deletion) and protect the account against unauthorised access."
+
+#: .\templates\legal\privacy.html:37
+msgid ""
+"A base legal é a execução do contrato com você (estes termos, LGPD art. 7º, "
+"V) e, para os registros de segurança, o legítimo interesse em proteger o "
+"sistema e as contas (art. 7º, IX). Avaliações só são publicadas com o seu "
+"consentimento (art. 7º, I)."
+msgstr "The legal basis is the performance of the contract with you (these terms, Brazilian LGPD art. 7, V) and, for the security records, the legitimate interest in protecting the system and the accounts (art. 7, IX). Reviews are only published with your consent (art. 7, I)."
+
+#: .\templates\legal\privacy.html:38
+msgid ""
+"O Finanpy não vende seus dados, não mostra anúncios e não usa rastreadores "
+"ou ferramentas de analytics de terceiros."
+msgstr "Finanpy does not sell your data, does not show adverts and does not use third-party trackers or analytics tools."
+
+#: .\templates\legal\privacy.html:45
+msgid ""
+"Seus dados só são tratados por fornecedores necessários para o Finanpy "
+"funcionar: o provedor de hospedagem (onde ficam o sistema, o banco de dados "
+"e os backups) e o provedor de envio de e-mails (que recebe seu endereço e o "
+"conteúdo das mensagens do sistema). Fora isso, só compartilhamos dados "
+"quando a lei exigir."
+msgstr "Your data is only handled by suppliers Finanpy needs to work: the hosting provider (where the system, the database and the backups live) and the email delivery provider (which receives your address and the content of the system messages). Apart from that, we only share data when the law requires it."
+
+#: .\templates\legal\privacy.html:52
+msgid ""
+"Usamos apenas cookies essenciais: o da sessão (para manter você conectado), "
+"o de proteção contra CSRF e o do idioma escolhido. Por isso não há banner de "
+"cookies."
+msgstr "We only use essential cookies: the session one (to keep you logged in), the CSRF protection one and the one for the chosen language. That is why there is no cookie banner."
+
+#: .\templates\legal\privacy.html:59
+msgid ""
+"Guardamos seus dados enquanto sua conta existir. Ao excluir a conta, todos "
+"os seus dados são apagados na hora do banco de dados; as cópias de segurança "
+"(backups) são mantidas por 7 dias e, depois disso, os dados somem delas "
+"também. Os registros técnicos são mantidos pelo tempo necessário para a "
+"segurança do sistema."
+msgstr "We keep your data while your account exists. When you delete the account, all your data is erased from the database straight away; backup copies are kept for 7 days and, after that, the data is gone from them too. Technical records are kept for as long as the security of the system requires."
+
+#: .\templates\legal\privacy.html:66
+msgid ""
+"Pela LGPD (art. 18), você pode confirmar quais dados temos, acessá-los, "
+"corrigi-los, levá-los com você e pedir a exclusão. No Finanpy, você faz isso "
+"sozinho, sem pedir a ninguém:"
+msgstr "Under the Brazilian LGPD (art. 18), you can confirm which data we hold, access it, correct it, take it with you and ask for its deletion. In Finanpy you do it yourself, without asking anyone:"
+
+#: .\templates\legal\privacy.html:68
+msgid ""
+"corrigir: edite seus dados no perfil e nas telas de contas, categorias, "
+"transações e transferências;"
+msgstr "correct: edit your data in the profile and on the accounts, categories, transactions and transfers pages;"
+
+#: .\templates\legal\privacy.html:69
+msgid ""
+"acessar e levar: em \"Segurança e privacidade\", no perfil, use \"Exportar "
+"meus dados\" para baixar um arquivo com tudo o que é seu;"
+msgstr "access and take: in \"Security and privacy\", in the profile, use \"Export my data\" to download a file with everything that is yours;"
+
+#: .\templates\legal\privacy.html:70
+msgid ""
+"excluir: em \"Segurança e privacidade\", use \"Excluir minha conta\" para "
+"apagar a conta e todos os seus dados."
+msgstr "delete: in \"Security and privacy\", use \"Delete my account\" to erase the account and all your data."
+
+#: .\templates\legal\privacy.html:79
+#, python-format
+msgid ""
+"Para dúvidas ou pedidos sobre seus dados, escreva para <a href=\"mailto:"
+"%(email)s\" class=\"link text-mint-ink break-all\">%(email)s</a>."
+msgstr "For questions or requests about your data, write to <a href=\"mailto:%(email)s\" class=\"link text-mint-ink break-all\">%(email)s</a>."
+
+#: .\templates\legal\terms.html:9 .\templates\legal\terms.html:22
+msgid "O que é o Finanpy"
+msgstr "What Finanpy is"
+
+#: .\templates\legal\terms.html:10 .\templates\legal\terms.html:30
+msgid "Sua conta"
+msgstr "Your account"
+
+#: .\templates\legal\terms.html:11 .\templates\legal\terms.html:38
+msgid "Uso permitido"
+msgstr "Acceptable use"
+
+#: .\templates\legal\terms.html:12 .\templates\legal\terms.html:45
+msgid "Seus dados"
+msgstr "Your data"
+
+#: .\templates\legal\terms.html:13 .\templates\legal\terms.html:56
+msgid "Limites de responsabilidade"
+msgstr "Limitation of liability"
+
+#: .\templates\legal\terms.html:14 .\templates\legal\terms.html:63
+msgid "Encerramento da conta"
+msgstr "Closing the account"
+
+#: .\templates\legal\terms.html:15 .\templates\legal\terms.html:70
+msgid "Mudanças nestes termos"
+msgstr "Changes to these terms"
+
+#: .\templates\legal\terms.html:24
+msgid ""
+"O Finanpy é um sistema web de controle financeiro pessoal: você cadastra "
+"suas contas, categorias, entradas, saídas e transferências e acompanha seus "
+"saldos. Ao criar uma conta, você concorda com estes Termos de uso e com a "
+"Política de privacidade."
+msgstr "Finanpy is a web app for managing your personal finances: you add your accounts, categories, income, expenses and transfers and follow your balances. By creating an account, you agree to these Terms of use and to the Privacy policy."
+
+#: .\templates\legal\terms.html:25
+msgid ""
+"O Finanpy não é um banco nem uma instituição financeira: ele não movimenta "
+"dinheiro, não se conecta às suas contas bancárias e não oferece recomendação "
+"de investimentos. Todos os valores são digitados por você."
+msgstr "Finanpy is not a bank or a financial institution: it does not move money, does not connect to your bank accounts and does not give investment advice. Every amount is typed in by you."
+
+#: .\templates\legal\terms.html:32
+msgid ""
+"Para usar o Finanpy, você precisa informar nome, sobrenome, um e-mail válido "
+"e uma senha. Você é responsável por manter a senha em segredo e por tudo o "
+"que for feito com a sua conta."
+msgstr "To use Finanpy, you need to give your first name, last name, a valid email and a password. You are responsible for keeping the password secret and for everything done with your account."
+
+#: .\templates\legal\terms.html:33
+msgid ""
+"Se suspeitar de acesso indevido, altere sua senha no perfil ou use 'Esqueci "
+"minha senha' na tela de login. O Finanpy envia alertas quando a senha ou o e-"
+"mail da conta são alterados."
+msgstr "If you suspect unauthorised access, change your password in the profile or use 'Forgot my password' on the login page. Finanpy sends alerts when the account password or email is changed."
+
+#: .\templates\legal\terms.html:40
+msgid ""
+"O Finanpy é para uso pessoal. Não é permitido tentar acessar dados de outras "
+"pessoas, sobrecarregar o sistema, automatizar cadastros ou tentativas de "
+"login, nem usar o Finanpy para enviar e-mails em massa. Tentativas repetidas "
+"são limitadas e podem bloquear o acesso por alguns minutos."
+msgstr "Finanpy is for personal use. You may not try to access other people's data, overload the system, automate sign ups or login attempts, or use Finanpy to send bulk emails. Repeated attempts are limited and may block access for a few minutes."
+
+#: .\templates\legal\terms.html:48
+#, python-format
+msgid ""
+"Os dados que você cadastra são seus. Você pode exportá-los ou excluir sua "
+"conta a qualquer momento, em \"Segurança e privacidade\", no perfil. A <a "
+"href=\"%(privacy_url)s\" class=\"link text-mint-ink\">Política de "
+"privacidade</a> explica o que é coletado, para quê e por quanto tempo."
+msgstr "The data you add is yours. You can export it or delete your account at any time, in \"Security and privacy\", in the profile. The <a href=\"%(privacy_url)s\" class=\"link text-mint-ink\">Privacy policy</a> explains what is collected, what for and for how long."
+
+#: .\templates\legal\terms.html:58
+msgid ""
+"O Finanpy é oferecido como está. Fazemos o possível para mantê-lo disponível "
+"e seguro, com backups diários, mas não garantimos que ele funcione sem "
+"interrupções. Os saldos e totais são calculados a partir do que você digita: "
+"confira os valores com os extratos do seu banco antes de tomar decisões "
+"financeiras."
+msgstr "Finanpy is provided as is. We do our best to keep it available and secure, with daily backups, but we do not guarantee it will work without interruptions. Balances and totals are worked out from what you type in: check the amounts against your bank statements before making financial decisions."
+
+#: .\templates\legal\terms.html:65
+msgid ""
+"Você pode excluir sua conta quando quiser; a exclusão apaga todos os seus "
+"dados e não pode ser desfeita. Contas usadas para violar estes termos podem "
+"ser desativadas."
+msgstr "You can delete your account whenever you like; deleting it erases all your data and cannot be undone. Accounts used to break these terms may be deactivated."
+
+#: .\templates\legal\terms.html:72
+msgid ""
+"Quando estes termos ou a Política de privacidade mudarem, a data da última "
+"atualização no topo da página muda e, no próximo acesso, você verá um resumo "
+"das mudanças e precisará aceitá-las para continuar usando o Finanpy."
+msgstr "When these terms or the Privacy policy change, the last updated date at the top of the page changes and, on your next visit, you will see a summary of the changes and will need to accept them to keep using Finanpy."
+
+#: .\templates\legal\terms.html:80
+#, python-format
+msgid ""
+"Dúvidas sobre estes termos: <a href=\"mailto:%(email)s\" class=\"link text-"
+"mint-ink break-all\">%(email)s</a>."
+msgstr "Questions about these terms: <a href=\"mailto:%(email)s\" class=\"link text-mint-ink break-all\">%(email)s</a>."
+
+#: .\templates\legal\terms_accept.html:4 .\templates\legal\terms_accept.html:10
+msgid "Atualizamos nossos termos"
+msgstr "We have updated our terms"
+
+#: .\templates\legal\terms_accept.html:12
+#, python-format
+msgid ""
+"Versão de %(date)s. Para continuar usando o Finanpy, leia e aceite os novos "
+"termos."
+msgstr "Version of %(date)s. To keep using Finanpy, read and accept the new terms."
+
+#: .\templates\legal\terms_accept.html:22
+msgid "O que mudou"
+msgstr "What has changed"
+
+#: .\templates\legal\terms_accept.html:24
+msgid "Publicamos os Termos de uso e a Política de privacidade do Finanpy."
+msgstr "We have published Finanpy's Terms of use and Privacy policy."
+
+#: .\templates\legal\terms_accept.html:25
+msgid "Você pode exportar seus dados e excluir sua conta no perfil."
+msgstr "You can export your data and delete your account in the profile."
+
+#: .\templates\legal\terms_accept.html:26
+msgid ""
+"Tentativas de login e envios de e-mail repetidos passam a ser limitados."
+msgstr "Repeated login attempts and email requests are now limited."
+
+#: .\templates\legal\terms_accept.html:40 .\templates\users\signup.html:39
+#, python-format
+msgid ""
+"Li e aceito os <a href=\"%(terms_url)s\" target=\"_blank\" rel=\"noopener\" "
+"class=\"link text-mint-ink\">Termos de uso</a> e a <a "
+"href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\" class=\"link "
+"text-mint-ink\">Política de privacidade</a>"
+msgstr "I have read and accept the <a href=\"%(terms_url)s\" target=\"_blank\" rel=\"noopener\" class=\"link text-mint-ink\">Terms of use</a> and the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\" class=\"link text-mint-ink\">Privacy policy</a>"
+
+#: .\templates\legal\terms_accept.html:55
+msgid "Aceitar e continuar"
+msgstr "Accept and continue"
 
 #: .\templates\profiles\profile_form.html:11
 msgid "Mantenha seus dados pessoais atualizados."
 msgstr "Keep your personal details up to date."
 
-#: .\templates\profiles\profile_form.html:23 .\users\forms.py:45
-#: .\users\forms.py:74
+#: .\templates\profiles\profile_form.html:23 .\users\forms.py:74
+#: .\users\forms.py:123 .\users\forms.py:157
 msgid "E-mail"
 msgstr "Email"
 
 #: .\templates\profiles\profile_form.html:25
-msgid "O e-mail é usado para entrar e não pode ser alterado."
-msgstr "Your email is used to log in and cannot be changed."
+msgid ""
+"O e-mail é usado para entrar. Para trocá-lo, use \"Alterar e-mail\" em "
+"Segurança e privacidade."
+msgstr "The email is used to log in. To change it, use \"Change email\" in Security and privacy."
 
 #: .\templates\profiles\profile_form.html:37
 msgid "Preferências"
 msgstr "Preferences"
 
 #: .\templates\profiles\profile_form.html:54
+msgid "Segurança e privacidade"
+msgstr "Security and privacy"
+
+#: .\templates\profiles\profile_form.html:61
+#, python-format
+msgid "Aguardando confirmação de %(email)s"
+msgstr "Waiting for confirmation of %(email)s"
+
+#: .\templates\profiles\profile_form.html:65
+msgid "Cancelar troca"
+msgstr "Cancel change"
+
+#: .\templates\profiles\profile_form.html:73
+#: .\templates\profiles\profile_form.html:76
+#: .\templates\users\password_change_form.html:4
+#: .\templates\users\password_change_form.html:8
+#: .\templates\users\password_change_form.html:23
+msgid "Alterar senha"
+msgstr "Change password"
+
+#: .\templates\profiles\profile_form.html:74
+msgid ""
+"Informe a senha atual e a nova. Os outros dispositivos serão desconectados."
+msgstr "Enter your current password and the new one. Other devices will be logged out."
+
+#: .\templates\profiles\profile_form.html:80
+#: .\templates\profiles\profile_form.html:83
+#: .\templates\users\email_change_form.html:4
+#: .\templates\users\email_change_form.html:8
+msgid "Alterar e-mail"
+msgstr "Change email"
+
+#: .\templates\profiles\profile_form.html:81
+msgid "O novo endereço só passa a valer depois da confirmação pelo link."
+msgstr "The new address only takes effect after you confirm it through the link."
+
+#: .\templates\profiles\profile_form.html:87
+#: .\templates\profiles\profile_form.html:92
+msgid "Exportar meus dados"
+msgstr "Export my data"
+
+#: .\templates\profiles\profile_form.html:88
+msgid "Baixe um arquivo ZIP com seus dados em CSV (abre no Excel)."
+msgstr "Download a ZIP file with your data as CSV (opens in Excel)."
+
+#: .\templates\profiles\profile_form.html:97
+msgid "Termos e privacidade"
+msgstr "Terms and privacy"
+
+#: .\templates\profiles\profile_form.html:98
+msgid "Saiba como o Finanpy trata seus dados."
+msgstr "Find out how Finanpy handles your data."
+
+#: .\templates\profiles\profile_form.html:110
+msgid "Zona de perigo"
+msgstr "Danger zone"
+
+#: .\templates\profiles\profile_form.html:112
+msgid "Apaga a conta e todos os seus dados. Não pode ser desfeito."
+msgstr "Erases the account and all your data. It cannot be undone."
+
+#: .\templates\profiles\profile_form.html:113
+#: .\templates\users\user_confirm_delete.html:4
+#: .\templates\users\user_confirm_delete.html:8
+msgid "Excluir minha conta"
+msgstr "Delete my account"
+
+#: .\templates\profiles\profile_form.html:121
 msgid "Tutorial"
 msgstr "Tutorial"
 
-#: .\templates\profiles\profile_form.html:55
+#: .\templates\profiles\profile_form.html:122
 msgid ""
 "Reveja o passo a passo do primeiro acesso: contas, categorias e transações."
 msgstr ""
 "Go through the first-access walkthrough again: accounts, categories and "
 "transactions."
 
-#: .\templates\profiles\profile_form.html:58
+#: .\templates\profiles\profile_form.html:125
 msgid "Refazer tutorial"
 msgstr "Take the tutorial again"
 
@@ -1392,47 +1957,225 @@ msgstr "Delete transfer from %(source)s to %(target)s"
 msgid "Você ainda não fez nenhuma transferência."
 msgstr "You have not made any transfers yet."
 
-#: .\templates\users\login.html:17
+#: .\templates\users\email_change_form.html:9
+msgid ""
+"Enviaremos um link de confirmação para o novo endereço. Até você confirmar, "
+"o login continua com o e-mail atual."
+msgstr "We will send a confirmation link to the new address. Until you confirm it, you keep logging in with your current email."
+
+#: .\templates\users\email_change_form.html:16
+#: .\templates\users\password_reset_form.html:15
+#: .\templates\users\signup.html:20 .\users\views.py:74
+msgid "Muitas tentativas em pouco tempo. Tente novamente em alguns minutos."
+msgstr "Too many attempts in a short time. Please try again in a few minutes."
+
+#: .\templates\users\email_change_form.html:21
+#, python-format
+msgid ""
+"E-mail atual: <strong class=\"font-semibold text-ink break-all\">%(email)s</"
+"strong>"
+msgstr "Current email: <strong class=\"font-semibold text-ink break-all\">%(email)s</strong>"
+
+#: .\templates\users\email_change_form.html:30
+#: .\templates\users\password_change_form.html:22
+msgid "Voltar"
+msgstr "Back"
+
+#: .\templates\users\email_change_form.html:31
+msgid "Enviar confirmação"
+msgstr "Send confirmation"
+
+#: .\templates\users\email_change_invalid.html:4
+msgid "Link de troca de e-mail inválido"
+msgstr "Invalid email change link"
+
+#: .\templates\users\email_change_invalid.html:20
+#: .\templates\users\verify_email_invalid.html:27
+msgid "Este link expirou"
+msgstr "This link has expired"
+
+#: .\templates\users\email_change_invalid.html:21
+msgid ""
+"O link de confirmação do novo e-mail vale 3 dias. Peça a troca de novo no "
+"seu perfil."
+msgstr "The confirmation link for the new email is valid for 3 days. Ask for the change again in your profile."
+
+#: .\templates\users\email_change_invalid.html:23
+msgid "E-mail indisponível"
+msgstr "Email unavailable"
+
+#: .\templates\users\email_change_invalid.html:24
+msgid ""
+"Este endereço passou a ser usado por outra conta, então a troca foi "
+"cancelada. Escolha outro e-mail no seu perfil."
+msgstr "This address is now used by another account, so the change has been cancelled. Choose another email in your profile."
+
+#: .\templates\users\email_change_invalid.html:26
+#: .\templates\users\verify_email_invalid.html:33
+msgid "Link inválido"
+msgstr "Invalid link"
+
+#: .\templates\users\email_change_invalid.html:27
+msgid ""
+"Este link já foi usado, a troca foi cancelada ou substituída por outra, ou a "
+"senha foi alterada depois do pedido. Peça a troca de novo no seu perfil."
+msgstr "This link has already been used, the change was cancelled or replaced by another one, or the password was changed after the request. Ask for the change again in your profile."
+
+#: .\templates\users\email_change_invalid.html:32
+msgid "Ir para o perfil"
+msgstr "Go to the profile"
+
+#: .\templates\users\login.html:9
 msgid "Bem-vindo de volta"
 msgstr "Welcome back"
 
-#: .\templates\users\login.html:18
+#: .\templates\users\login.html:10
 msgid "Entre com seu e-mail e senha para acessar sua conta."
 msgstr "Log in with your email and password to access your account."
 
-#: .\templates\users\login.html:37
+#: .\templates\users\login.html:33
 msgid "Ainda não tem conta?"
 msgstr "No account yet?"
 
-#: .\templates\users\signup.html:4 .\templates\users\signup.html:17
+#: .\templates\users\password_change_form.html:9
+msgid ""
+"Você continua conectado neste dispositivo; os demais serão desconectados."
+msgstr "You stay logged in on this device; the others will be logged out."
+
+#: .\templates\users\password_reset_confirm.html:4
+#: .\templates\users\password_reset_confirm.html:9 .\users\forms.py:184
+#: .\users\forms.py:194
+msgid "Nova senha"
+msgstr "New password"
+
+#: .\templates\users\password_reset_confirm.html:4
+#: .\templates\users\password_reset_confirm.html:25
+msgid "Link inválido ou expirado"
+msgstr "Invalid or expired link"
+
+#: .\templates\users\password_reset_confirm.html:10
+msgid ""
+"Escolha uma senha forte. Ao salvar, as sessões abertas em outros "
+"dispositivos serão encerradas."
+msgstr "Choose a strong password. When you save it, sessions open on other devices will be ended."
+
+#: .\templates\users\password_reset_confirm.html:20
+msgid "Salvar nova senha"
+msgstr "Save new password"
+
+#: .\templates\users\password_reset_confirm.html:26
+msgid ""
+"O link para criar uma nova senha vale 1 hora e só pode ser usado uma vez. "
+"Peça um novo link para continuar."
+msgstr "The link to create a new password is valid for 1 hour and can only be used once. Ask for a new link to continue."
+
+#: .\templates\users\password_reset_confirm.html:29
+msgid "Pedir novo link"
+msgstr "Ask for a new link"
+
+#: .\templates\users\password_reset_done.html:4
+#: .\templates\users\password_reset_done.html:9
+msgid "Verifique seu e-mail"
+msgstr "Check your email"
+
+#: .\templates\users\password_reset_done.html:10
+msgid ""
+"Se houver uma conta com este e-mail, enviamos um link para criar uma nova "
+"senha."
+msgstr "If there is an account with this email, we have sent a link to create a new password."
+
+#: .\templates\users\password_reset_done.html:11
+msgid ""
+"O link vale 1 hora e só pode ser usado uma vez. Confira também a caixa de "
+"spam."
+msgstr "The link is valid for 1 hour and can only be used once. Please also check your spam folder."
+
+#: .\templates\users\password_reset_done.html:14
+#: .\templates\users\password_reset_form.html:25
+msgid "Voltar para o login"
+msgstr "Back to log in"
+
+#: .\templates\users\password_reset_form.html:9
+msgid ""
+"Informe o e-mail da sua conta. Enviaremos um link para você criar uma nova "
+"senha."
+msgstr "Enter your account email. We will send you a link to create a new password."
+
+#: .\templates\users\password_reset_form.html:21
+msgid "Enviar link"
+msgstr "Send link"
+
+#: .\templates\users\signup.html:4 .\templates\users\signup.html:11
 msgid "Crie sua conta"
 msgstr "Create your account"
 
-#: .\templates\users\signup.html:18
+#: .\templates\users\signup.html:12
 msgid "Comece a organizar suas finanças em poucos minutos."
 msgstr "Start organising your finances in a few minutes."
 
-#: .\templates\users\signup.html:35
+#: .\templates\users\signup.html:54
 msgid "Cadastrar"
 msgstr "Sign up"
 
-#: .\templates\users\signup.html:39
+#: .\templates\users\signup.html:58
 msgid "Já tem conta?"
 msgstr "Already have an account?"
+
+#: .\templates\users\user_confirm_delete.html:9
+msgid "Esta ação é irreversível."
+msgstr "This action cannot be undone."
+
+#: .\templates\users\user_confirm_delete.html:19
+msgid "Serão apagados para sempre:"
+msgstr "The following will be erased for good:"
+
+#: .\templates\users\user_confirm_delete.html:21
+msgid "suas contas e saldos"
+msgstr "your accounts and balances"
+
+#: .\templates\users\user_confirm_delete.html:22
+msgid "suas categorias"
+msgstr "your categories"
+
+#: .\templates\users\user_confirm_delete.html:23
+msgid "suas transações"
+msgstr "your transactions"
+
+#: .\templates\users\user_confirm_delete.html:24
+msgid "suas transferências"
+msgstr "your transfers"
+
+#: .\templates\users\user_confirm_delete.html:25
+msgid "seu perfil e suas preferências"
+msgstr "your profile and your preferences"
+
+#: .\templates\users\user_confirm_delete.html:26
+msgid "sua avaliação do Finanpy"
+msgstr "your review of Finanpy"
+
+#: .\templates\users\user_confirm_delete.html:31
+msgid "Quer guardar uma cópia antes?"
+msgstr "Want to keep a copy first?"
+
+#: .\templates\users\user_confirm_delete.html:32
+msgid "Exporte seus dados no perfil."
+msgstr "Export your data in the profile."
+
+#: .\templates\users\user_confirm_delete.html:39
+msgid "Excluir minha conta definitivamente"
+msgstr "Delete my account for good"
 
 #: .\templates\users\verify_email_invalid.html:4
 msgid "Link de confirmação inválido"
 msgstr "Invalid confirmation link"
 
-#: .\templates\users\verify_email_invalid.html:27
-msgid "Este link expirou"
-msgstr "This link has expired"
-
 #: .\templates\users\verify_email_invalid.html:28
 msgid ""
 "O link de confirmação vale 3 dias. Peça um novo link para confirmar seu e-"
 "mail."
-msgstr "The confirmation link is valid for 3 days. Ask for a new link to confirm your email."
+msgstr ""
+"The confirmation link is valid for 3 days. Ask for a new link to confirm "
+"your email."
 
 #: .\templates\users\verify_email_invalid.html:30
 msgid "Este link já foi usado"
@@ -1442,15 +2185,13 @@ msgstr "This link has already been used"
 msgid "Este e-mail já está confirmado. Não é preciso fazer mais nada."
 msgstr "This email is already confirmed. There is nothing else to do."
 
-#: .\templates\users\verify_email_invalid.html:33
-msgid "Link inválido"
-msgstr "Invalid link"
-
 #: .\templates\users\verify_email_invalid.html:34
 msgid ""
 "Não reconhecemos este link de confirmação. Confira se ele foi copiado por "
 "inteiro ou peça um novo link."
-msgstr "We do not recognise this confirmation link. Check that it was copied in full or ask for a new link."
+msgstr ""
+"We do not recognise this confirmation link. Check that it was copied in full "
+"or ask for a new link."
 
 #: .\transactions\forms.py:11
 msgid "A categoria selecionada não corresponde ao tipo da transação."
@@ -1576,33 +2317,96 @@ msgstr "Transfer deleted successfully."
 msgid "Usuários"
 msgstr "Users"
 
-#: .\users\emails.py:86
+#: .\users\emails.py:135
 msgid "Confirme seu e-mail no Finanpy"
 msgstr "Confirm your email on Finanpy"
 
-#: .\users\emails.py:99
+#: .\users\emails.py:149
 msgid "Boas-vindas ao Finanpy"
 msgstr "Welcome to Finanpy"
 
-#: .\users\forms.py:49
+#: .\users\emails.py:160
+msgid "Crie uma nova senha no Finanpy"
+msgstr "Create a new password on Finanpy"
+
+#: .\users\emails.py:174
+msgid "Sua senha do Finanpy foi alterada"
+msgstr "Your Finanpy password was changed"
+
+#: .\users\emails.py:192
+msgid "Confirme seu novo e-mail no Finanpy"
+msgstr "Confirm your new email on Finanpy"
+
+#: .\users\emails.py:208
+msgid "O e-mail da sua conta no Finanpy foi alterado"
+msgstr "Your Finanpy account email was changed"
+
+#: .\users\emails.py:228
+msgid "Sua conta no Finanpy foi excluída"
+msgstr "Your Finanpy account was deleted"
+
+#: .\users\forms.py:23
+msgid ""
+"Muitas tentativas de acesso. Tente novamente em alguns minutos ou use "
+"'Esqueci minha senha'."
+msgstr "Too many login attempts. Please try again in a few minutes or use 'Forgot my password'."
+
+#: .\users\forms.py:26
 msgid "Já existe um usuário com este e-mail."
 msgstr "A user with this email already exists."
 
-#: .\users\forms.py:64 .\users\forms.py:80
+#: .\users\forms.py:27
+msgid "Senha incorreta."
+msgstr "Incorrect password."
+
+#: .\users\forms.py:58 .\users\forms.py:263
+msgid "Li e aceito os Termos de uso e a Política de privacidade"
+msgstr "I have read and accept the Terms of use and the Privacy policy"
+
+#: .\users\forms.py:61
+msgid ""
+"Para criar a conta, aceite os Termos de uso e a Política de privacidade."
+msgstr "To create the account, accept the Terms of use and the Privacy policy."
+
+#: .\users\forms.py:93 .\users\forms.py:129
 msgid "Senha"
 msgstr "Password"
 
-#: .\users\forms.py:65
+#: .\users\forms.py:94
 msgid "Confirmação de senha"
 msgstr "Password confirmation"
 
-#: .\users\forms.py:87
+#: .\users\forms.py:136
 msgid "E-mail ou senha inválidos. Verifique os dados e tente novamente."
 msgstr "Invalid email or password. Check your details and try again."
 
-#: .\users\forms.py:89
+#: .\users\forms.py:138
 msgid "Esta conta está inativa."
 msgstr "This account is inactive."
+
+#: .\users\forms.py:185 .\users\forms.py:195
+msgid "Confirmação da nova senha"
+msgstr "New password confirmation"
+
+#: .\users\forms.py:193 .\users\forms.py:231 .\users\forms.py:253
+msgid "Senha atual"
+msgstr "Current password"
+
+#: .\users\forms.py:199
+msgid "A senha atual está incorreta. Digite-a novamente."
+msgstr "Your current password is incorrect. Please type it again."
+
+#: .\users\forms.py:224
+msgid "Novo e-mail"
+msgstr "New email"
+
+#: .\users\forms.py:240
+msgid "Este já é o e-mail da sua conta."
+msgstr "This is already your account email."
+
+#: .\users\forms.py:266
+msgid "Para continuar, aceite os Termos de uso e a Política de privacidade."
+msgstr "To continue, accept the Terms of use and the Privacy policy."
 
 #: .\users\models.py:10
 msgid "e-mail"
@@ -1620,38 +2424,100 @@ msgstr "email confirmed at"
 msgid "link de confirmação enviado em"
 msgstr "confirmation link sent at"
 
-#: .\users\models.py:34
+#: .\users\models.py:29
+msgid "novo e-mail pendente"
+msgstr "pending new email"
+
+#: .\users\models.py:32
+msgid "troca de e-mail pedida em"
+msgstr "email change requested at"
+
+#: .\users\models.py:37
+msgid "versão dos termos aceita"
+msgstr "accepted terms version"
+
+#: .\users\models.py:41
+msgid "termos aceitos em"
+msgstr "terms accepted at"
+
+#: .\users\models.py:53
 msgid "usuários"
 msgstr "users"
 
-#: .\users\views.py:68
+#: .\users\views.py:151
 msgid "Não conseguimos enviar o e-mail de confirmação. Use 'Reenviar link'."
 msgstr "We could not send the confirmation email. Use 'Resend link'."
 
-#: .\users\views.py:121
+#: .\users\views.py:197
 msgid "E-mail confirmado. Boas-vindas ao Finanpy!"
 msgstr "Email confirmed. Welcome to Finanpy!"
 
-#: .\users\views.py:148
+#: .\users\views.py:224
 msgid "Seu e-mail já está confirmado."
 msgstr "Your email is already confirmed."
 
-#: .\users\views.py:162
+#: .\users\views.py:238
 #, python-format
 msgid ""
 "Acabamos de enviar um link. Aguarde %(seconds)d segundo para pedir outro."
 msgid_plural ""
 "Acabamos de enviar um link. Aguarde %(seconds)d segundos para pedir outro."
-msgstr[0] "We have just sent a link. Please wait %(seconds)d second before asking for another one."
-msgstr[1] "We have just sent a link. Please wait %(seconds)d seconds before asking for another one."
+msgstr[0] ""
+"We have just sent a link. Please wait %(seconds)d second before asking for "
+"another one."
+msgstr[1] ""
+"We have just sent a link. Please wait %(seconds)d seconds before asking for "
+"another one."
 
-#: .\users\views.py:174
+#: .\users\views.py:250
 #, python-format
 msgid "Enviamos um novo link de confirmação para %(email)s."
 msgstr "We sent a new confirmation link to %(email)s."
 
-#: .\users\views.py:181
+#: .\users\views.py:257 .\users\views.py:409
 msgid ""
 "Não conseguimos enviar o e-mail de confirmação. Tente novamente em alguns "
 "minutos."
-msgstr "We could not send the confirmation email. Please try again in a few minutes."
+msgstr ""
+"We could not send the confirmation email. Please try again in a few minutes."
+
+#: .\users\views.py:335
+msgid "Senha alterada. Entre com a nova senha."
+msgstr "Password changed. Log in with your new password."
+
+#: .\users\views.py:364
+msgid "Senha alterada com sucesso."
+msgstr "Password changed successfully."
+
+#: .\users\views.py:401
+#, python-format
+msgid ""
+"Enviamos um link de confirmação para %(email)s. O e-mail só muda depois que "
+"você abrir o link."
+msgstr "We have sent a confirmation link to %(email)s. The email only changes after you open the link."
+
+#: .\users\views.py:459
+#, python-format
+msgid "E-mail alterado para %(email)s."
+msgstr "Email changed to %(email)s."
+
+#: .\users\views.py:483
+msgid "Troca de e-mail cancelada."
+msgstr "Email change cancelled."
+
+#: .\users\views.py:531
+msgid "Obrigado! Termos aceitos."
+msgstr "Thank you! Terms accepted."
+
+#: .\users\views.py:570
+msgid ""
+"Contas da equipe não podem ser excluídas por aqui. A exclusão é feita no "
+"admin."
+msgstr "Team accounts cannot be deleted here. They are deleted in the admin."
+
+#: .\users\views.py:590
+msgid "Sua conta foi excluída."
+msgstr "Your account has been deleted."
+
+#~ msgid "Controle financeiro pessoal."
+#~ msgstr "Personal money management."

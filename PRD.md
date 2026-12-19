@@ -881,22 +881,22 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 - [X] Usuários antigos não recebem esse e-mail.
 
 **US31** — Como usuário que esqueceu a senha, quero criar uma nova pelo meu e-mail.
-- [ ] No login, "Esqueci minha senha" pede meu e-mail e mostra sempre a mesma resposta, exista a conta ou não.
-- [ ] Recebo um link no meu idioma que vale 1 hora e funciona uma vez.
-- [ ] Defino a nova senha (com as regras de senha forte) e entro com ela; as sessões em outros dispositivos são encerradas.
-- [ ] Recebo um alerta de que a senha foi alterada.
-- [ ] Um link vencido ou usado me explica o motivo e oferece pedir outro.
+- [X] No login, "Esqueci minha senha" pede meu e-mail e mostra sempre a mesma resposta, exista a conta ou não.
+- [X] Recebo um link no meu idioma que vale 1 hora e funciona uma vez.
+- [X] Defino a nova senha (com as regras de senha forte) e entro com ela; as sessões em outros dispositivos são encerradas.
+- [X] Recebo um alerta de que a senha foi alterada.
+- [X] Um link vencido ou usado me explica o motivo e oferece pedir outro.
 
 **US32** — Como usuário, quero trocar minha senha e meu e-mail com segurança.
-- [ ] Em "Segurança e privacidade", altero a senha informando a atual; continuo logado neste dispositivo e saio dos outros.
-- [ ] Altero o e-mail informando o novo e minha senha; o novo só vale depois que confirmo pelo link enviado a ele.
-- [ ] Enquanto não confirmo, entro com o e-mail antigo e posso cancelar a troca.
-- [ ] O endereço antigo recebe um alerta quando o e-mail muda; um e-mail já usado por outra conta é recusado.
+- [X] Em "Segurança e privacidade", altero a senha informando a atual; continuo logado neste dispositivo e saio dos outros.
+- [X] Altero o e-mail informando o novo e minha senha; o novo só vale depois que confirmo pelo link enviado a ele.
+- [X] Enquanto não confirmo, entro com o e-mail antigo e posso cancelar a troca.
+- [X] O endereço antigo recebe um alerta quando o e-mail muda; um e-mail já usado por outra conta é recusado.
 
 **US33** — Como usuário, quero que ninguém consiga adivinhar minha senha por tentativa e erro.
-- [ ] Depois de 5 senhas erradas para o meu e-mail em 15 minutos, o login fica bloqueado por 15 minutos, inclusive no admin.
-- [ ] A mensagem de bloqueio não revela se o e-mail tem conta e sugere "Esqueci minha senha".
-- [ ] Pedidos repetidos de recuperação de senha ou de cadastro do mesmo lugar são limitados.
+- [X] Depois de 5 senhas erradas para o meu e-mail em 15 minutos, o login fica bloqueado por 15 minutos, inclusive no admin.
+- [X] A mensagem de bloqueio não revela se o e-mail tem conta e sugere "Esqueci minha senha".
+- [X] Pedidos repetidos de recuperação de senha ou de cadastro do mesmo lugar são limitados.
 
 ### Épico 2 — Perfil
 
@@ -1040,18 +1040,18 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 ### Épico 8 — Privacidade e LGPD
 
 **US34** — Como visitante, quero saber o que o Finanpy faz com meus dados antes de me cadastrar.
-- [ ] Os Termos de uso e a Política de privacidade estão no rodapé público, nos dois idiomas, com a data da última atualização.
-- [ ] No cadastro, só consigo criar a conta marcando o aceite dos termos.
-- [ ] Quando os termos mudam, no próximo acesso vejo o resumo da mudança e aceito antes de continuar.
+- [X] Os Termos de uso e a Política de privacidade estão no rodapé público, nos dois idiomas, com a data da última atualização.
+- [X] No cadastro, só consigo criar a conta marcando o aceite dos termos.
+- [X] Quando os termos mudam, no próximo acesso vejo o resumo da mudança e aceito antes de continuar.
 
 **US35** — Como usuário, quero levar meus dados comigo.
-- [ ] "Exportar meus dados" baixa um ZIP com CSV de perfil, contas, categorias, transações, transferências e avaliação.
-- [ ] Os CSV abrem corretamente no Excel e contêm só os meus dados.
+- [ ] "Exportar meus dados" baixa um ZIP com CSV de perfil, contas, categorias, transações, transferências e avaliação. (Pendente apenas o CSV de avaliação, que entra com o app `reviews` na Sprint 19.)
+- [X] Os CSV abrem corretamente no Excel e contêm só os meus dados.
 
 **US36** — Como usuário, quero excluir minha conta e todos os meus dados.
-- [ ] A página de exclusão lista tudo o que será apagado, avisa que é irreversível e sugere exportar antes.
-- [ ] Confirmo com minha senha; sou deslogado, vejo "Sua conta foi excluída." e recebo um e-mail de confirmação.
-- [ ] Depois disso, não consigo mais entrar com aquele e-mail e nada meu aparece no sistema (nem a avaliação na home).
+- [X] A página de exclusão lista tudo o que será apagado, avisa que é irreversível e sugere exportar antes.
+- [X] Confirmo com minha senha; sou deslogado, vejo "Sua conta foi excluída." e recebo um e-mail de confirmação.
+- [X] Depois disso, não consigo mais entrar com aquele e-mail e nada meu aparece no sistema (nem a avaliação na home, quando ela existir).
 
 ### Épico 9 — Operação em produção
 

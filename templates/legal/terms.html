@@ -1,0 +1,86 @@
+{% extends 'legal/base_legal.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Termos de uso' %} | Finanpy{% endblock %}
+
+{% block legal_title %}{% translate 'Termos de uso' %}{% endblock %}
+
+{% block toc %}
+  <li><a href="#about" class="link">{% translate 'O que é o Finanpy' %}</a></li>
+  <li><a href="#account" class="link">{% translate 'Sua conta' %}</a></li>
+  <li><a href="#use" class="link">{% translate 'Uso permitido' %}</a></li>
+  <li><a href="#data" class="link">{% translate 'Seus dados' %}</a></li>
+  <li><a href="#liability" class="link">{% translate 'Limites de responsabilidade' %}</a></li>
+  <li><a href="#termination" class="link">{% translate 'Encerramento da conta' %}</a></li>
+  <li><a href="#changes" class="link">{% translate 'Mudanças nestes termos' %}</a></li>
+  <li><a href="#contact" class="link">{% translate 'Contato' %}</a></li>
+{% endblock %}
+
+{% block sections %}
+  {% url 'privacy' as privacy_url %}
+  <section id="about" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'O que é o Finanpy' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'O Finanpy é um sistema web de controle financeiro pessoal: você cadastra suas contas, categorias, entradas, saídas e transferências e acompanha seus saldos. Ao criar uma conta, você concorda com estes Termos de uso e com a Política de privacidade.' %}</p>
+      <p>{% translate 'O Finanpy não é um banco nem uma instituição financeira: ele não movimenta dinheiro, não se conecta às suas contas bancárias e não oferece recomendação de investimentos. Todos os valores são digitados por você.' %}</p>
+    </div>
+  </section>
+
+  <section id="account" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Sua conta' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Para usar o Finanpy, você precisa informar nome, sobrenome, um e-mail válido e uma senha. Você é responsável por manter a senha em segredo e por tudo o que for feito com a sua conta.' %}</p>
+      <p>{% translate "Se suspeitar de acesso indevido, altere sua senha no perfil ou use 'Esqueci minha senha' na tela de login. O Finanpy envia alertas quando a senha ou o e-mail da conta são alterados." %}</p>
+    </div>
+  </section>
+
+  <section id="use" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Uso permitido' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'O Finanpy é para uso pessoal. Não é permitido tentar acessar dados de outras pessoas, sobrecarregar o sistema, automatizar cadastros ou tentativas de login, nem usar o Finanpy para enviar e-mails em massa. Tentativas repetidas são limitadas e podem bloquear o acesso por alguns minutos.' %}</p>
+    </div>
+  </section>
+
+  <section id="data" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Seus dados' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>
+        {% blocktranslate trimmed %}
+          Os dados que você cadastra são seus. Você pode exportá-los ou excluir sua conta a qualquer momento, em "Segurança e privacidade", no perfil. A <a href="{{ privacy_url }}" class="link text-mint-ink">Política de privacidade</a> explica o que é coletado, para quê e por quanto tempo.
+        {% endblocktranslate %}
+      </p>
+    </div>
+  </section>
+
+  <section id="liability" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Limites de responsabilidade' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'O Finanpy é oferecido como está. Fazemos o possível para mantê-lo disponível e seguro, com backups diários, mas não garantimos que ele funcione sem interrupções. Os saldos e totais são calculados a partir do que você digita: confira os valores com os extratos do seu banco antes de tomar decisões financeiras.' %}</p>
+    </div>
+  </section>
+
+  <section id="termination" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Encerramento da conta' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Você pode excluir sua conta quando quiser; a exclusão apaga todos os seus dados e não pode ser desfeita. Contas usadas para violar estes termos podem ser desativadas.' %}</p>
+    </div>
+  </section>
+
+  <section id="changes" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Mudanças nestes termos' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Quando estes termos ou a Política de privacidade mudarem, a data da última atualização no topo da página muda e, no próximo acesso, você verá um resumo das mudanças e precisará aceitá-las para continuar usando o Finanpy.' %}</p>
+    </div>
+  </section>
+
+  <section id="contact" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Contato' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>
+        {% blocktranslate trimmed with email=CONTACT_EMAIL %}
+          Dúvidas sobre estes termos: <a href="mailto:{{ email }}" class="link text-mint-ink break-all">{{ email }}</a>.
+        {% endblocktranslate %}
+      </p>
+    </div>
+  </section>
+{% endblock %}

@@ -38,6 +38,7 @@
               {% block content %}{% endblock %}
             </td>
           </tr>
+          {% if action_url %}
           <tr>
             <td style="padding:24px 32px 0 32px;">
               <table role="presentation" cellspacing="0" cellpadding="0" border="0">
@@ -55,9 +56,18 @@
               <a href="{{ action_url }}" style="color:#0e0f0c;word-break:break-all;">{{ action_url }}</a>
             </td>
           </tr>
+          {% endif %}
           <tr>
             <td style="padding:24px 32px 32px 32px;">
               <p style="margin:0;padding-top:16px;border-top:1px solid #e3e6e1;font-size:12px;line-height:1.5;color:#454745;">{% block footer %}{% endblock %}</p>
+              {# Links legais e contato em todos os e-mails (RF83). #}
+              <p style="margin:12px 0 0 0;font-size:12px;line-height:1.5;color:#454745;">
+                <a href="{{ terms_url }}" style="color:#0e0f0c;">{% translate 'Termos de uso' %}</a>
+                &middot;
+                <a href="{{ privacy_url }}" style="color:#0e0f0c;">{% translate 'Política de privacidade' %}</a>
+                &middot;
+                <a href="mailto:{{ contact_email }}" style="color:#0e0f0c;">{{ contact_email }}</a>
+              </p>
             </td>
           </tr>
         </table>

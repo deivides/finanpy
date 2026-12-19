@@ -1,3 +1,6 @@
+from datetime import date
+
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils import timezone, translation
 from django.utils.formats import date_format
@@ -68,6 +71,27 @@ class BalanceVisibilityMixin:
 
 class HomeView(TemplateView):
     template_name = 'home.html'
+
+
+class LegalPageMixin:
+    """Date of the current terms version, shown as "Última atualização"."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['updated_on'] = date.fromisoformat(settings.TERMS_VERSION)
+        return context
+
+
+class TermsView(LegalPageMixin, TemplateView):
+    """Public terms of use (PRD RF83)."""
+
+    template_name = 'legal/terms.html'
+
+
+class PrivacyView(LegalPageMixin, TemplateView):
+    """Public privacy policy (PRD RF83)."""
+
+    template_name = 'legal/privacy.html'
 
 
 class DashboardView(LoginRequiredMixin, BalanceVisibilityMixin, TemplateView):

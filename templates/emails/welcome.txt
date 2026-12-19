@@ -13,4 +13,5 @@
 
 --
 {% translate 'Você recebeu este e-mail porque confirmou seu endereço no Finanpy.' %}
-{% endautoescape %}
+
+{% include 'emails/_footer.txt' %}{% endautoescape %}

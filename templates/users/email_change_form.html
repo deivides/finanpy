@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Alterar e-mail' %} | Finanpy{% endblock %}
+
+{% block content %}
+  <div class="mb-6">
+    <h1 class="page-title">{% translate 'Alterar e-mail' %}</h1>
+    <p class="page-subtitle">{% translate 'Enviaremos um link de confirmação para o novo endereço. Até você confirmar, o login continua com o e-mail atual.' %}</p>
+  </div>
+
+  <div class="card max-w-md">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      {% if rate_limited %}
+        <div class="notice-warning" role="alert">{% translate 'Muitas tentativas em pouco tempo. Tente novamente em alguns minutos.' %}</div>
+      {% endif %}
+      {% include 'components/_non_field_errors.html' %}
+
+      <p class="text-sm text-ink-2">
+        {% blocktranslate trimmed with email=request.user.email %}
+          E-mail atual: <strong class="font-semibold text-ink break-all">{{ email }}</strong>
+        {% endblocktranslate %}
+      </p>
+
+      {% include 'components/_form_field.html' with field=form.new_email %}
+      {% include 'components/_form_field.html' with field=form.password %}
+
+      <div class="flex justify-end gap-3">
+        <a href="{% url 'profile' %}" class="btn-secondary">{% translate 'Voltar' %}</a>
+        <button type="submit" class="btn-primary">{% translate 'Enviar confirmação' %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -30,6 +30,8 @@ INVALID_DATE_MESSAGE = 'Informe uma data válida.'
 def create_user(email='maria@example.com', password=PASSWORD, **extra):
     extra.setdefault('first_name', 'Maria')
     extra.setdefault('last_name', 'Silva')
+    # Terms accepted, or TermsAcceptanceMiddleware redirects (18.5.5).
+    extra.setdefault('terms_version', settings.TERMS_VERSION)
     return User.objects.create_user(email=email, password=password, **extra)
 
 
@@ -113,6 +115,7 @@ class ProfileSignalTests(TestCase):
             'email': 'joao@example.com',
             'password1': PASSWORD,
             'password2': PASSWORD,
+            'accept_terms': 'on',
         })
         self.assertRedirects(response, reverse('dashboard'))
         user = User.objects.get(email='joao@example.com')
@@ -261,7 +264,7 @@ class ProfileUpdateViewTests(TestCase):
         )
         self.assertNotContains(response, 'name="email"')
         self.assertContains(
-            response, 'O e-mail é usado para entrar e não pode ser alterado.',
+            response, 'O e-mail é usado para entrar. Para trocá-lo, use',
         )
 
     # Valid POST -----------------------------------------------------------

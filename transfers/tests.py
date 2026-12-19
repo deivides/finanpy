@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.test import TestCase
@@ -24,7 +25,10 @@ PASSWORD = 'Sup3r-Segura-2026!'
 
 
 def create_user(email='maria@example.com'):
-    return User.objects.create_user(email=email, password=PASSWORD)
+    # Terms accepted, or TermsAcceptanceMiddleware redirects (18.5.5).
+    return User.objects.create_user(
+        email=email, password=PASSWORD, terms_version=settings.TERMS_VERSION,
+    )
 
 
 def create_account(user, name, **extra):

@@ -1,0 +1,21 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate trimmed with name=user.first_name %}
+  Olá, {{ name }}!
+{% endblocktranslate %}
+
+{% blocktranslate trimmed with email=new_email %}
+  Você pediu para usar {{ email }} na sua conta do Finanpy. Até a confirmação, o login continua com o e-mail atual.
+{% endblocktranslate %}
+
+{% translate 'Para confirmar, abra o link abaixo:' %}
+{{ action_url }}
+
+{% blocktranslate trimmed count days=valid_days %}
+  O link vale {{ days }} dia e só pode ser usado uma vez.
+{% plural %}
+  O link vale {{ days }} dias e só pode ser usado uma vez.
+{% endblocktranslate %}
+
+--
+{% translate 'Você recebeu este e-mail porque este endereço foi informado como novo e-mail de uma conta no Finanpy. Se não foi você, ignore esta mensagem.' %}
+
+{% include 'emails/_footer.txt' %}{% endautoescape %}

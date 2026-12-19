@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% comment %}
+  Layout das telas de acesso (login, cadastro, recuperação de senha): logo,
+  card centralizado (largura no bloco auth_width, padrão max-w-md), seletor
+  de idioma (PRD RF40; estas telas não têm a navbar pública) e o rodapé
+  público (RF83).
+{% endcomment %}
+
+{% block body %}
+  {% url 'home' as home_url %}
+  <div class="flex min-h-screen flex-col bg-canvas">
+    <div class="flex flex-1 items-center justify-center px-4 py-10 md:px-8">
+      <main class="w-full {% block auth_width %}max-w-md{% endblock %}">
+        <div class="mb-6 text-center">
+          {% include 'components/_logo.html' with url=home_url %}
+        </div>
+
+        <div class="card space-y-6">
+          {% block auth_content %}{% endblock %}
+        </div>
+
+        <div class="mt-6 flex justify-center">
+          {% include 'components/_language_switcher.html' %}
+        </div>
+      </main>
+    </div>
+    {% include 'components/_footer_public.html' %}
+  </div>
+{% endblock %}

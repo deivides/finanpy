@@ -1,47 +1,36 @@
-{% extends 'base.html' %}
+{% extends 'users/auth_base.html' %}
 {% load i18n %}
 
 {% block title %}{% translate 'Entrar' %} | Finanpy{% endblock %}
 
-{% block body %}
-  {% url 'home' as home_url %}
+{% block auth_content %}
   {% url 'signup' as signup_url %}
-  <div class="flex min-h-screen items-center justify-center bg-canvas px-4 py-10 md:px-8">
-    <main class="w-full max-w-md">
-      <div class="mb-6 text-center">
-        {% include 'components/_logo.html' with url=home_url %}
-      </div>
-
-      <div class="card space-y-6">
-        <div class="space-y-1 text-center">
-          <h1 class="page-title">{% translate 'Bem-vindo de volta' %}</h1>
-          <p class="text-sm md:text-base text-ink-2">{% translate 'Entre com seu e-mail e senha para acessar sua conta.' %}</p>
-        </div>
-
-        {% include 'components/_messages.html' %}
-
-        <form method="post" class="space-y-5">
-          {% csrf_token %}
-          {% if next %}
-            <input type="hidden" name="next" value="{{ next }}">
-          {% endif %}
-          {% include 'components/_non_field_errors.html' %}
-
-          {% include 'components/_form_field.html' with field=form.username %}
-          {% include 'components/_form_field.html' with field=form.password %}
-
-          <button type="submit" class="btn-primary w-full">{% translate 'Entrar' %}</button>
-        </form>
-
-        <p class="border-t border-line pt-5 text-center text-sm text-ink-2">
-          {% translate 'Ainda não tem conta?' %}
-          <a href="{{ signup_url }}" class="link text-mint-ink">{% translate 'Cadastre-se' %}</a>
-        </p>
-      </div>
-      {# Seletor de idioma (PRD RF40): estas telas não têm a navbar pública. #}
-      <div class="mt-6 flex justify-center">
-        {% include 'components/_language_switcher.html' %}
-      </div>
-    </main>
+  <div class="space-y-1 text-center">
+    <h1 class="page-title">{% translate 'Bem-vindo de volta' %}</h1>
+    <p class="text-sm md:text-base text-ink-2">{% translate 'Entre com seu e-mail e senha para acessar sua conta.' %}</p>
   </div>
+
+  {% include 'components/_messages.html' %}
+
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+    {% include 'components/_non_field_errors.html' %}
+
+    {% include 'components/_form_field.html' with field=form.username %}
+    {% include 'components/_form_field.html' with field=form.password %}
+
+    <div class="flex justify-end">
+      <a href="{% url 'password_reset' %}" class="link text-sm text-mint-ink">{% translate 'Esqueci minha senha' %}</a>
+    </div>
+
+    <button type="submit" class="btn-primary w-full">{% translate 'Entrar' %}</button>
+  </form>
+
+  <p class="border-t border-line pt-5 text-center text-sm text-ink-2">
+    {% translate 'Ainda não tem conta?' %}
+    <a href="{{ signup_url }}" class="link text-mint-ink">{% translate 'Cadastre-se' %}</a>
+  </p>
 {% endblock %}

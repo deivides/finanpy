@@ -1,0 +1,85 @@
+{% extends 'legal/base_legal.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Política de privacidade' %} | Finanpy{% endblock %}
+
+{% block legal_title %}{% translate 'Política de privacidade' %}{% endblock %}
+
+{% block toc %}
+  <li><a href="#collected" class="link">{% translate 'Dados coletados' %}</a></li>
+  <li><a href="#purposes" class="link">{% translate 'Para que usamos e base legal' %}</a></li>
+  <li><a href="#sharing" class="link">{% translate 'Com quem compartilhamos' %}</a></li>
+  <li><a href="#cookies" class="link">{% translate 'Cookies' %}</a></li>
+  <li><a href="#retention" class="link">{% translate 'Por quanto tempo guardamos' %}</a></li>
+  <li><a href="#rights" class="link">{% translate 'Seus direitos' %}</a></li>
+  <li><a href="#contact" class="link">{% translate 'Contato' %}</a></li>
+{% endblock %}
+
+{% block sections %}
+  <section id="collected" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Dados coletados' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'O Finanpy guarda apenas o necessário para funcionar:' %}</p>
+      <ul class="list-disc space-y-1 pl-5">
+        <li>{% translate 'Cadastro: nome, sobrenome, e-mail, senha (guardada apenas como hash, nunca em texto) e a data em que você aceitou estes termos.' %}</li>
+        <li>{% translate 'Perfil: telefone e data de nascimento (opcionais), idioma, fuso horário e tema.' %}</li>
+        <li>{% translate 'Dados financeiros que você digita: contas, saldos iniciais, categorias, transações e transferências.' %}</li>
+        <li>{% translate 'Avaliações do Finanpy que você escrever, com a sua autorização ou não para publicação.' %}</li>
+        <li>{% translate 'Registros técnicos (logs): endereço IP, data e hora de acessos, tentativas de login recusadas e erros, usados para segurança.' %}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="purposes" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Para que usamos e base legal' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Usamos seus dados para criar e manter sua conta, mostrar seus saldos e relatórios, enviar os e-mails do sistema (confirmação, recuperação de senha, alertas de segurança e exclusão de conta) e proteger a conta contra acessos indevidos.' %}</p>
+      <p>{% translate 'A base legal é a execução do contrato com você (estes termos, LGPD art. 7º, V) e, para os registros de segurança, o legítimo interesse em proteger o sistema e as contas (art. 7º, IX). Avaliações só são publicadas com o seu consentimento (art. 7º, I).' %}</p>
+      <p>{% translate 'O Finanpy não vende seus dados, não mostra anúncios e não usa rastreadores ou ferramentas de analytics de terceiros.' %}</p>
+    </div>
+  </section>
+
+  <section id="sharing" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Com quem compartilhamos' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Seus dados só são tratados por fornecedores necessários para o Finanpy funcionar: o provedor de hospedagem (onde ficam o sistema, o banco de dados e os backups) e o provedor de envio de e-mails (que recebe seu endereço e o conteúdo das mensagens do sistema). Fora isso, só compartilhamos dados quando a lei exigir.' %}</p>
+    </div>
+  </section>
+
+  <section id="cookies" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Cookies' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Usamos apenas cookies essenciais: o da sessão (para manter você conectado), o de proteção contra CSRF e o do idioma escolhido. Por isso não há banner de cookies.' %}</p>
+    </div>
+  </section>
+
+  <section id="retention" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Por quanto tempo guardamos' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Guardamos seus dados enquanto sua conta existir. Ao excluir a conta, todos os seus dados são apagados na hora do banco de dados; as cópias de segurança (backups) são mantidas por 7 dias e, depois disso, os dados somem delas também. Os registros técnicos são mantidos pelo tempo necessário para a segurança do sistema.' %}</p>
+    </div>
+  </section>
+
+  <section id="rights" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Seus direitos' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>{% translate 'Pela LGPD (art. 18), você pode confirmar quais dados temos, acessá-los, corrigi-los, levá-los com você e pedir a exclusão. No Finanpy, você faz isso sozinho, sem pedir a ninguém:' %}</p>
+      <ul class="list-disc space-y-1 pl-5">
+        <li>{% translate 'corrigir: edite seus dados no perfil e nas telas de contas, categorias, transações e transferências;' %}</li>
+        <li>{% translate 'acessar e levar: em "Segurança e privacidade", no perfil, use "Exportar meus dados" para baixar um arquivo com tudo o que é seu;' %}</li>
+        <li>{% translate 'excluir: em "Segurança e privacidade", use "Excluir minha conta" para apagar a conta e todos os seus dados.' %}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact" class="scroll-mt-24">
+    <h2 class="section-title">{% translate 'Contato' %}</h2>
+    <div class="mt-3 text-ink-2 leading-relaxed space-y-4">
+      <p>
+        {% blocktranslate trimmed with email=CONTACT_EMAIL %}
+          Para dúvidas ou pedidos sobre seus dados, escreva para <a href="mailto:{{ email }}" class="link text-mint-ink break-all">{{ email }}</a>.
+        {% endblocktranslate %}
+      </p>
+    </div>
+  </section>
+{% endblock %}

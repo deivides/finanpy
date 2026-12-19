@@ -59,6 +59,7 @@ Day-to-day development stays on `.venv` + `runserver`. Docker (Sprint 10) runs t
 - The code is copied into the image (no bind mount): rebuild with `--build` after changes.
 - Settings read `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and `SQLITE_PATH` from the environment (`os.environ`, no python-dotenv). Compose fills them from `.env` (see `.env.example`) or its defaults; locally, the defaults in `core/settings.py` already suit development.
 - E-mail (Sprint 17) reads `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` and `SITE_URL` from the environment and builds `MAILERS['default']` (Django 6.1). In development the backend defaults to the **console**, so `runserver` prints the e-mails (including verification links) instead of sending them; a real SMTP/MAILERS setup is only needed in production.
+- Rate limiting cache (Sprint 18, RNF28): `CACHES` is a `DatabaseCache` on the `finanpy_cache` table. The `core.0001` migration creates it automatically (it calls `createcachetable`), so tests, new environments and deploys are ready out of the box; if it ever needs to be created manually, run `python manage.py createcachetable finanpy_cache`. Behind Caddy in production, set `BEHIND_PROXY=1` so the rate limits and login lockout see the client's real IP.
 - `.dockerignore` keeps `.venv`, `.env`, `db.sqlite3`, `.git`, caches and `agents/` out of the image.
 
 ## Tests

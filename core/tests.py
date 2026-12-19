@@ -7,13 +7,16 @@ from zoneinfo import ZoneInfo
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.core.cache import cache
+from django.db import connection
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.formats import date_format
 
 from accounts.models import Account, AccountType, Currency
 from categories.models import Category, CategoryType
+from core import ratelimit
 from core.forms import BLANK_CHOICE_LABEL, CHECKBOX_CLASS, StyledFormMixin
 from core.views import month_label
 from profiles.models import Profile
@@ -37,6 +40,8 @@ NO_ACCOUNT_AND_CATEGORY_MESSAGE = (
 def create_user(email='maria@example.com', password=PASSWORD, **extra):
     extra.setdefault('first_name', 'Maria')
     extra.setdefault('last_name', 'Silva')
+    # Terms accepted, or TermsAcceptanceMiddleware redirects (18.5.5).
+    extra.setdefault('terms_version', settings.TERMS_VERSION)
     return User.objects.create_user(email=email, password=password, **extra)
 
 
@@ -1009,3 +1014,173 @@ class EnglishPagesTests(TestCase):
         self.assertContains(response, 'Olá, Mary!')
         self.assertContains(response, 'Saldo total')
         self.assertContains(response, '€ 1.334,56')
+
+
+# Sprint 18: attempt limits, legal pages and new pages in en-gb.
+
+
+class RateLimitTests(TestCase):
+    """18.1.2: counters per key and window in the cache (RNF28)."""
+
+    def setUp(self):
+        cache.clear()
+
+    def test_cache_is_the_database_cache_table(self):
+        self.assertEqual(
+            settings.CACHES['default']['BACKEND'],
+            'django.core.cache.backends.db.DatabaseCache',
+        )
+        self.assertEqual(
+            settings.CACHES['default']['LOCATION'], 'finanpy_cache',
+        )
+        self.assertIn('finanpy_cache', connection.introspection.table_names())
+        cache.set('ping', 'pong')
+        self.assertEqual(cache.get('ping'), 'pong')
+
+    def test_allow_counts_until_the_limit_within_the_window(self):
+        self.assertTrue(ratelimit.allow('scope', 'key', 2, 60))
+        self.assertTrue(ratelimit.allow('scope', 'key', 2, 60))
+        self.assertFalse(ratelimit.allow('scope', 'key', 2, 60))
+        self.assertTrue(ratelimit.allow('scope', 'other', 2, 60))
+        self.assertTrue(ratelimit.allow('other-scope', 'key', 2, 60))
+        now = ratelimit._now()
+        with mock.patch('core.ratelimit._now', return_value=now + 61):
+            self.assertTrue(ratelimit.allow('scope', 'key', 2, 60))
+
+    def test_reaching_the_limit_restarts_the_window(self):
+        now = ratelimit._now()
+        ratelimit.hit('scope', 'key', 60, limit=2)
+        with mock.patch('core.ratelimit._now', return_value=now + 50):
+            ratelimit.hit('scope', 'key', 60, limit=2)
+        with mock.patch('core.ratelimit._now', return_value=now + 100):
+            self.assertTrue(ratelimit.is_limited('scope', 'key', 2))
+        with mock.patch('core.ratelimit._now', return_value=now + 111):
+            self.assertFalse(ratelimit.is_limited('scope', 'key', 2))
+
+    def test_reset_clears_the_counter(self):
+        ratelimit.hit('scope', 'key', 60)
+        ratelimit.reset('scope', 'key')
+        self.assertEqual(ratelimit.count('scope', 'key'), 0)
+
+    def test_client_ip_ignores_forwarded_for_without_proxy(self):
+        request = RequestFactory().get(
+            '/', REMOTE_ADDR='10.0.0.1',
+            HTTP_X_FORWARDED_FOR='203.0.113.9, 198.51.100.2',
+        )
+        self.assertEqual(ratelimit.client_ip(request), '10.0.0.1')
+
+    def test_client_ip_uses_last_forwarded_for_behind_proxy(self):
+        request = RequestFactory().get(
+            '/', REMOTE_ADDR='172.18.0.3',
+            HTTP_X_FORWARDED_FOR='203.0.113.9, 198.51.100.2',
+        )
+        with self.settings(BEHIND_PROXY=True):
+            self.assertEqual(ratelimit.client_ip(request), '198.51.100.2')
+            request.META.pop('HTTP_X_FORWARDED_FOR')
+            self.assertEqual(ratelimit.client_ip(request), '172.18.0.3')
+
+    def test_behind_proxy_defaults_to_false(self):
+        self.assertFalse(settings.BEHIND_PROXY)
+
+
+class LegalPagesTests(TestCase):
+    """18.5.1-18.5.2: public terms and privacy pages and footer (RF83)."""
+
+    def test_pages_are_public_with_date_and_contact(self):
+        for name in ('terms', 'privacy'):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'Última atualização:')
+                self.assertContains(response, 'ezembro de 2026')
+                self.assertContains(
+                    response, f'mailto:{settings.CONTACT_EMAIL}',
+                )
+                self.assertNotContains(response, 'class="btn-primary')
+
+    def test_privacy_has_the_minimum_content(self):
+        response = self.client.get(reverse('privacy'))
+        for text in (
+            'Dados coletados', 'endereço IP', 'base legal',
+            'provedor de envio de e-mails', '7 dias', 'Exportar meus dados',
+            'Excluir minha conta',
+        ):
+            with self.subTest(text=text):
+                self.assertContains(response, text)
+
+    def test_public_footer_on_public_pages(self):
+        for name in (
+            'home', 'login', 'signup', 'password_reset',
+            'password_reset_done', 'terms', 'privacy',
+        ):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, 'data-public-footer')
+                self.assertContains(response, f'href="{reverse("terms")}"')
+                self.assertContains(response, f'href="{reverse("privacy")}"')
+
+    def test_legal_pages_in_english(self):
+        for name, title in (
+            ('terms', 'Terms of use'), ('privacy', 'Privacy policy'),
+        ):
+            with self.subTest(page=name):
+                response = self.client.get(
+                    reverse(name), HTTP_ACCEPT_LANGUAGE='en-GB',
+                )
+                self.assertContains(response, title)
+                self.assertContains(response, 'Last updated:')
+                content = response.content.decode()
+                self.assertIn('<html lang="en-gb"', content)
+                # 'do' is also an English word ("do not") in the long texts.
+                found = [
+                    word
+                    for word in PORTUGUESE_PATTERN.findall(
+                        visible_text(content),
+                    )
+                    if word.lower() != 'do'
+                ]
+                self.assertEqual(found, [], name)
+
+
+class SecurityPagesEnglishTests(TestCase):
+    """18.7.1: the new pages are translated to en-gb."""
+
+    def assertEnglish(self, response):
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn('<html lang="en-gb"', content)
+        found = PORTUGUESE_PATTERN.findall(visible_text(content))
+        self.assertEqual(found, [], response.request['PATH_INFO'])
+
+    def test_public_pages_in_english(self):
+        urls = [
+            reverse('password_reset'),
+            reverse('password_reset_done'),
+            reverse(
+                'password_reset_confirm',
+                kwargs={'uidb64': 'xx', 'token': 'abc-def'},
+            ),
+            reverse('email_change_confirm', args=['abc']),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEnglish(
+                    self.client.get(url, HTTP_ACCEPT_LANGUAGE='en-GB'),
+                )
+
+    def test_app_pages_in_english(self):
+        user = create_user(first_name='Mary', pending_email='new@example.com')
+        Profile.objects.filter(user=user).update(language='en-gb')
+        self.client.force_login(user)
+        for name in ('profile', 'password_change', 'email_change',
+                     'user_delete'):
+            with self.subTest(page=name):
+                self.assertEnglish(self.client.get(reverse(name)))
+
+    def test_terms_accept_page_in_english(self):
+        user = create_user(terms_version='')
+        Profile.objects.filter(user=user).update(language='en-gb')
+        self.client.force_login(user)
+        response = self.client.get(reverse('terms_accept'))
+        self.assertContains(response, 'We have updated our terms')
+        self.assertEnglish(response)

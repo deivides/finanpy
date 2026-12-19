@@ -22,7 +22,7 @@
       <div>
         <label for="profile-email" class="form-label">{% translate 'E-mail' %}</label>
         <input type="email" id="profile-email" value="{{ request.user.email }}" class="form-input cursor-not-allowed text-ink-2" readonly aria-describedby="profile-email_helptext">
-        <div class="form-help" id="profile-email_helptext">{% translate 'O e-mail é usado para entrar e não pode ser alterado.' %}</div>
+        <div class="form-help" id="profile-email_helptext">{% translate 'O e-mail é usado para entrar. Para trocá-lo, use "Alterar e-mail" em Segurança e privacidade.' %}</div>
       </div>
 
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -48,6 +48,73 @@
       </div>
     </form>
   </div>
+
+  {# Segurança e privacidade (RF78-RF86): linhas com rótulo, descrição e ação; o btn-primary da tela continua sendo o "Salvar". #}
+  <section id="security" class="card mt-6 max-w-xl scroll-mt-24" aria-labelledby="security-title" data-security-section>
+    <h2 id="security-title" class="section-title">{% translate 'Segurança e privacidade' %}</h2>
+
+    {% if request.user.pending_email %}
+      <div class="notice-info mt-4" role="status" data-pending-email>
+        <form method="post" action="{% url 'email_change_cancel' %}" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          {% csrf_token %}
+          <span class="break-all">
+            {% blocktranslate trimmed with email=request.user.pending_email %}
+              Aguardando confirmação de {{ email }}
+            {% endblocktranslate %}
+          </span>
+          <button type="submit" class="link shrink-0 text-left">{% translate 'Cancelar troca' %}</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <ul class="mt-4 divide-y divide-line">
+      <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p class="font-semibold text-ink">{% translate 'Alterar senha' %}</p>
+          <p class="text-sm text-ink-2">{% translate 'Informe a senha atual e a nova. Os outros dispositivos serão desconectados.' %}</p>
+        </div>
+        <a href="{% url 'password_change' %}" class="btn-ghost shrink-0">{% translate 'Alterar senha' %}</a>
+      </li>
+      <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p class="font-semibold text-ink">{% translate 'Alterar e-mail' %}</p>
+          <p class="text-sm text-ink-2">{% translate 'O novo endereço só passa a valer depois da confirmação pelo link.' %}</p>
+        </div>
+        <a href="{% url 'email_change' %}" class="btn-ghost shrink-0">{% translate 'Alterar e-mail' %}</a>
+      </li>
+      <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p class="font-semibold text-ink">{% translate 'Exportar meus dados' %}</p>
+          <p class="text-sm text-ink-2">{% translate 'Baixe um arquivo ZIP com seus dados em CSV (abre no Excel).' %}</p>
+        </div>
+        <form method="post" action="{% url 'data_export' %}" class="shrink-0">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost">{% translate 'Exportar meus dados' %}</button>
+        </form>
+      </li>
+      <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p class="font-semibold text-ink">{% translate 'Termos e privacidade' %}</p>
+          <p class="text-sm text-ink-2">{% translate 'Saiba como o Finanpy trata seus dados.' %}</p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-sm">
+          <a href="{% url 'terms' %}" class="link">{% translate 'Termos de uso' %}</a>
+          <a href="{% url 'privacy' %}" class="link">{% translate 'Política de privacidade' %}</a>
+        </div>
+      </li>
+    </ul>
+
+    {# Zona de perigo: o btn-danger fica só na página de confirmação. #}
+    {% if not request.user.is_staff %}
+      <div class="mt-2 border-t border-line pt-5">
+        <p class="font-semibold text-danger-ink">{% translate 'Zona de perigo' %}</p>
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-ink-2">{% translate 'Apaga a conta e todos os seus dados. Não pode ser desfeito.' %}</p>
+          <a href="{% url 'user_delete' %}" class="btn-ghost shrink-0 text-danger-ink">{% translate 'Excluir minha conta' %}</a>
+        </div>
+      </div>
+    {% endif %}
+  </section>
 
   {# Tutorial de primeiro acesso (RF58): formulário próprio, fora do formulário do perfil. #}
   <section class="card mt-6 max-w-xl" aria-labelledby="onboarding-title">

@@ -15,4 +15,5 @@
 
 --
 {% translate 'Você recebeu este e-mail porque criou uma conta no Finanpy com este endereço. Se não foi você, ignore esta mensagem.' %}
-{% endautoescape %}
+
+{% include 'emails/_footer.txt' %}{% endautoescape %}

@@ -1,0 +1,18 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate trimmed with name=user.first_name %}
+  Olá, {{ name }}!
+{% endblocktranslate %}
+
+{% blocktranslate trimmed with when=when|date:"DATETIME_FORMAT" %}
+  Sua conta no Finanpy foi excluída em {{ when }}, com todas as suas contas, categorias, transações, transferências, perfil e avaliação.
+{% endblocktranslate %}
+
+{% translate 'As cópias de segurança são apagadas em até 7 dias. Obrigado por ter usado o Finanpy.' %}
+
+{% blocktranslate trimmed with contact=contact_email %}
+  Se não foi você quem pediu a exclusão, escreva para {{ contact }}.
+{% endblocktranslate %}
+
+--
+{% translate 'Você recebeu este e-mail porque a conta do Finanpy ligada a este endereço foi excluída.' %}
+
+{% include 'emails/_footer.txt' %}{% endautoescape %}

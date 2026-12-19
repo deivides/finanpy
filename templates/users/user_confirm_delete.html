@@ -1,0 +1,43 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Excluir minha conta' %} | Finanpy{% endblock %}
+
+{% block content %}
+  <div class="mb-6">
+    <h1 class="page-title">{% translate 'Excluir minha conta' %}</h1>
+    <p class="page-subtitle">{% translate 'Esta ação é irreversível.' %}</p>
+  </div>
+
+  <div class="card max-w-xl">
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      {% include 'components/_non_field_errors.html' %}
+
+      {# O que será apagado (RF86). #}
+      <div class="notice-danger" role="note">
+        <p class="font-semibold">{% translate 'Serão apagados para sempre:' %}</p>
+        <ul class="mt-2 list-disc space-y-0.5 pl-5">
+          <li>{% translate 'suas contas e saldos' %}</li>
+          <li>{% translate 'suas categorias' %}</li>
+          <li>{% translate 'suas transações' %}</li>
+          <li>{% translate 'suas transferências' %}</li>
+          <li>{% translate 'seu perfil e suas preferências' %}</li>
+          <li>{% translate 'sua avaliação do Finanpy' %}</li>
+        </ul>
+      </div>
+
+      <p class="text-sm text-ink-2">
+        {% translate 'Quer guardar uma cópia antes?' %}
+        <a href="{% url 'profile' %}#security" class="link text-mint-ink">{% translate 'Exporte seus dados no perfil.' %}</a>
+      </p>
+
+      {% include 'components/_form_field.html' with field=form.password %}
+
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <a href="{% url 'profile' %}" class="btn-secondary">{% translate 'Cancelar' %}</a>
+        <button type="submit" class="btn-danger">{% translate 'Excluir minha conta definitivamente' %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

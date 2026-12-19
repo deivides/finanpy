@@ -1,49 +1,61 @@
-{% extends 'base.html' %}
+{% extends 'users/auth_base.html' %}
 {% load i18n %}
 
 {% block title %}{% translate 'Crie sua conta' %} | Finanpy{% endblock %}
 
-{% block body %}
-  {% url 'home' as home_url %}
+{% block auth_width %}max-w-xl{% endblock %}
+
+{% block auth_content %}
   {% url 'login' as login_url %}
-  <div class="flex min-h-screen items-center justify-center bg-canvas px-4 py-10 md:px-8">
-    <main class="w-full max-w-xl">
-      <div class="mb-6 text-center">
-        {% include 'components/_logo.html' with url=home_url %}
-      </div>
-
-      <div class="card space-y-6">
-        <div class="space-y-1 text-center">
-          <h1 class="page-title">{% translate 'Crie sua conta' %}</h1>
-          <p class="text-sm md:text-base text-ink-2">{% translate 'Comece a organizar suas finanças em poucos minutos.' %}</p>
-        </div>
-
-        {% include 'components/_messages.html' %}
-
-        <form method="post" class="space-y-5">
-          {% csrf_token %}
-          {% include 'components/_non_field_errors.html' %}
-
-          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {% include 'components/_form_field.html' with field=form.first_name %}
-            {% include 'components/_form_field.html' with field=form.last_name %}
-          </div>
-          {% include 'components/_form_field.html' with field=form.email %}
-          {% include 'components/_form_field.html' with field=form.password1 %}
-          {% include 'components/_form_field.html' with field=form.password2 %}
-
-          <button type="submit" class="btn-primary w-full">{% translate 'Cadastrar' %}</button>
-        </form>
-
-        <p class="border-t border-line pt-5 text-center text-sm text-ink-2">
-          {% translate 'Já tem conta?' %}
-          <a href="{{ login_url }}" class="link text-mint-ink">{% translate 'Entrar' %}</a>
-        </p>
-      </div>
-      {# Seletor de idioma (PRD RF40): estas telas não têm a navbar pública. #}
-      <div class="mt-6 flex justify-center">
-        {% include 'components/_language_switcher.html' %}
-      </div>
-    </main>
+  <div class="space-y-1 text-center">
+    <h1 class="page-title">{% translate 'Crie sua conta' %}</h1>
+    <p class="text-sm md:text-base text-ink-2">{% translate 'Comece a organizar suas finanças em poucos minutos.' %}</p>
   </div>
+
+  {% include 'components/_messages.html' %}
+
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    {% if rate_limited %}
+      <div class="notice-warning" role="alert">{% translate 'Muitas tentativas em pouco tempo. Tente novamente em alguns minutos.' %}</div>
+    {% endif %}
+    {% include 'components/_non_field_errors.html' %}
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      {% include 'components/_form_field.html' with field=form.first_name %}
+      {% include 'components/_form_field.html' with field=form.last_name %}
+    </div>
+    {% include 'components/_form_field.html' with field=form.email %}
+    {% include 'components/_form_field.html' with field=form.password1 %}
+    {% include 'components/_form_field.html' with field=form.password2 %}
+
+    {# Aceite obrigatório dos termos (RF84), com links que abrem em nova aba. #}
+    {% with field=form.accept_terms %}
+      <div>
+        <div class="flex items-start gap-3">
+          {{ field }}
+          <label for="{{ field.id_for_label }}" class="text-sm text-ink-2">
+            {% url 'terms' as terms_url %}{% url 'privacy' as privacy_url %}
+            {% blocktranslate trimmed %}
+              Li e aceito os <a href="{{ terms_url }}" target="_blank" rel="noopener" class="link text-mint-ink">Termos de uso</a> e a <a href="{{ privacy_url }}" target="_blank" rel="noopener" class="link text-mint-ink">Política de privacidade</a>
+            {% endblocktranslate %}
+          </label>
+        </div>
+        {% if field.errors %}
+          <ul class="form-error space-y-0.5" id="{{ field.auto_id }}_error">
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endwith %}
+
+    <button type="submit" class="btn-primary w-full">{% translate 'Cadastrar' %}</button>
+  </form>
+
+  <p class="border-t border-line pt-5 text-center text-sm text-ink-2">
+    {% translate 'Já tem conta?' %}
+    <a href="{{ login_url }}" class="link text-mint-ink">{% translate 'Entrar' %}</a>
+  </p>
 {% endblock %}

@@ -1,9 +1,65 @@
 import zoneinfo
+from urllib.parse import urlencode
 
+from django.conf import settings
+from django.shortcuts import redirect
+from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone, translation
 
 from profiles.models import Profile, Theme
 from profiles.onboarding import TIP_KEYS
+
+# Routes open without accepting the current terms (PRD RF84): the accept
+# page itself, logout, the legal pages, e-mail confirmation, data export
+# and account deletion. The language switcher stays usable so the terms
+# can be read in the user's language.
+TERMS_EXEMPT_URL_NAMES = frozenset({
+    'terms_accept',
+    'logout',
+    'language_update',
+    'set_language',
+    'terms',
+    'privacy',
+    'verify_email',
+    'verify_email_resend',
+    'email_change_confirm',
+    'data_export',
+    'user_delete',
+})
+
+
+class TermsAcceptanceMiddleware:
+    """Send users who did not accept the current terms to terms/accept/.
+
+    `User.terms_version` empty (users from before RF84) or different from
+    `settings.TERMS_VERSION` leads to the accept page, with the requested
+    page in `next` for GET requests. Visitors and the routes in
+    TERMS_EXEMPT_URL_NAMES pass through.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = request.user
+        if (
+            user.is_authenticated
+            and user.terms_version != settings.TERMS_VERSION
+            and not self.is_exempt(request.path_info)
+        ):
+            url = reverse('terms_accept')
+            if request.method == 'GET':
+                url = f'{url}?{urlencode({"next": request.get_full_path()})}'
+            return redirect(url)
+        return self.get_response(request)
+
+    @staticmethod
+    def is_exempt(path):
+        try:
+            match = resolve(path)
+        except Resolver404:
+            return True
+        return match.url_name in TERMS_EXEMPT_URL_NAMES
 
 
 class UserPreferencesMiddleware:

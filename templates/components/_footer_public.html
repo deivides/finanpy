@@ -1,0 +1,16 @@
+{% load i18n %}
+{% comment %}
+  Rodapé público (PRD RF83, 9.8): "© Finanpy", Termos de uso, Política de
+  privacidade e o CONTACT_EMAIL (context processor core.context_processors.legal).
+  Em home, login, cadastro, recuperação de senha e páginas legais.
+{% endcomment %}
+<footer class="border-t border-line" data-public-footer>
+  <div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-sm text-ink-2 sm:flex-row md:px-8">
+    <p>&copy; {% now 'Y' %} Finanpy</p>
+    <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2" aria-label="{% translate 'Informações legais' %}">
+      <a href="{% url 'terms' %}" class="link">{% translate 'Termos de uso' %}</a>
+      <a href="{% url 'privacy' %}" class="link">{% translate 'Política de privacidade' %}</a>
+      <a href="mailto:{{ CONTACT_EMAIL }}" class="link break-all">{{ CONTACT_EMAIL }}</a>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,30 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Confirme seu novo e-mail' %}{% endblock %}
+
+{% block content %}
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with name=user.first_name %}
+      Olá, {{ name }}!
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0 0 12px 0;">
+    {% blocktranslate trimmed with email=new_email %}
+      Você pediu para usar {{ email }} na sua conta do Finanpy. Confirme pelo botão abaixo: até lá, o login continua com o e-mail atual.
+    {% endblocktranslate %}
+  </p>
+  <p style="margin:0;">
+    {% blocktranslate trimmed count days=valid_days %}
+      O link vale {{ days }} dia e só pode ser usado uma vez.
+    {% plural %}
+      O link vale {{ days }} dias e só pode ser usado uma vez.
+    {% endblocktranslate %}
+  </p>
+{% endblock %}
+
+{% block action_label %}{% translate 'Confirmar novo e-mail' %}{% endblock %}
+
+{% block footer %}
+  {% translate 'Você recebeu este e-mail porque este endereço foi informado como novo e-mail de uma conta no Finanpy. Se não foi você, ignore esta mensagem.' %}
+{% endblock %}

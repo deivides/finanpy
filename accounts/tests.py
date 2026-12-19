@@ -1,6 +1,7 @@
 import datetime
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.template import Context, Template
@@ -30,6 +31,8 @@ REQUIRED_MESSAGE = 'Este campo é obrigatório.'
 def create_user(email='maria@example.com', password=PASSWORD, **extra):
     extra.setdefault('first_name', 'Maria')
     extra.setdefault('last_name', 'Silva')
+    # Terms accepted, or TermsAcceptanceMiddleware redirects (18.5.5).
+    extra.setdefault('terms_version', settings.TERMS_VERSION)
     return User.objects.create_user(email=email, password=password, **extra)
 
 

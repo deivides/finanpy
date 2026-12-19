@@ -546,45 +546,45 @@
 
 ### Sprint 18 — Segurança da conta e privacidade (RF76–RF86 / RNF28 / US31–US36)
 
-- [ ] **18.1 Base**
-  - [ ] 18.1.1 `CACHES` com `DatabaseCache` (tabela `finanpy_cache`); documentar `createcachetable` em `docs/setup.md` (RNF28).
-  - [ ] 18.1.2 `core/ratelimit.py`: contador por chave e janela no cache, `client_ip(request)` com `BEHIND_PROXY` (padrão `False`, lido de variável de ambiente).
-  - [ ] 18.1.3 Adicionar `User.pending_email`, `email_change_sent_at`, `terms_version` e `terms_accepted_at`; rodar `makemigrations users` e `migrate` (usuários existentes com `terms_version` vazio).
-  - [ ] 18.1.4 `PASSWORD_RESET_TIMEOUT = 3600`, `TERMS_VERSION` e `CONTACT_EMAIL` (variável de ambiente) no `settings.py` e no `.env.example`.
-- [ ] **18.2 Recuperação de senha (RF76–RF77)**
-  - [ ] 18.2.1 Rotas e views nativas `PasswordReset*` com `StyledFormMixin`, templates no design system e link "Esqueci minha senha" no login.
-  - [ ] 18.2.2 E-mail `password_reset` (texto + HTML, idioma do perfil via `send_mail` sobrescrito no form) e resposta sempre igual.
-  - [ ] 18.2.3 Ao definir a nova senha: confirmar o e-mail (com boas-vindas, se ainda não confirmado), alerta de segurança e redirecionar ao login com mensagem.
-- [ ] **18.3 Troca de senha e de e-mail (RF78–RF79)**
-  - [ ] 18.3.1 `PasswordChangeView` em `profile/password/` (sessão atual mantida, mensagem, alerta).
-  - [ ] 18.3.2 `EmailChangeForm` (novo e-mail único + senha atual), `EmailChangeView`, `EmailChangeConfirmView` (token com `pending_email` e hash da senha, 3 dias) e `EmailChangeCancelView`.
-  - [ ] 18.3.3 E-mails `email_change` (ao novo endereço) e `email_changed` (alerta ao antigo, endereço novo mascarado).
-- [ ] **18.4 Proteção contra abuso (RF80–RF82)**
-  - [ ] 18.4.1 `users.backends.EmailBackend` (subclasse do `ModelBackend`) com bloqueio por e-mail (5 em 15 min) e por IP (20 em 15 min), zerado no login certo; `AUTHENTICATION_BACKENDS`; mensagem de bloqueio no `LoginForm` e no admin; log das recusas.
-  - [ ] 18.4.2 Limites de recuperação de senha (2 min por e-mail, 10/h por IP), cadastro (5/h por IP) e troca de e-mail (2 min por usuário).
-  - [ ] 18.4.3 E-mail `password_changed` com data e hora no fuso do perfil.
-- [ ] **18.5 Termos e privacidade (RF83–RF84)**
-  - [ ] 18.5.1 Templates `legal/terms.html` e `legal/privacy.html` com o conteúdo mínimo do RF83 (marcados para tradução), `TermsView` e `PrivacyView`.
-  - [ ] 18.5.2 `components/_footer_public.html` em home, login, cadastro, recuperação de senha e páginas legais; links no rodapé dos e-mails.
-  - [ ] 18.5.3 Caixa de aceite obrigatória no `SignUpForm`, gravando `terms_version` e `terms_accepted_at`.
-  - [ ] 18.5.4 `TermsAcceptanceMiddleware` (depois do `UserPreferencesMiddleware`) e `TermsAcceptView` em `terms/accept/`, com as rotas liberadas do RF84.
-  - [ ] 18.5.5 Ajustar os helpers dos testes existentes para criar usuários com os termos aceitos (senão o middleware redireciona).
-- [ ] **18.6 Exportação e exclusão (RF85–RF86)**
-  - [ ] 18.6.1 `users/export.py` (ZIP em memória com `zipfile` + `csv`, UTF-8 com BOM) e `DataExportView` (POST) em `profile/export/`.
-  - [ ] 18.6.2 `UserDeleteView` em `profile/delete/`: senha atual, bloqueio para `is_staff`, exclusão, logout, mensagem na home e e-mail `account_deleted` (dados do e-mail lidos antes de excluir).
-  - [ ] 18.6.3 Seção "Segurança e privacidade" no perfil (alterar senha, alterar e-mail, troca pendente, exportar, termos, zona de perigo).
-- [ ] **18.7 Traduções**
-  - [ ] 18.7.1 `makemessages -l en_GB`, traduzir os textos novos (inclusive termos, política e e-mails) e `compilemessages`.
-- [ ] **18.8 Testes**
-  - [ ] 18.8.1 Recuperação: resposta igual com e sem conta, e-mail no idioma do perfil, link de 1 hora e de uso único, sessões antigas encerradas, e-mail não confirmado passa a confirmado, alerta enviado.
-  - [ ] 18.8.2 Troca de senha (sessão mantida, alerta) e de e-mail (senha errada, e-mail em uso, confirmação, cancelamento, token inválido após troca de senha, alerta ao antigo, login com o novo).
-  - [ ] 18.8.3 Bloqueio do login por e-mail e por IP (site e admin), desbloqueio após a janela, mensagem igual para e-mail inexistente, `X-Forwarded-For` forjado sem `BEHIND_PROXY`; limites de recuperação, cadastro e troca de e-mail.
-  - [ ] 18.8.4 Termos: aceite obrigatório no cadastro, redirecionamento por versão antiga, rotas liberadas, páginas públicas em `en-gb`.
-  - [ ] 18.8.5 Exportação: conteúdo, isolamento e POST obrigatório. Exclusão: senha errada, `is_staff`, todos os dados apagados (inclusive com transferências e avaliação), logout, e-mail.
+- [X] **18.1 Base**
+  - [X] 18.1.1 `CACHES` com `DatabaseCache` (tabela `finanpy_cache`); documentar `createcachetable` em `docs/setup.md` (RNF28).
+  - [X] 18.1.2 `core/ratelimit.py`: contador por chave e janela no cache, `client_ip(request)` com `BEHIND_PROXY` (padrão `False`, lido de variável de ambiente).
+  - [X] 18.1.3 Adicionar `User.pending_email`, `email_change_sent_at`, `terms_version` e `terms_accepted_at`; rodar `makemigrations users` e `migrate` (usuários existentes com `terms_version` vazio).
+  - [X] 18.1.4 `PASSWORD_RESET_TIMEOUT = 3600`, `TERMS_VERSION` e `CONTACT_EMAIL` (variável de ambiente) no `settings.py` e no `.env.example`.
+- [X] **18.2 Recuperação de senha (RF76–RF77)**
+  - [X] 18.2.1 Rotas e views nativas `PasswordReset*` com `StyledFormMixin`, templates no design system e link "Esqueci minha senha" no login.
+  - [X] 18.2.2 E-mail `password_reset` (texto + HTML, idioma do perfil via `send_mail` sobrescrito no form) e resposta sempre igual.
+  - [X] 18.2.3 Ao definir a nova senha: confirmar o e-mail (com boas-vindas, se ainda não confirmado), alerta de segurança e redirecionar ao login com mensagem.
+- [X] **18.3 Troca de senha e de e-mail (RF78–RF79)**
+  - [X] 18.3.1 `PasswordChangeView` em `profile/password/` (sessão atual mantida, mensagem, alerta).
+  - [X] 18.3.2 `EmailChangeForm` (novo e-mail único + senha atual), `EmailChangeView`, `EmailChangeConfirmView` (token com `pending_email` e hash da senha, 3 dias) e `EmailChangeCancelView`.
+  - [X] 18.3.3 E-mails `email_change` (ao novo endereço) e `email_changed` (alerta ao antigo, endereço novo mascarado).
+- [X] **18.4 Proteção contra abuso (RF80–RF82)**
+  - [X] 18.4.1 `users.backends.EmailBackend` (subclasse do `ModelBackend`) com bloqueio por e-mail (5 em 15 min) e por IP (20 em 15 min), zerado no login certo; `AUTHENTICATION_BACKENDS`; mensagem de bloqueio no `LoginForm` e no admin; log das recusas.
+  - [X] 18.4.2 Limites de recuperação de senha (2 min por e-mail, 10/h por IP), cadastro (5/h por IP) e troca de e-mail (2 min por usuário).
+  - [X] 18.4.3 E-mail `password_changed` com data e hora no fuso do perfil.
+- [X] **18.5 Termos e privacidade (RF83–RF84)**
+  - [X] 18.5.1 Templates `legal/terms.html` e `legal/privacy.html` com o conteúdo mínimo do RF83 (marcados para tradução), `TermsView` e `PrivacyView`.
+  - [X] 18.5.2 `components/_footer_public.html` em home, login, cadastro, recuperação de senha e páginas legais; links no rodapé dos e-mails.
+  - [X] 18.5.3 Caixa de aceite obrigatória no `SignUpForm`, gravando `terms_version` e `terms_accepted_at`.
+  - [X] 18.5.4 `TermsAcceptanceMiddleware` (depois do `UserPreferencesMiddleware`) e `TermsAcceptView` em `terms/accept/`, com as rotas liberadas do RF84.
+  - [X] 18.5.5 Ajustar os helpers dos testes existentes para criar usuários com os termos aceitos (senão o middleware redireciona).
+- [X] **18.6 Exportação e exclusão (RF85–RF86)**
+  - [X] 18.6.1 `users/export.py` (ZIP em memória com `zipfile` + `csv`, UTF-8 com BOM) e `DataExportView` (POST) em `profile/export/`.
+  - [X] 18.6.2 `UserDeleteView` em `profile/delete/`: senha atual, bloqueio para `is_staff`, exclusão, logout, mensagem na home e e-mail `account_deleted` (dados do e-mail lidos antes de excluir).
+  - [X] 18.6.3 Seção "Segurança e privacidade" no perfil (alterar senha, alterar e-mail, troca pendente, exportar, termos, zona de perigo).
+- [X] **18.7 Traduções**
+  - [X] 18.7.1 `makemessages -l en_GB`, traduzir os textos novos (inclusive termos, política e e-mails) e `compilemessages`.
+- [X] **18.8 Testes**
+  - [X] 18.8.1 Recuperação: resposta igual com e sem conta, e-mail no idioma do perfil, link de 1 hora e de uso único, sessões antigas encerradas, e-mail não confirmado passa a confirmado, alerta enviado.
+  - [X] 18.8.2 Troca de senha (sessão mantida, alerta) e de e-mail (senha errada, e-mail em uso, confirmação, cancelamento, token inválido após troca de senha, alerta ao antigo, login com o novo).
+  - [X] 18.8.3 Bloqueio do login por e-mail e por IP (site e admin), desbloqueio após a janela, mensagem igual para e-mail inexistente, `X-Forwarded-For` forjado sem `BEHIND_PROXY`; limites de recuperação, cadastro e troca de e-mail.
+  - [X] 18.8.4 Termos: aceite obrigatório no cadastro, redirecionamento por versão antiga, rotas liberadas, páginas públicas em `en-gb`.
+  - [X] 18.8.5 Exportação: conteúdo, isolamento e POST obrigatório. Exclusão: senha errada, `is_staff`, todos os dados apagados (inclusive com transferências; o caso "com avaliação" fica para a Sprint 19, quando o app `reviews` existir), logout, e-mail.
 - [ ] **18.9 Validação manual**
-  - [ ] 18.9.1 Fluxos de recuperação, troca de senha e e-mail, aceite de termos, exportação (abrir os CSV no Excel) e exclusão, a 375/768/1280px, nos modos claro e escuro.
-- [ ] **18.10 Documentação**
-  - [ ] 18.10.1 Marcar US31–US36 e as tarefas; atualizar `docs/` e o `CLAUDE.md` (cache, termos, novas rotas e e-mails).
+  - [ ] 18.9.1 Fluxos de recuperação, troca de senha e e-mail, aceite de termos, exportação (abrir os CSV no Excel) e exclusão, a 375/768/1280px, nos modos claro e escuro. (Smoke funcional feito via Django test client — 11/11 ok; falta a passada visual e o Excel.)
+- [X] **18.10 Documentação**
+  - [X] 18.10.1 Marcar US31–US36 e as tarefas; atualizar `docs/` e o `CLAUDE.md` (cache, termos, novas rotas e e-mails).
 
 ### Sprint 19 — Avaliações do Finanpy (RF68–RF75 / US26–US29)
 

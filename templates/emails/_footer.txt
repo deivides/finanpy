@@ -1,0 +1,3 @@
+{% load i18n %}{% translate 'Termos de uso' %}: {{ terms_url }}
+{% translate 'Política de privacidade' %}: {{ privacy_url }}
+{% translate 'Contato' %}: {{ contact_email }}
