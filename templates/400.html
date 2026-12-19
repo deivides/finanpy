@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Requisição inválida' %} | Finanpy{% endblock %}
+
+{% block body %}
+  {% translate 'Requisição inválida' as error_title %}
+  {% translate 'Não foi possível entender o pedido. Confira o endereço e tente de novo.' as error_message %}
+  {% include 'errors/_error_page.html' with code='400' title=error_title message=error_message %}
+{% endblock %}

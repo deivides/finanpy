@@ -1,11 +1,13 @@
 # Fora da imagem: ambiente local, banco, segredos, caches e ferramentas.
 .git
 .gitignore
+.github
 .venv
 .env
 db.sqlite3
 db.sqlite3-journal
 staticfiles
+backups
 **/__pycache__
 **/*.py[cod]
 .coverage
@@ -14,6 +16,9 @@ htmlcov
 .playwright-mcp
 .claude
 agents
+docs
 Dockerfile
 docker-compose.yml
+docker-compose.prod.yml
+Caddyfile
 .dockerignore

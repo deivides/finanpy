@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Acesso negado' %} | Finanpy{% endblock %}
+
+{% block body %}
+  {% translate 'Acesso negado' as error_title %}
+  {% translate 'Você não tem permissão para ver esta página.' as error_message %}
+  {% include 'errors/_error_page.html' with code='403' title=error_title message=error_message %}
+{% endblock %}

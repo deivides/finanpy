@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}
+  Conteúdo das páginas de erro 400, 403, 404 e 500 (PRD RNF25), no design system. Uso:
+  {% include 'errors/_error_page.html' with code='404' title=error_title message=error_message %}
+  Sem navbar nem dados do usuário: o 500 é renderizado sem request (sem os context
+  processors) e não pode depender do banco. A ação é voltar para a home (único btn-primary).
+{% endcomment %}
+{% url 'home' as home_url %}
+<div class="flex min-h-screen flex-col">
+  <header class="mx-auto flex w-full max-w-7xl items-center px-4 py-4 md:px-8">
+    {% include 'components/_logo.html' with url=home_url %}
+  </header>
+
+  <main class="flex flex-1 items-center justify-center px-4 py-10 md:px-8">
+    <div class="card w-full max-w-md space-y-6 text-center" data-error-page="{{ code }}">
+      <p class="text-6xl font-black leading-none tracking-tight tabular-nums text-mint-ink" aria-hidden="true">{{ code }}</p>
+      <div class="space-y-2">
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="text-sm text-ink-2 md:text-base">{{ message }}</p>
+      </div>
+      <a href="{{ home_url }}" class="btn-primary w-full">{% translate 'Voltar para o início' %}</a>
+    </div>
+  </main>
+</div>

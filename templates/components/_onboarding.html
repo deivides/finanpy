@@ -4,7 +4,7 @@
   Renderizado pela tag {% onboarding_tour %} (profiles/templatetags/onboarding.py) no base_app.html,
   com request.onboarding_active ou request.pending_tips; sem etapas para a tela, não renderiza nada.
 
-  As etapas da tela atual vêm de profiles/onboarding.py como JSON (json_script). Modos:
+  As etapas da tela atual vêm de profiles/onboarding.py como JSON (steps_json, escapado como no json_script). Modos:
   - center:    boas-vindas no meio da tela, com fundo escurecido (tour-backdrop).
   - spotlight: recorte sobre o elemento [data-tour="<target>"] (o primeiro visível), seta e balão
                ao lado. Sem o alvo na tela, vira dock (com o link da etapa).
@@ -18,7 +18,8 @@
 {% endcomment %}
 {% if steps %}
 {% url 'onboarding_update' as onboarding_update_url %}
-{{ steps|json_script:'onboarding-steps' }}
+{# Mesmo conteúdo do filtro json_script (JSON já escapado em profiles/templatetags/onboarding.py), com o nonce da CSP (RNF21). #}
+<script id="onboarding-steps" type="application/json" nonce="{{ csp_nonce }}">{{ steps_json }}</script>
 
 <div id="tour-backdrop" class="tour-backdrop" hidden></div>
 <div id="tour-spotlight" class="tour-spotlight" hidden></div>
@@ -66,7 +67,7 @@
   </div>
 </section>
 
-<script>
+<script nonce="{{ csp_nonce }}">
   (function () {
     var data = document.getElementById('onboarding-steps');
     var popover = document.getElementById('tour');

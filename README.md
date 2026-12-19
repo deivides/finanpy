@@ -93,6 +93,10 @@ ruff check .
 
 Mais detalhes em [docs/setup.md](docs/setup.md).
 
+## Produção
+
+O deploy é `docker compose -f docker-compose.prod.yml up -d --build`: gunicorn + PostgreSQL 17 + Caddy com HTTPS automático. O passo a passo completo — servidor, DNS, `.env` de produção, SMTP, migração dos dados do SQLite, backup e restauração — está em [`docs/deploy.md`](docs/deploy.md). O CI (`.github/workflows/ci.yml`) roda lint, migrations check, testes com cobertura em PostgreSQL e `check --deploy` a cada push e pull request.
+
 ## Convenções de código
 
 | Regra | Detalhe |

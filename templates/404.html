@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Página não encontrada' %} | Finanpy{% endblock %}
+
+{% block body %}
+  {% translate 'Página não encontrada' as error_title %}
+  {% translate 'O endereço pode estar errado ou a página não existe mais.' as error_message %}
+  {% include 'errors/_error_page.html' with code='404' title=error_title message=error_message %}
+{% endblock %}

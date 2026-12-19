@@ -34,8 +34,8 @@
     </div>
   </div>
 
-  {# Abre/fecha a sidebar no mobile: data-open na sidebar, hidden no fundo, aria-expanded no botão e inert no conteúdo (o Tab não sai da sidebar aberta). #}
-  <script>
+  {# Abre/fecha a sidebar no mobile: data-open na sidebar, hidden no fundo, aria-expanded no botão e inert no conteúdo (o Tab não sai da sidebar aberta). O nonce libera o script na CSP (RNF21). #}
+  <script nonce="{{ csp_nonce }}">
     (function () {
       var sidebar = document.getElementById('sidebar');
       var backdrop = document.getElementById('sidebar-backdrop');

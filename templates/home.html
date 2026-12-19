@@ -3,6 +3,18 @@
 
 {% block title %}Finanpy | {% translate 'Controle financeiro' %}{% endblock %}
 
+{# Busca e compartilhamento (PRD RNF20): descrição e Open Graph, no idioma ativo. #}
+{% block meta %}
+  {% translate 'Organize suas finanças pessoais: cadastre contas, separe entradas e saídas por categoria e acompanhe o saldo do mês em um só lugar.' as meta_description %}
+  <meta name="description" content="{{ meta_description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Finanpy">
+  <meta property="og:title" content="Finanpy | {% translate 'Controle financeiro' %}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}">
+  <meta property="og:locale" content="{% if LANGUAGE_CODE == 'en-gb' %}en_GB{% else %}pt_BR{% endif %}">
+{% endblock %}
+
 {% block body %}
   <div class="flex min-h-screen flex-col">
     {% include 'components/_navbar_public.html' %}

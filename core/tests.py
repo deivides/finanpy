@@ -1,6 +1,11 @@
 import datetime
+import importlib
+import os
 import re
+import runpy
 from decimal import Decimal
+from io import StringIO
+from pathlib import Path
 from unittest import mock
 from zoneinfo import ZoneInfo
 
@@ -8,12 +13,26 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db import connection
-from django.test import RequestFactory, SimpleTestCase, TestCase
-from django.urls import reverse
+from django.core.exceptions import (
+    ImproperlyConfigured,
+    PermissionDenied,
+    SuspiciousOperation,
+)
+from django.core.management import call_command
+from django.db import OperationalError, connection
+from django.http import Http404
+from django.test import (
+    RequestFactory,
+    SimpleTestCase,
+    TestCase,
+    override_settings,
+)
+from django.urls import clear_url_caches, reverse
 from django.utils import timezone, translation
 from django.utils.formats import date_format
+from django.views import defaults
 
+import core.urls
 from accounts.models import Account, AccountType, Currency
 from categories.models import Category, CategoryType
 from core import ratelimit
@@ -1184,3 +1203,425 @@ class SecurityPagesEnglishTests(TestCase):
         response = self.client.get(reverse('terms_accept'))
         self.assertContains(response, 'We have updated our terms')
         self.assertEnglish(response)
+
+
+# Sprint 20 - production (PRD RNF20-RNF27).
+
+SETTINGS_PATH = Path(settings.BASE_DIR) / 'core' / 'settings.py'
+
+# Variables read by core/settings.py; load_settings() removes them from the
+# environment before applying the ones of each test (the CI, for example,
+# runs the suite with POSTGRES_* set).
+SETTINGS_ENV_KEYS = frozenset({
+    'SECRET_KEY', 'DEBUG', 'ALLOWED_HOSTS', 'CSRF_TRUSTED_ORIGINS',
+    'SITE_URL', 'ADMIN_URL', 'SQLITE_PATH', 'POSTGRES_DB', 'POSTGRES_USER',
+    'POSTGRES_PASSWORD', 'POSTGRES_HOST', 'POSTGRES_PORT', 'EMAIL_BACKEND',
+    'EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_HOST_USER', 'EMAIL_HOST_PASSWORD',
+    'EMAIL_USE_TLS', 'DEFAULT_FROM_EMAIL', 'ADMINS', 'LOG_LEVEL',
+    'CONTACT_EMAIL', 'BEHIND_PROXY',
+})
+
+PRODUCTION_KEY = 'k3y-de-producao-x7Qp2vLm9Rt4Wz8Yb6Nc1Hd5Jf3Gs0Ae-Uo4Ki8'
+
+
+def load_settings(**env):
+    """Run core/settings.py again with only `env` set and return its names.
+
+    It does not touch django.conf.settings: the module is executed apart,
+    so each test can switch the environment variables (task 20.6.1).
+    """
+    environ = {
+        key: value for key, value in os.environ.items()
+        if key not in SETTINGS_ENV_KEYS
+    }
+    environ.update(env)
+    with mock.patch.dict(os.environ, environ, clear=True):
+        return runpy.run_path(str(SETTINGS_PATH))
+
+
+class DatabaseSettingsTests(SimpleTestCase):
+    """20.6.1 / RNF22: PostgreSQL with POSTGRES_DB, otherwise SQLite."""
+
+    def test_sqlite_without_postgres_db(self):
+        database = load_settings()['DATABASES']['default']
+        self.assertEqual(database['ENGINE'], 'django.db.backends.sqlite3')
+        self.assertEqual(
+            database['NAME'], Path(settings.BASE_DIR) / 'db.sqlite3',
+        )
+
+    def test_sqlite_path(self):
+        database = load_settings(
+            SQLITE_PATH='/app/data/db.sqlite3', POSTGRES_DB='',
+        )['DATABASES']['default']
+        self.assertEqual(database['ENGINE'], 'django.db.backends.sqlite3')
+        self.assertEqual(database['NAME'], '/app/data/db.sqlite3')
+
+    def test_postgresql_with_postgres_db(self):
+        database = load_settings(
+            POSTGRES_DB='finanpy',
+            POSTGRES_USER='app',
+            POSTGRES_PASSWORD='s3nha',
+            POSTGRES_HOST='db',
+            POSTGRES_PORT='6543',
+        )['DATABASES']['default']
+        self.assertEqual(
+            database['ENGINE'], 'django.db.backends.postgresql',
+        )
+        self.assertEqual(database['NAME'], 'finanpy')
+        self.assertEqual(database['USER'], 'app')
+        self.assertEqual(database['PASSWORD'], 's3nha')
+        self.assertEqual(database['HOST'], 'db')
+        self.assertEqual(database['PORT'], '6543')
+
+    def test_postgresql_default_host_and_port(self):
+        database = load_settings(POSTGRES_DB='finanpy')['DATABASES'][
+            'default'
+        ]
+        self.assertEqual(database['HOST'], 'localhost')
+        self.assertEqual(database['PORT'], '5432')
+
+
+class ProductionSecuritySettingsTests(SimpleTestCase):
+    """20.6.1 / RNF21: security turned on by DEBUG=False."""
+
+    def test_development_key_refused_without_debug(self):
+        for env in (
+            {},
+            {'SECRET_KEY': load_settings()['DEVELOPMENT_SECRET_KEY']},
+            {'SECRET_KEY': 'troque-por-uma-chave-secreta'},
+            {'SECRET_KEY': 'django-insecure-docker-dev-only'},
+            {'SECRET_KEY': '   '},
+        ):
+            with self.subTest(env=env):
+                with self.assertRaises(ImproperlyConfigured):
+                    load_settings(DEBUG='False', **env)
+
+    def test_development_key_accepted_with_debug(self):
+        values = load_settings(DEBUG='True')
+        self.assertTrue(values['DEBUG'])
+        self.assertEqual(
+            values['SECRET_KEY'], values['DEVELOPMENT_SECRET_KEY'],
+        )
+        self.assertNotIn('SECURE_SSL_REDIRECT', values)
+
+    def test_production_values(self):
+        values = load_settings(
+            DEBUG='False',
+            SECRET_KEY=PRODUCTION_KEY,
+            ALLOWED_HOSTS='finanpy.example.com',
+            CSRF_TRUSTED_ORIGINS=(
+                'https://finanpy.example.com, https://www.example.com'
+            ),
+        )
+        self.assertFalse(values['DEBUG'])
+        self.assertTrue(values['SECURE_SSL_REDIRECT'])
+        self.assertEqual(
+            values['SECURE_PROXY_SSL_HEADER'],
+            ('HTTP_X_FORWARDED_PROTO', 'https'),
+        )
+        self.assertEqual(values['SECURE_HSTS_SECONDS'], 31536000)
+        self.assertTrue(values['SECURE_HSTS_INCLUDE_SUBDOMAINS'])
+        self.assertTrue(values['SESSION_COOKIE_SECURE'])
+        self.assertTrue(values['CSRF_COOKIE_SECURE'])
+        self.assertEqual(values['ALLOWED_HOSTS'], ['finanpy.example.com'])
+        self.assertEqual(
+            values['CSRF_TRUSTED_ORIGINS'],
+            ['https://finanpy.example.com', 'https://www.example.com'],
+        )
+
+    def test_admin_url(self):
+        cases = {
+            None: 'admin/',
+            '': 'admin/',
+            '/': 'admin/',
+            'gestao-7f3k2': 'gestao-7f3k2/',
+            '/painel/interno/': 'painel/interno/',
+        }
+        for value, expected in cases.items():
+            env = {} if value is None else {'ADMIN_URL': value}
+            with self.subTest(value=value):
+                self.assertEqual(load_settings(**env)['ADMIN_URL'], expected)
+
+    def test_admins_and_log_level(self):
+        values = load_settings(
+            ADMINS='Maria Silva:maria@example.com, ops@example.com',
+            LOG_LEVEL='warning',
+        )
+        self.assertEqual(
+            values['ADMINS'],
+            ['Maria Silva <maria@example.com>', 'ops@example.com'],
+        )
+        self.assertEqual(values['LOG_LEVEL'], 'WARNING')
+        self.assertEqual(values['LOGGING']['root']['level'], 'WARNING')
+        self.assertEqual(load_settings()['ADMINS'], [])
+
+    def test_whitenoise_and_csp(self):
+        values = load_settings()
+        middleware = values['MIDDLEWARE']
+        self.assertEqual(
+            middleware[1], 'whitenoise.middleware.WhiteNoiseMiddleware',
+        )
+        self.assertIn(
+            'django.middleware.csp.ContentSecurityPolicyMiddleware',
+            middleware,
+        )
+        self.assertEqual(
+            values['STORAGES']['staticfiles']['BACKEND'],
+            'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        )
+
+
+class DeployCheckTests(TestCase):
+    """RNF20: `check --deploy` without warnings in production settings."""
+
+    PRODUCTION_SETTINGS = (
+        'DEBUG', 'SECRET_KEY', 'ALLOWED_HOSTS', 'CSRF_TRUSTED_ORIGINS',
+        'SECURE_SSL_REDIRECT', 'SECURE_PROXY_SSL_HEADER',
+        'SECURE_HSTS_SECONDS', 'SECURE_HSTS_INCLUDE_SUBDOMAINS',
+        'SECURE_HSTS_PRELOAD', 'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE',
+        'SECURE_CSP', 'MAILERS',
+    )
+
+    def test_check_deploy_has_no_warnings(self):
+        values = load_settings(
+            DEBUG='False',
+            SECRET_KEY=PRODUCTION_KEY,
+            ALLOWED_HOSTS='finanpy.example.com',
+            CSRF_TRUSTED_ORIGINS='https://finanpy.example.com',
+            # Django 6.1 refuses the console backend in check --deploy.
+            EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+            EMAIL_HOST='smtp.example.com',
+        )
+        overrides = {name: values[name] for name in self.PRODUCTION_SETTINGS}
+        output = StringIO()
+        with override_settings(**overrides):
+            # Raises SystemCheckError on any warning.
+            call_command(
+                'check', deploy=True, fail_level='WARNING', stdout=output,
+                stderr=output,
+            )
+        self.assertIn('no issues', output.getvalue())
+
+
+class AdminUrlTests(TestCase):
+    """20.6.1 / RNF21: the admin answers only on ADMIN_URL."""
+
+    def reload_urls(self):
+        importlib.reload(core.urls)
+        clear_url_caches()
+
+    def test_admin_on_configured_path(self):
+        self.addCleanup(self.reload_urls)
+        with override_settings(ADMIN_URL='gestao-interna/'):
+            self.reload_urls()
+            response = self.client.get('/gestao-interna/')
+            self.assertRedirects(
+                response,
+                '/gestao-interna/login/?next=/gestao-interna/',
+            )
+            self.assertEqual(self.client.get('/admin/').status_code, 404)
+
+    def test_default_admin_path(self):
+        self.assertEqual(reverse('admin:index'), '/admin/')
+
+
+class HealthViewTests(TestCase):
+    """20.6.2 / RNF25: /health/ answers 200 with the database, else 503."""
+
+    def test_ok_with_database(self):
+        response = self.client.get(reverse('health'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'status': 'ok'})
+        self.assertIn('no-cache', response.headers['Cache-Control'])
+
+    def test_unavailable_without_database(self):
+        with (
+            mock.patch.object(
+                connection, 'cursor', side_effect=OperationalError('down'),
+            ),
+            self.assertLogs('core.views', 'WARNING'),
+            self.assertNoLogs('django.request', 'ERROR'),
+        ):
+            response = self.client.get(reverse('health'))
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {'status': 'unavailable'})
+
+    def test_public_for_user_with_outdated_terms(self):
+        self.client.force_login(create_user(terms_version=''))
+        self.assertEqual(self.client.get('/health/').status_code, 200)
+
+    def test_only_get(self):
+        self.assertEqual(self.client.post('/health/').status_code, 405)
+
+
+class ErrorPagesTests(TestCase):
+    """20.6.2 / RNF25: 400, 403, 404 and 500 pages in the design system."""
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    def assertErrorPage(self, response, code, title):
+        content = response.content.decode()
+        self.assertEqual(response.status_code, int(code))
+        self.assertIn(f'data-error-page="{code}"', content)
+        self.assertIn(title, content)
+        self.assertIn('class="btn-primary', content)
+        self.assertIn('/static/css/app.css', content)
+
+    def test_404_through_the_client(self):
+        response = self.client.get('/pagina-que-nao-existe/')
+        self.assertErrorPage(response, '404', 'Página não encontrada')
+
+    def test_each_error_view(self):
+        request = self.factory.get('/')
+        cases = [
+            (
+                defaults.bad_request(request, SuspiciousOperation()),
+                '400', 'Requisição inválida',
+            ),
+            (
+                defaults.permission_denied(request, PermissionDenied()),
+                '403', 'Acesso negado',
+            ),
+            (
+                defaults.page_not_found(request, Http404()),
+                '404', 'Página não encontrada',
+            ),
+            (defaults.server_error(request), '500', 'Algo deu errado'),
+        ]
+        for response, code, title in cases:
+            with self.subTest(code=code):
+                self.assertErrorPage(response, code, title)
+
+    def test_500_does_not_query_the_database(self):
+        with self.assertNumQueries(0):
+            defaults.server_error(self.factory.get('/'))
+
+    def test_error_pages_in_english(self):
+        response = self.client.get(
+            '/pagina-que-nao-existe/', HTTP_ACCEPT_LANGUAGE='en-GB',
+        )
+        self.assertErrorPage(response, '404', 'Page not found')
+        found = PORTUGUESE_PATTERN.findall(
+            visible_text(response.content.decode()),
+        )
+        self.assertEqual(found, [])
+        with translation.override('en-gb'):
+            response = defaults.server_error(self.factory.get('/'))
+        self.assertErrorPage(response, '500', 'Something went wrong')
+
+
+NONCE_PATTERN = re.compile(r"'nonce-([^']+)'")
+TAG_PATTERN = re.compile(r'<(script|style)\b[^>]*>', re.IGNORECASE)
+
+
+class ContentSecurityPolicyTests(TestCase):
+    """20.6.2 / RNF21: CSP header and nonce in every inline script/style."""
+
+    def nonce(self, response):
+        policy = response.headers['Content-Security-Policy']
+        self.assertIn("default-src 'self'", policy)
+        self.assertIn("object-src 'none'", policy)
+        self.assertNotIn('unsafe-inline', policy)
+        match = NONCE_PATTERN.search(policy)
+        return match.group(1) if match else None
+
+    def assertTagsHaveNonce(self, response):
+        nonce = self.nonce(response)
+        self.assertIsNotNone(nonce)
+        tags = [
+            match.group(0)
+            for match in TAG_PATTERN.finditer(response.content.decode())
+        ]
+        self.assertTrue(tags, 'page without inline <script>/<style>')
+        for tag in tags:
+            with self.subTest(tag=tag):
+                self.assertIn(f'nonce="{nonce}"', tag)
+        return nonce
+
+    def test_public_page_has_policy_and_no_inline_code(self):
+        response = self.client.get(reverse('home'))
+        self.nonce(response)
+        content = response.content.decode()
+        self.assertEqual(TAG_PATTERN.findall(content), [])
+        self.assertNotIn('cdn.jsdelivr.net', content)
+        self.assertNotIn('fonts.googleapis.com', content)
+        self.assertNotIn('text/tailwindcss', content)
+
+    def test_sidebar_script_has_nonce(self):
+        user = create_user()
+        Profile.objects.filter(user=user).update(onboarding_completed=True)
+        self.client.force_login(user)
+        self.assertTagsHaveNonce(self.client.get(reverse('dashboard')))
+
+    def test_tutorial_scripts_have_nonce(self):
+        user = create_user()
+        Profile.objects.filter(user=user).update(onboarding_completed=False)
+        self.client.force_login(user)
+        response = self.client.get(reverse('dashboard'))
+        nonce = self.assertTagsHaveNonce(response)
+        self.assertContains(
+            response,
+            '<script id="onboarding-steps" type="application/json" '
+            f'nonce="{nonce}">',
+        )
+        # Three scripts: the steps (JSON), the tutorial and the sidebar.
+        self.assertEqual(
+            len(re.findall(r'<script\b', response.content.decode())), 3,
+        )
+
+    def test_nonce_changes_per_request(self):
+        user = create_user()
+        self.client.force_login(user)
+        first = self.nonce(self.client.get(reverse('dashboard')))
+        second = self.nonce(self.client.get(reverse('dashboard')))
+        self.assertNotEqual(first, second)
+
+    def test_steps_json_is_escaped(self):
+        from profiles.templatetags.onboarding import script_json
+
+        self.assertEqual(
+            script_json({'text': '</script><b>&'}),
+            '{"text": "\\u003C/script\\u003E\\u003Cb\\u003E\\u0026"}',
+        )
+
+
+class RobotsAndHomeMetaTests(TestCase):
+    """20.3.3 / RNF20: robots.txt and the home description/Open Graph."""
+
+    def test_robots_txt(self):
+        response = self.client.get('/robots.txt')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Type'].startswith('text/plain'))
+        lines = response.content.decode().splitlines()
+        self.assertEqual(lines[0], 'User-agent: *')
+        for line in ('Allow: /$', 'Allow: /terms/', 'Allow: /privacy/',
+                     'Disallow: /'):
+            self.assertIn(line, lines)
+        self.assertEqual(reverse('robots_txt'), '/robots.txt')
+
+    def test_home_meta_tags(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, '<meta name="description" content="')
+        self.assertContains(response, 'property="og:title"')
+        self.assertContains(response, 'property="og:description"')
+        self.assertContains(response, 'property="og:type" content="website"')
+        self.assertContains(
+            response, 'property="og:url" content="http://testserver/"',
+        )
+        self.assertContains(
+            response, 'property="og:locale" content="pt_BR"',
+        )
+
+    def test_home_meta_tags_in_english(self):
+        response = self.client.get(
+            reverse('home'), HTTP_ACCEPT_LANGUAGE='en-GB',
+        )
+        self.assertContains(
+            response, 'property="og:locale" content="en_GB"',
+        )
+        self.assertNotContains(response, 'Organize suas finanças pessoais')
+
+    def test_meta_only_on_home(self):
+        response = self.client.get(reverse('terms'))
+        self.assertNotContains(response, 'og:title')

@@ -1056,13 +1056,13 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 ### Épico 9 — Operação em produção
 
 **US30** — Como responsável pelo Finanpy, quero colocá-lo em produção com segurança e sem perder dados.
-- [ ] `docker compose -f docker-compose.prod.yml up -d --build` sobe web (`gunicorn`), PostgreSQL e Caddy com HTTPS.
-- [ ] Com `DEBUG=False`, `check --deploy` não tem avisos, HTTP redireciona para HTTPS e a `SECRET_KEY` de desenvolvimento é recusada.
-- [ ] O CSS é compilado e servido pelo próprio sistema, sem CDN; a fonte também.
-- [ ] `/health/` responde 200 e o container é marcado como saudável; erros 500 chegam por e-mail aos administradores.
-- [ ] O CI roda lint, migrations, testes com cobertura em PostgreSQL e `check --deploy` a cada push e pull request.
+- [ ] `docker compose -f docker-compose.prod.yml up -d --build` sobe web (`gunicorn`), PostgreSQL e Caddy com HTTPS. (Serviços validados com `compose config`; subida completa pendente do deploy real.)
+- [X] Com `DEBUG=False`, `check --deploy` não tem avisos, HTTP redireciona para HTTPS e a `SECRET_KEY` de desenvolvimento é recusada.
+- [X] O CSS é compilado e servido pelo próprio sistema, sem CDN; a fonte também.
+- [X] `/health/` responde 200 e o container é marcado como saudável; erros 500 chegam por e-mail aos administradores.
+- [X] O CI roda lint, migrations, testes com cobertura em PostgreSQL e `check --deploy` a cada push e pull request.
 - [ ] O backup diário existe e uma restauração foi testada seguindo o `docs/deploy.md`.
-- [ ] Os limites de tentativas funcionam com vários workers do `gunicorn` e atrás do Caddy (IP real do cliente).
+- [ ] Os limites de tentativas funcionam com vários workers do gunicorn e atrás do Caddy (IP real do cliente).
 
 ---
 

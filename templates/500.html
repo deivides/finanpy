@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{# Renderizado sem request (sem context processors) e sem consultas ao banco. #}
+
+{% block title %}{% translate 'Algo deu errado' %} | Finanpy{% endblock %}
+
+{% block body %}
+  {% translate 'Algo deu errado' as error_title %}
+  {% translate 'Tivemos um problema do nosso lado e a equipe já foi avisada. Tente de novo em alguns minutos.' as error_message %}
+  {% include 'errors/_error_page.html' with code='500' title=error_title message=error_message %}
+{% endblock %}

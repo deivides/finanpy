@@ -1,10 +1,16 @@
+import logging
 from datetime import date
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import DatabaseError, connection
 from django.db.models import Avg, Count
+from django.http import JsonResponse
 from django.utils import timezone, translation
+from django.utils.decorators import method_decorator
 from django.utils.formats import date_format
+from django.views import View
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
 from accounts.models import Account
@@ -21,6 +27,8 @@ from reviews.eligibility import (
 )
 from reviews.models import Review, ReviewStatus
 from transactions.models import Transaction
+
+logger = logging.getLogger(__name__)
 
 
 class UserQuerySetMixin:
@@ -131,6 +139,39 @@ class PrivacyView(LegalPageMixin, TemplateView):
     """Public privacy policy (PRD RF83)."""
 
     template_name = 'legal/privacy.html'
+
+
+class RobotsTxtView(TemplateView):
+    """robots.txt (PRD RNF20): only the home, terms and privacy policy."""
+
+    template_name = 'robots.txt'
+    content_type = 'text/plain'
+
+
+@method_decorator(never_cache, name='dispatch')
+class HealthView(View):
+    """Health check for Docker and the external uptime monitor (RNF25).
+
+    200 when the database answers, 503 otherwise. Public and without any
+    data, so it can be polled from outside.
+    """
+
+    http_method_names = ['get', 'head']
+
+    def get(self, request):
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+                cursor.fetchone()
+        except DatabaseError:
+            logger.warning('Health check failed: database unavailable.')
+            response = JsonResponse({'status': 'unavailable'}, status=503)
+            # Already logged above: skip Django's ERROR log of every 5xx,
+            # which would e-mail the ADMINS at each poll of the healthcheck
+            # (every 30 seconds) while the database is down.
+            response._has_been_logged = True
+            return response
+        return JsonResponse({'status': 'ok'})
 
 
 class DashboardView(LoginRequiredMixin, BalanceVisibilityMixin, TemplateView):

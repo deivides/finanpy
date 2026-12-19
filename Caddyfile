@@ -1,0 +1,8 @@
+# Finanpy - proxy reverso com HTTPS automático (PRD RNF20).
+# DOMAIN vem do .env (via docker-compose.prod.yml). O Caddy obtém e renova o
+# certificado, redireciona HTTP para HTTPS e repassa ao gunicorn com
+# X-Forwarded-For (IP real do cliente) e X-Forwarded-Proto (https).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:8000
+}

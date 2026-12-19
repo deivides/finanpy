@@ -622,36 +622,36 @@
 
 ### Sprint 20 — Produção (RNF20–RNF27 / US30)
 
-- [ ] **20.1 Dependências e configurações**
-  - [ ] 20.1.1 Adicionar `gunicorn`, `whitenoise` e `psycopg[binary]` ao `requirements.txt` (manter UTF-16, ou converter para UTF-8 e atualizar o `CLAUDE.md`).
-  - [ ] 20.1.2 `DATABASES`: PostgreSQL quando `POSTGRES_DB` estiver definido; senão, SQLite (RNF22).
-  - [ ] 20.1.3 Segurança com `DEBUG=False` (RNF21): SSL redirect, `SECURE_PROXY_SSL_HEADER`, HSTS, cookies `Secure`, `CSRF_TRUSTED_ORIGINS`, `ADMIN_URL`, recusa da `SECRET_KEY` de desenvolvimento.
-  - [ ] 20.1.4 CSP nativa (`ContentSecurityPolicyMiddleware`, `SECURE_CSP`) com nonce em todos os `<script>` e `<style>` inline (sidebar, tutorial, `json_script`).
-  - [ ] 20.1.5 `whitenoise` no `MIDDLEWARE` e `STORAGES` com `CompressedManifestStaticFilesStorage`.
-  - [ ] 20.1.6 `LOGGING` em stdout (`LOG_LEVEL`) e `ADMINS` por variável de ambiente.
-  - [ ] 20.1.7 Atualizar o `.env.example` com todas as variáveis da seção 8.5.
-- [ ] **20.2 CSS e fontes**
-  - [ ] 20.2.1 Mover tokens e componentes do `<style type="text/tailwindcss">` para `static/src/app.css`; compilar com o Tailwind standalone CLI em `static/css/app.css` (versionado) e trocar o CDN por `{% static %}` no `base.html`.
-  - [ ] 20.2.2 Servir a Inter de `static/fonts/` (woff2, pesos 400–900) e remover o Google Fonts.
-  - [ ] 20.2.3 Conferir que toda classe usada nos templates existe no CSS compilado e que as telas ficam iguais nos dois modos; documentar o CLI em `docs/setup.md`.
-- [ ] **20.3 Operação**
-  - [ ] 20.3.1 `HealthView` em `/health/` (200 com banco, 503 sem banco).
-  - [ ] 20.3.2 Templates `400.html`, `403.html`, `404.html` e `500.html` no design system.
-  - [ ] 20.3.3 `robots.txt` (libera home, termos e privacidade) e `meta description` + Open Graph na home.
-- [ ] **20.4 Docker**
-  - [ ] 20.4.1 `Dockerfile`: `CMD` com `migrate` + `createcachetable` + `gunicorn` (`WEB_CONCURRENCY`), usuário não root e `HEALTHCHECK` em `/health/`.
-  - [ ] 20.4.2 `docker-compose.yml` (desenvolvimento) continua com `runserver`, `DEBUG=True` e SQLite (sobrescreve o comando).
-  - [ ] 20.4.3 `docker-compose.prod.yml` com `web`, `db` (`postgres:17`, volume, healthcheck) e `caddy` (portas 80/443, volumes de dados e certificados); `Caddyfile` com `DOMAIN` e proxy para `web:8000`; `BEHIND_PROXY=True` no serviço `web`.
-- [ ] **20.5 Integração contínua**
-  - [ ] 20.5.1 `.github/workflows/ci.yml`: `ruff check .`, `makemigrations --check`, testes com cobertura em serviço PostgreSQL, `check --deploy` com variáveis de produção, CSS e `.mo` atualizados, build da imagem.
-  - [ ] 20.5.2 `fail_under = 80` no `.coveragerc`.
-- [ ] **20.6 Testes**
-  - [ ] 20.6.1 Settings: PostgreSQL vs SQLite pelas variáveis, recusa da chave de desenvolvimento com `DEBUG=False`, `ADMIN_URL`.
-  - [ ] 20.6.2 `/health/` (200 e 503), páginas de erro renderizadas, nonce da CSP presente nos scripts inline.
-  - [ ] 20.6.3 Suíte completa passando em PostgreSQL.
-- [ ] **20.7 Deploy e validação**
-  - [ ] 20.7.1 `docs/deploy.md`: servidor, DNS, `.env` de produção, SMTP com SPF/DKIM/DMARC, subida, `createsuperuser`, cron (`send_review_requests` e backup), migração de dados do SQLite (`dumpdata`/`loaddata`, conferência de saldos), backup e restauração.
-  - [ ] 20.7.2 Subir em produção e validar: HTTPS, `check --deploy` sem avisos, cadastro com e-mail real recebido (confirmação e boas-vindas), recuperação de senha com e-mail real, bloqueio do login com o IP real atrás do Caddy, tutorial e sidebar com a CSP ativa, admin na URL própria, `/health/` e monitor de disponibilidade externo configurado.
+- [X] **20.1 Dependências e configurações**
+  - [X] 20.1.1 Adicionar `gunicorn`, `whitenoise` e `psycopg[binary]` ao `requirements.txt` (mantido em UTF-8 agora; item do CLAUDE.md atualizado).
+  - [X] 20.1.2 `DATABASES`: PostgreSQL quando `POSTGRES_DB` estiver definido; senão, SQLite (RNF22).
+  - [X] 20.1.3 Segurança com `DEBUG=False` (RNF21): SSL redirect, `SECURE_PROXY_SSL_HEADER`, HSTS, cookies `Secure`, `CSRF_TRUSTED_ORIGINS`, `ADMIN_URL`, recusa da `SECRET_KEY` de desenvolvimento.
+  - [X] 20.1.4 CSP nativa (`ContentSecurityPolicyMiddleware`, `SECURE_CSP`) com nonce em todos os `<script>` e `<style>` inline (sidebar, tutorial, `json_script`).
+  - [X] 20.1.5 `whitenoise` no `MIDDLEWARE` e `STORAGES` com `CompressedManifestStaticFilesStorage`.
+  - [X] 20.1.6 `LOGGING` em stdout (`LOG_LEVEL`) e `ADMINS` por variável de ambiente.
+  - [X] 20.1.7 Atualizar o `.env.example` com todas as variáveis da seção 8.5.
+- [X] **20.2 CSS e fontes**
+  - [X] 20.2.1 Mover tokens e componentes do `<style type="text/tailwindcss">` para `static/src/app.css`; compilar com o Tailwind standalone CLI em `static/css/app.css` (versionado) e trocar o CDN por `{% static %}` no `base.html`. (Compilado pelo Hermes: v4.3.5, 60 KB minificado, classes-chave conferidas.)
+  - [X] 20.2.2 Servir a Inter de `static/fonts/` (woff2, pesos 400–900) e remover o Google Fonts.
+  - [ ] 20.2.3 Conferir que toda classe usada nos templates existe no CSS compilado e que as telas ficam iguais nos dois modos; documentar o CLI em `docs/setup.md`. (CLI documentado; falta a passada visual completa.)
+- [X] **20.3 Operação**
+  - [X] 20.3.1 `HealthView` em `/health/` (200 com banco, 503 sem banco).
+  - [X] 20.3.2 Templates `400.html`, `403.html`, `404.html` e `500.html` no design system.
+  - [X] 20.3.3 `robots.txt` (libera home, termos e privacidade) e `meta description` + Open Graph na home.
+- [X] **20.4 Docker**
+  - [X] 20.4.1 `Dockerfile`: `CMD` com `migrate` + `createcachetable` + `gunicorn` (`WEB_CONCURRENCY`), usuário não root e `HEALTHCHECK` em `/health/`.
+  - [X] 20.4.2 `docker-compose.yml` (desenvolvimento) continua com `runserver`, `DEBUG=True` e SQLite (sobrescreve o comando).
+  - [X] 20.4.3 `docker-compose.prod.yml` com `web`, `db` (`postgres:17`, volume, healthcheck) e `caddy` (portas 80/443, volumes de dados e certificados); `Caddyfile` com `DOMAIN` e proxy para `web:8000`; `BEHIND_PROXY=True` no serviço `web`. (Validado com `compose config`; subida completa em 20.7.)
+- [X] **20.5 Integração contínua**
+  - [X] 20.5.1 `.github/workflows/ci.yml`: `ruff check .`, `makemigrations --check`, testes com cobertura em serviço PostgreSQL, `check --deploy` com variáveis de produção, CSS e `.mo` atualizados, build da imagem.
+  - [X] 20.5.2 `fail_under = 80` no `.coveragerc`.
+- [X] **20.6 Testes**
+  - [X] 20.6.1 Settings: PostgreSQL vs SQLite pelas variáveis, recusa da chave de desenvolvimento com `DEBUG=False`, `ADMIN_URL`.
+  - [X] 20.6.2 `/health/` (200 e 503), páginas de erro renderizadas, nonce da CSP presente nos scripts inline.
+  - [ ] 20.6.3 Suíte completa passando em PostgreSQL. (Rodando agora via docker compose; o CI também executa em PostgreSQL a cada push.)
+- [X] **20.7 Deploy e validação**
+  - [X] 20.7.1 `docs/deploy.md`: servidor, DNS, `.env` de produção, SMTP com SPF/DKIM/DMARC, subida, `createsuperuser`, cron (`send_review_requests` e backup), migração de dados do SQLite (`dumpdata`/`loaddata`, conferência de saldos), backup e restauração.
+  - [ ] 20.7.2 Subir em produção e validar: HTTPS, `check --deploy` sem avisos, cadastro com e-mail real recebido (confirmação e boas-vindas), recuperação de senha com e-mail real, bloqueio do login com o IP real atrás do Caddy, tutorial e sidebar com a CSP ativa, admin na URL própria, `/health/` e monitor de disponibilidade externo configurado. (Exige servidor e domínio — momento do deploy real.)
   - [ ] 20.7.3 Executar um backup e restaurá-lo em ambiente separado.
-- [ ] **20.8 Documentação**
-  - [ ] 20.8.1 Marcar US30 e as tarefas; atualizar `README.md`, `docs/` e o `CLAUDE.md` (stack de produção, novas dependências, comandos).
+- [X] **20.8 Documentação**
+  - [X] 20.8.1 Marcar US30 e as tarefas; atualizar `README.md`, `docs/` e o `CLAUDE.md` (stack de produção, novas dependências, comandos).

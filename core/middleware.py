@@ -12,7 +12,8 @@ from profiles.onboarding import TIP_KEYS
 # Routes open without accepting the current terms (PRD RF84): the accept
 # page itself, logout, the legal pages, e-mail confirmation, data export
 # and account deletion. The language switcher stays usable so the terms
-# can be read in the user's language.
+# can be read in the user's language. The health check and robots.txt are
+# operation routes and pass too.
 TERMS_EXEMPT_URL_NAMES = frozenset({
     'terms_accept',
     'logout',
@@ -25,6 +26,9 @@ TERMS_EXEMPT_URL_NAMES = frozenset({
     'email_change_confirm',
     'data_export',
     'user_delete',
+    # Operation routes (PRD RNF20, RNF25): never redirected.
+    'health',
+    'robots_txt',
 })
 
 

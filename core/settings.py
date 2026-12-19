@@ -13,29 +13,65 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def env_bool(name, default):
+    """Boolean environment variable: true/1/yes (any case) is True."""
+    return os.environ.get(name, default).lower() in ('true', '1', 'yes')
+
+
+def env_list(name, default=''):
+    """Comma-separated environment variable, without empty items."""
+    return [
+        item.strip()
+        for item in os.environ.get(name, default).split(',')
+        if item.strip()
+    ]
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
+# Development key: refused when DEBUG is False (PRD RNF21), as is any
+# other "django-insecure-" key, an empty one or the .env.example
+# placeholder.
+DEVELOPMENT_SECRET_KEY = (
     'django-insecure-(@5&jkns!$kqq+ee77j7198omt8xu(l=298e5n$ww$2=ezb+0+'
 )
+PLACEHOLDER_SECRET_KEY = 'troque-por-uma-chave-secreta'
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('SECRET_KEY', DEVELOPMENT_SECRET_KEY)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
+DEBUG = env_bool('DEBUG', 'True')
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get(
-        'ALLOWED_HOSTS', 'localhost,127.0.0.1'
-    ).split(',')
-    if host.strip()
-]
+if not DEBUG and (
+    not SECRET_KEY.strip()
+    or SECRET_KEY in (DEVELOPMENT_SECRET_KEY, PLACEHOLDER_SECRET_KEY)
+    or SECRET_KEY.startswith('django-insecure-')
+):
+    raise ImproperlyConfigured(
+        'With DEBUG=False, set SECRET_KEY to a new secret key (the '
+        'development key is refused). Generate one with: python -c "from '
+        'django.core.management.utils import get_random_secret_key; '
+        'print(get_random_secret_key())"'
+    )
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
+
+# HTTPS origins accepted by the CSRF check, for example
+# https://finanpy.example.com (PRD RNF21).
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
+
+# Path of the Django admin (PRD RNF21): admin/ in development, a path of
+# its own in production. Always relative, ending with a slash.
+ADMIN_URL = (os.environ.get('ADMIN_URL', '').strip('/') or 'admin') + '/'
 
 
 # Application definition
@@ -46,7 +82,8 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'django.contrib.staticfiles',
+    # django.contrib.staticfiles, ignoring the Tailwind source (static/src).
+    'core.staticfiles.FinanpyStaticFilesConfig',
 
     # Settings, root URLs and the migration that creates the cache table.
     'core',
@@ -61,6 +98,11 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Static files served by the application itself (PRD RNF20), right
+    # after SecurityMiddleware, as the whitenoise documentation asks.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    # Content-Security-Policy header with a nonce per request (RNF21).
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     # Language of visitors: cookie or Accept-Language (PRD RF40).
     'django.middleware.locale.LocaleMiddleware',
@@ -87,6 +129,8 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.template.context_processors.i18n',
+                # csp_nonce, for the nonce of inline <script>/<style>.
+                'django.template.context_processors.csp',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.legal',
@@ -101,14 +145,32 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# SQLITE_PATH lets Docker keep the database in a volume (/app/data);
-# without it, the database stays in the project folder.
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.environ.get('SQLITE_PATH') or BASE_DIR / 'db.sqlite3',
+# PostgreSQL in production (PRD RNF22), when POSTGRES_DB is set; otherwise
+# SQLite, as in development. SQLITE_PATH lets Docker keep the SQLite
+# database in a volume (/app/data); without it, the database stays in the
+# project folder.
+if os.environ.get('POSTGRES_DB'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ['POSTGRES_DB'],
+            'USER': os.environ.get('POSTGRES_USER', ''),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+            'PORT': os.environ.get('POSTGRES_PORT') or '5432',
+            # Reuse connections between requests of the same worker and
+            # check them before use (the database may have restarted).
+            'CONN_MAX_AGE': 60,
+            'CONN_HEALTH_CHECKS': True,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.environ.get('SQLITE_PATH') or BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Authentication
@@ -141,9 +203,42 @@ CACHES = {
 
 # True behind a reverse proxy: the client IP comes from X-Forwarded-For.
 # Off by default, since without a proxy the header can be forged.
-BEHIND_PROXY = os.environ.get('BEHIND_PROXY', 'False').lower() in (
-    'true', '1', 'yes',
-)
+BEHIND_PROXY = env_bool('BEHIND_PROXY', 'False')
+
+
+# Security in production (PRD RNF21), turned on by DEBUG=False: HTTPS only
+# (the proxy tells the original scheme in X-Forwarded-Proto), HSTS for one
+# year with subdomains and Secure cookies. `manage.py check --deploy` must
+# show no warnings with these values.
+# https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Only allows a later submission to hstspreload.org; it does not
+    # submit anything by itself (and keeps check --deploy clean).
+    SECURE_HSTS_PRELOAD = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+# Content Security Policy (RNF21), in every environment so problems show
+# up in development: only resources of the site itself; inline <script>
+# and <style> need the request nonce (nonce="{{ csp_nonce }}"). data: in
+# img-src is for the inline SVG favicon of base.html.
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.NONCE],
+    'style-src': [CSP.SELF, CSP.NONCE],
+    'img-src': [CSP.SELF, 'data:'],
+    'font-src': [CSP.SELF],
+    'connect-src': [CSP.SELF],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'frame-ancestors': [CSP.NONE],
+}
 
 
 # Terms of use and privacy policy (PRD RF83-RF84)
@@ -212,8 +307,28 @@ USE_THOUSAND_SEPARATOR = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Project static files: the compiled CSS (static/css/app.css, versioned,
+# PRD RNF23) and the Inter fonts (static/fonts).
+STATICFILES_DIRS = [BASE_DIR / 'static']
 # Target of collectstatic (run in the Docker build); not versioned.
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# whitenoise serves the collected files with hashed names (long cache)
+# and gzip/brotli versions (PRD RNF20). The manifest only exists after
+# collectstatic, so the test runner (core/test_runner.py) switches to the
+# plain storage, as the Django documentation recommends.
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
+TEST_RUNNER = 'core.test_runner.FinanpyTestRunner'
 
 
 # Email (PRD RNF24, section 8.5)
@@ -245,3 +360,69 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 
 # Public address, for links in emails sent outside a request.
 SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
+
+
+# Observability (PRD RNF25)
+# https://docs.djangoproject.com/en/6.1/topics/logging/
+
+# Who gets an e-mail on every error 500 (mail_admins), in the format
+# "Name:email,Name:email" (the name is optional).
+def admin_address(item):
+    """'Name:email' -> 'Name <email>'; a bare 'email' stays as it is."""
+    name, _, email = item.rpartition(':')
+    name, email = name.strip(), email.strip()
+    return f'{name} <{email}>' if name else email
+
+
+ADMINS = [admin_address(item) for item in env_list('ADMINS')]
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()
+
+# Every log goes to stdout (Docker collects it). Errors of Django
+# (including the 500s) also go by e-mail to the ADMINS, only with
+# DEBUG=False. Each request already shows in the gunicorn access log, so
+# django.request only logs errors (not every 404).
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {
+            'format': '{asctime} {levelname} {name} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stdout',
+            'formatter': 'simple',
+        },
+        'mail_admins': {
+            'level': 'ERROR',
+            'filters': ['require_debug_false'],
+            'class': 'django.utils.log.AdminEmailHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': LOG_LEVEL,
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console', 'mail_admins'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'django.request': {
+            'handlers': ['console', 'mail_admins'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}

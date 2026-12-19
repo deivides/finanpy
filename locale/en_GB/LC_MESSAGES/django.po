@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:34+0000\n"
+"POT-Creation-Date: 2026-12-19 23:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -201,7 +201,7 @@ msgstr "Account deleted successfully."
 
 #: .\categories\apps.py:7 .\templates\categories\category_list.html:4
 #: .\templates\categories\category_list.html:10
-#: .\templates\components\_sidebar.html:70 .\templates\home.html:73
+#: .\templates\components\_sidebar.html:70 .\templates\home.html:85
 msgid "Categorias"
 msgstr "Categories"
 
@@ -624,7 +624,7 @@ msgstr "See the result on the dashboard and finish the tutorial."
 
 #: .\profiles\onboarding.py:401 .\templates\components\_navbar_public.html:14
 #: .\templates\emails\welcome.html:21 .\templates\emails\welcome.txt:11
-#: .\templates\home.html:34 .\templates\users\verify_email_invalid.html:40
+#: .\templates\home.html:46 .\templates\users\verify_email_invalid.html:40
 msgid "Ir para o dashboard"
 msgstr "Go to the dashboard"
 
@@ -721,7 +721,9 @@ msgstr "Write at most %(limit_value)d characters (you wrote %(show_value)d)."
 msgid ""
 "Autorizo exibir minha avaliação, com meu primeiro nome e a inicial do "
 "sobrenome, na página inicial do Finanpy"
-msgstr "I authorise showing my review, with my first name and the initial of my surname, on the Finanpy home page"
+msgstr ""
+"I authorise showing my review, with my first name and the initial of my "
+"surname, on the Finanpy home page"
 
 #: .\reviews\management\commands\send_review_requests.py:25
 #: .\templates\components\_review_prompt.html:11
@@ -771,7 +773,8 @@ msgstr "Finanpy user"
 #: .\reviews\views.py:34
 msgid ""
 "Obrigado pela sua avaliação! Ela será analisada antes de aparecer no site."
-msgstr "Thank you for your review! It will be checked before it appears on the site."
+msgstr ""
+"Thank you for your review! It will be checked before it appears on the site."
 
 #: .\reviews\views.py:76
 msgid "Avaliação excluída com sucesso."
@@ -784,6 +787,42 @@ msgstr "No problem! We will ask again in 30 days."
 #: .\reviews\views.py:94
 msgid "Combinado, não vamos mais pedir sua avaliação."
 msgstr "Done, we will not ask for your review again."
+
+#: .\templates\400.html:4 .\templates\400.html:7
+msgid "Requisição inválida"
+msgstr "Bad request"
+
+#: .\templates\400.html:8
+msgid "Não foi possível entender o pedido. Confira o endereço e tente de novo."
+msgstr "We could not understand the request. Check the address and try again."
+
+#: .\templates\403.html:4 .\templates\403.html:7
+msgid "Acesso negado"
+msgstr "Access denied"
+
+#: .\templates\403.html:8
+msgid "Você não tem permissão para ver esta página."
+msgstr "You do not have permission to see this page."
+
+#: .\templates\404.html:4 .\templates\404.html:7
+msgid "Página não encontrada"
+msgstr "Page not found"
+
+#: .\templates\404.html:8
+msgid "O endereço pode estar errado ou a página não existe mais."
+msgstr "The address may be wrong or the page no longer exists."
+
+#: .\templates\500.html:5 .\templates\500.html:8
+msgid "Algo deu errado"
+msgstr "Something went wrong"
+
+#: .\templates\500.html:9
+msgid ""
+"Tivemos um problema do nosso lado e a equipe já foi avisada. Tente de novo "
+"em alguns minutos."
+msgstr ""
+"We had a problem on our side and the team has been notified. Please try "
+"again in a few minutes."
 
 #: .\templates\accounts\account_confirm_delete.html:4
 #: .\templates\accounts\account_confirm_delete.html:10
@@ -866,7 +905,7 @@ msgstr "Save"
 
 #: .\templates\accounts\account_list.html:5
 #: .\templates\accounts\account_list.html:11
-#: .\templates\components\_sidebar.html:61 .\templates\home.html:62
+#: .\templates\components\_sidebar.html:61 .\templates\home.html:74
 #: .\templates\transfers\transfer_list.html:23
 msgid "Contas"
 msgstr "Accounts"
@@ -1030,7 +1069,7 @@ msgstr "Hidden balance"
 msgid "Acesso"
 msgstr "Access"
 
-#: .\templates\components\_navbar_public.html:19 .\templates\home.html:39
+#: .\templates\components\_navbar_public.html:19 .\templates\home.html:51
 #: .\templates\users\email_change_invalid.html:34
 #: .\templates\users\login.html:4 .\templates\users\login.html:29
 #: .\templates\users\signup.html:59
@@ -1038,28 +1077,28 @@ msgstr "Access"
 msgid "Entrar"
 msgstr "Log in"
 
-#: .\templates\components\_navbar_public.html:20 .\templates\home.html:38
+#: .\templates\components\_navbar_public.html:20 .\templates\home.html:50
 #: .\templates\users\login.html:34
 msgid "Cadastre-se"
 msgstr "Sign up"
 
-#: .\templates\components\_onboarding.html:39
+#: .\templates\components\_onboarding.html:40
 msgid "Pular tutorial"
 msgstr "Skip tutorial"
 
-#: .\templates\components\_onboarding.html:44
+#: .\templates\components\_onboarding.html:45
 msgid "Não mostrar dicas"
 msgstr "No more tips"
 
-#: .\templates\components\_onboarding.html:53
+#: .\templates\components\_onboarding.html:54
 msgid "Entendi"
 msgstr "Got it"
 
-#: .\templates\components\_onboarding.html:58
+#: .\templates\components\_onboarding.html:59
 msgid "Missão bônus"
 msgstr "Bonus mission"
 
-#: .\templates\components\_onboarding.html:63
+#: .\templates\components\_onboarding.html:64
 msgid "Concluir"
 msgstr "Finish"
 
@@ -1115,7 +1154,7 @@ msgstr "Main navigation"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: .\templates\components\_sidebar.html:45 .\templates\home.html:86
+#: .\templates\components\_sidebar.html:45 .\templates\home.html:98
 #: .\templates\transactions\transaction_list.html:5
 #: .\templates\transactions\transaction_list.html:12 .\transactions\apps.py:7
 msgid "Transações"
@@ -1500,14 +1539,18 @@ msgstr "%(name)s, are you enjoying Finanpy?"
 msgid ""
 "Você já usa o Finanpy há algumas semanas. Conte para a gente o que está "
 "achando: é só dar uma nota de 1 a 5 estrelas e escrever um comentário curto."
-msgstr "You have been using Finanpy for a few weeks. Tell us what you think: just give it a rating from 1 to 5 stars and write a short comment."
+msgstr ""
+"You have been using Finanpy for a few weeks. Tell us what you think: just "
+"give it a rating from 1 to 5 stars and write a short comment."
 
 #: .\templates\emails\review_request.html:15
 #: .\templates\emails\review_request.txt:7
 msgid ""
 "Sua avaliação passa por uma análise antes de aparecer no site, e ela só é "
 "exibida na página inicial se você autorizar."
-msgstr "Your review is checked before it appears on the site, and it is only shown on the home page if you authorise it."
+msgstr ""
+"Your review is checked before it appears on the site, and it is only shown "
+"on the home page if you authorise it."
 
 #: .\templates\emails\review_request.html:19
 #: .\templates\emails\review_request.txt:9
@@ -1527,14 +1570,19 @@ msgid ""
 "Se não quiser mais ser convidado a avaliar, escolha \"Não perguntar mais\" "
 "no aviso do <a href=\"%(dashboard_url)s\" style=\"color:#0e0f0c;"
 "\">dashboard</a>."
-msgstr "If you no longer want to be asked for a review, choose \"Don't ask again\" in the notice on the <a href=\"%(dashboard_url)s\" style=\"color:#0e0f0c;\">dashboard</a>."
+msgstr ""
+"If you no longer want to be asked for a review, choose \"Don't ask again\" "
+"in the notice on the <a href=\"%(dashboard_url)s\" style=\"color:#0e0f0c;"
+"\">dashboard</a>."
 
 #: .\templates\emails\review_request.txt:14
 #, python-format
 msgid ""
 "Se não quiser mais ser convidado a avaliar, escolha \"Não perguntar mais\" "
 "no aviso do dashboard: %(dashboard_url)s"
-msgstr "If you no longer want to be asked for a review, choose \"Don't ask again\" in the notice on the dashboard: %(dashboard_url)s"
+msgstr ""
+"If you no longer want to be asked for a review, choose \"Don't ask again\" "
+"in the notice on the dashboard: %(dashboard_url)s"
 
 #: .\templates\emails\verify_email.html:4
 msgid "Confirme seu e-mail"
@@ -1599,21 +1647,33 @@ msgstr "enter your first income or expense and follow your balance."
 msgid "Você recebeu este e-mail porque confirmou seu endereço no Finanpy."
 msgstr "You received this email because you confirmed your address on Finanpy."
 
-#: .\templates\home.html:4
+#: .\templates\errors\_error_page.html:21
+msgid "Voltar para o início"
+msgstr "Back to the home page"
+
+#: .\templates\home.html:4 .\templates\home.html:12
 msgid "Controle financeiro"
 msgstr "Money management"
 
-#: .\templates\home.html:20
+#: .\templates\home.html:8
+msgid ""
+"Organize suas finanças pessoais: cadastre contas, separe entradas e saídas "
+"por categoria e acompanhe o saldo do mês em um só lugar."
+msgstr ""
+"Organise your personal finances: add your accounts, sort income and "
+"expenses by category and follow the month balance in one place."
+
+#: .\templates\home.html:32
 msgid "Finanças pessoais sem complicação"
 msgstr "Personal finance made simple"
 
-#: .\templates\home.html:22
+#: .\templates\home.html:34
 msgid ""
 "Suas finanças sob controle com o <span class=\"text-mint-ink\">Finanpy</span>"
 msgstr ""
 "Your finances under control with <span class=\"text-mint-ink\">Finanpy</span>"
 
-#: .\templates\home.html:28
+#: .\templates\home.html:40
 msgid ""
 "Cadastre suas contas, organize entradas e saídas por categoria e acompanhe o "
 "saldo do mês em um só lugar."
@@ -1621,11 +1681,11 @@ msgstr ""
 "Add your accounts, organise income and expenses by category and follow the "
 "month balance in one place."
 
-#: .\templates\home.html:47
+#: .\templates\home.html:59
 msgid "Tudo o que você precisa para organizar o seu dinheiro"
 msgstr "Everything you need to organise your money"
 
-#: .\templates\home.html:63
+#: .\templates\home.html:75
 msgid ""
 "Cadastre contas correntes, poupanças, carteiras e investimentos e veja o "
 "saldo de cada uma atualizado automaticamente."
@@ -1633,7 +1693,7 @@ msgstr ""
 "Add current, savings, wallet and investment accounts and see each balance "
 "updated automatically."
 
-#: .\templates\home.html:74
+#: .\templates\home.html:86
 msgid ""
 "Organize seus gastos e ganhos com categorias próprias de entrada e de saída, "
 "do jeito que fizer sentido para você."
@@ -1641,7 +1701,7 @@ msgstr ""
 "Organise your spending and earnings with your own income and expense "
 "categories, the way that makes sense to you."
 
-#: .\templates\home.html:87
+#: .\templates\home.html:99
 msgid ""
 "Registre entradas e saídas, filtre por mês e por tipo e entenda para onde "
 "vai o seu dinheiro."
@@ -1649,22 +1709,24 @@ msgstr ""
 "Record income and expenses, filter by month and type and see where your "
 "money goes."
 
-#: .\templates\home.html:96
+#: .\templates\home.html:108
 msgid "O que dizem nossos usuários"
 msgstr "What our users say"
 
-#: .\templates\home.html:99
+#: .\templates\home.html:111
 #, python-format
 msgid ""
 "%(average)s <span class=\"text-base font-semibold text-ink-2\">de 5</span>"
-msgstr "%(average)s <span class=\"text-base font-semibold text-ink-2\">out of 5</span>"
+msgstr ""
+"%(average)s <span class=\"text-base font-semibold text-ink-2\">out of 5</"
+"span>"
 
-#: .\templates\home.html:103
+#: .\templates\home.html:115
 #, python-format
 msgid "Nota média: %(average)s de 5 estrelas"
 msgstr "Average rating: %(average)s out of 5 stars"
 
-#: .\templates\home.html:108
+#: .\templates\home.html:120
 #, python-format
 msgid "baseado em %(counter)s avaliação"
 msgid_plural "baseado em %(counter)s avaliações"
@@ -2172,18 +2234,23 @@ msgstr "Delete review"
 msgid ""
 "Tem certeza de que deseja excluir sua avaliação do Finanpy? Se ela estiver "
 "na página inicial, sai de lá na hora."
-msgstr "Are you sure you want to delete your review of Finanpy? If it is on the home page, it is removed at once."
+msgstr ""
+"Are you sure you want to delete your review of Finanpy? If it is on the home "
+"page, it is removed at once."
 
 #: .\templates\reviews\review_form.html:11
 msgid "Sua opinião ajuda a melhorar o Finanpy e outras pessoas a conhecê-lo."
-msgstr "Your opinion helps improve Finanpy and helps other people get to know it."
+msgstr ""
+"Your opinion helps improve Finanpy and helps other people get to know it."
 
 #: .\templates\reviews\review_form.html:22
 #, python-format
 msgid ""
 "Para avaliar o Finanpy, confirme primeiro o seu e-mail pelo link que "
 "enviamos para <strong class=\"break-all\">%(email)s</strong>."
-msgstr "To review Finanpy, first confirm your email through the link we sent to <strong class=\"break-all\">%(email)s</strong>."
+msgstr ""
+"To review Finanpy, first confirm your email through the link we sent to "
+"<strong class=\"break-all\">%(email)s</strong>."
 
 #: .\templates\reviews\review_form.html:27
 msgid "Voltar ao dashboard"
@@ -2205,7 +2272,9 @@ msgstr "Your review was approved and may appear on the home page."
 msgid ""
 "Sua avaliação foi aprovada, mas não aparece na página inicial porque você "
 "não autorizou a exibição."
-msgstr "Your review was approved, but it does not appear on the home page because you did not authorise it."
+msgstr ""
+"Your review was approved, but it does not appear on the home page because "
+"you did not authorise it."
 
 #: .\templates\reviews\review_form.html:44
 msgid "Sua avaliação não foi aprovada para exibição no site."

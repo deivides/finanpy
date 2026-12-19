@@ -1,17 +1,26 @@
-# Finanpy - sobe o sistema com: docker compose up --build
+# Finanpy - desenvolvimento opcional com Docker: docker compose up --build
 # Endereço: http://localhost:8000/
-# Opcional: o dia a dia continua com o .venv + runserver (ver README).
+# O dia a dia continua com o .venv + runserver (ver docs/setup.md).
+# Produção usa a mesma imagem com o docker-compose.prod.yml (gunicorn,
+# PostgreSQL e Caddy); aqui o comando é trocado pelo runserver, com
+# DEBUG=True e SQLite (PRD RNF17).
 services:
   web:
     build: .
+    command: >-
+      sh -c "python manage.py migrate --noinput
+      && python manage.py createcachetable
+      && python manage.py runserver 0.0.0.0:8000"
     ports:
       - "8000:8000"
     environment:
-      # Valores do .env (se existir) ou os padrões após ":-".
+      # Valores do .env (se existir) ou os padrões após ":-". POSTGRES_DB
+      # fica vazio de propósito: o desenvolvimento usa o SQLite do volume.
       SECRET_KEY: ${SECRET_KEY:-django-insecure-docker-dev-only}
-      DEBUG: ${DEBUG:-True}
+      DEBUG: "True"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       SQLITE_PATH: /app/data/db.sqlite3
+      POSTGRES_DB: ""
     volumes:
       # O banco fica no volume e sobrevive a rebuilds e a "docker compose down".
       - finanpy_data:/app/data

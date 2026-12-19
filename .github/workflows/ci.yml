@@ -1,0 +1,132 @@
+# Finanpy - integração contínua (PRD RNF26): a cada push e pull request.
+# Um merge na main só acontece com todos os jobs verdes.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: '3.14'
+  # Mesma versão do Tailwind standalone CLI usada para compilar o CSS
+  # versionado (docs/setup.md).
+  TAILWIND_VERSION: 'v4.3.5'
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  checks:
+    name: Lint, migrations, testes (PostgreSQL) e check --deploy
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: finanpy
+          POSTGRES_USER: finanpy
+          POSTGRES_PASSWORD: finanpy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U finanpy -d finanpy"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      # ruff e coverage são ferramentas de desenvolvimento, fora do
+      # requirements.txt.
+      - name: Instalar dependências
+        run: pip install -r requirements.txt ruff coverage
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Migrations em dia
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Testes com cobertura (PostgreSQL, mínimo de 80%)
+        env:
+          POSTGRES_DB: finanpy
+          POSTGRES_USER: finanpy
+          POSTGRES_PASSWORD: finanpy
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: '5432'
+        run: |
+          coverage run manage.py test
+          coverage report -m
+
+      - name: check --deploy com as variáveis de produção
+        env:
+          DEBUG: 'False'
+          ALLOWED_HOSTS: finanpy.example.com
+          CSRF_TRUSTED_ORIGINS: https://finanpy.example.com
+          SITE_URL: https://finanpy.example.com
+          ADMIN_URL: gestao-ci/
+          # O Django 6.1 recusa o backend de console no check --deploy.
+          EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+          EMAIL_HOST: smtp.example.com
+          POSTGRES_DB: finanpy
+          POSTGRES_USER: finanpy
+          POSTGRES_PASSWORD: finanpy
+          POSTGRES_HOST: localhost
+        run: |
+          export SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')"
+          python manage.py check --deploy --fail-level WARNING
+
+  assets:
+    name: CSS compilado e traduções (.mo) atualizados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: CSS compilado igual ao versionado (RNF23)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/tailwindcss" \
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-x64"
+          chmod +x "$RUNNER_TEMP/tailwindcss"
+          "$RUNNER_TEMP/tailwindcss" -i static/src/app.css -o static/css/app.css --minify
+          git diff --exit-code -- static/css/app.css \
+            || (echo '::error::static/css/app.css desatualizado: compile o CSS (docs/setup.md) e versione o resultado.' && exit 1)
+
+      # Compara o conteúdo (msgunfmt) e não os bytes: versões diferentes do
+      # gettext geram .mo com bytes diferentes para o mesmo catálogo.
+      - name: .mo compilado a partir do .po atual (RNF19)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gettext
+          for po in $(find locale -name '*.po'); do
+            mo="${po%.po}.mo"
+            msgfmt --check -o "$RUNNER_TEMP/fresh.mo" "$po"
+            msgunfmt "$RUNNER_TEMP/fresh.mo" -o "$RUNNER_TEMP/fresh.po"
+            msgunfmt "$mo" -o "$RUNNER_TEMP/committed.po"
+            diff -u "$RUNNER_TEMP/committed.po" "$RUNNER_TEMP/fresh.po" \
+              || (echo "::error::$mo desatualizado: rode compilemessages e versione o resultado." && exit 1)
+          done
+
+  image:
+    name: Build da imagem Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker build
+        run: docker build -t finanpy:ci .
+
+      - name: Compose de produção válido
+        env:
+          POSTGRES_DB: finanpy
+          POSTGRES_USER: finanpy
+          POSTGRES_PASSWORD: finanpy
+          DOMAIN: finanpy.example.com
+        run: docker compose -f docker-compose.prod.yml config --quiet

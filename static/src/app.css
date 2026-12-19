@@ -1,0 +1,275 @@
+/*
+  Finanpy - fonte do Tailwind (PRD RNF23). Compilado pelo Tailwind
+  standalone CLI em static/css/app.css, que é versionado:
+
+    tailwindcss -i static/src/app.css -o static/css/app.css --minify
+
+  Passo a passo em docs/setup.md. Depois de mudar este arquivo ou as
+  classes dos templates, compile de novo e versione o resultado (o CI
+  confere que o CSS versionado está atualizado).
+
+  Design system (PRD 9): verde de destaque, botões em pílula, cards
+  com cantos amplos e bordas finas, sem sombras. Modo claro e escuro.
+
+  Tokens: cada cor é uma variável CSS com um valor no modo claro (:root)
+  e outro no escuro. @theme inline expõe as variáveis ao Tailwind
+  (bg-canvas, text-ink, ring-focus, bg-ink/8...), então os templates
+  nunca usam dark: nem cores fixas, e funcionam nos dois modos.
+  O bloco escuro aparece duas vezes: para data-theme="dark" e para
+  data-theme="system" quando o dispositivo está no modo escuro.
+
+  Contraste (WCAG AA) conferido nos dois modos: textos >= 4.5:1;
+  bordas de campo e anel de foco >= 3:1. Por isso o anel de foco é
+  verde-escuro no claro e verde no escuro, e o texto de saídas no
+  escuro é um vermelho mais claro (danger-ink) que o botão (danger).
+
+  Tailwind v4: @apply só aceita classes registradas via @utility; por
+  isso btn, badge e nav-link (reaproveitadas) são @utility e o resto
+  fica em @layer components. Foco: outline-hidden (não outline-none,
+  que no v4 remove o contorno também no alto contraste). Campo
+  inválido: aria-[invalid=true]: (o Django marca o widget).
+*/
+
+/* Só as pastas abaixo são lidas em busca de classes (templates e o
+   Python que monta classes de widgets), nunca o .venv nem os docs. */
+@import 'tailwindcss' source(none);
+
+@source '../../templates';
+@source '../../accounts';
+@source '../../categories';
+@source '../../core';
+@source '../../profiles';
+@source '../../reviews';
+@source '../../transactions';
+@source '../../transfers';
+@source '../../users';
+
+/* Inter servida pelo próprio projeto (static/fonts, release oficial
+   rsms/inter v4.1, licença SIL OFL em static/fonts/LICENSE.txt). */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Inter-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/Inter-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/Inter-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/Inter-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../fonts/Inter-Black.woff2') format('woff2');
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: #ffffff;        /* fundo da página */
+    --surface: #ffffff;       /* cards, sidebar, campos */
+    --ink: #0e0f0c;           /* texto principal */
+    --ink-2: #454745;         /* texto secundário */
+    --muted: #868685;         /* placeholder e borda de campo */
+    --line: rgb(14 15 12 / 0.12);
+    --brand: #9fe870;         /* CTA principal, conta principal */
+    --on-brand: #163300;      /* texto sobre o verde */
+    --mint: #e2f6d5;          /* superfície verde suave */
+    --mint-ink: #163300;
+    --positive: #054d28;      /* entradas */
+    --danger: #d03238;        /* botão de exclusão */
+    --danger-ink: #b4262c;    /* texto de saídas e erros */
+    --warning: #ffd11a;
+    --warning-ink: #4a3c00;
+    --focus: #163300;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #0e0f0c;
+    --surface: #161814;
+    --ink: #e8ebe6;
+    --ink-2: #a0a39e;
+    --muted: #6a6a69;
+    --line: rgb(232 235 230 / 0.12);
+    --brand: #9fe870;
+    --on-brand: #163300;
+    --mint: #1a2e10;
+    --mint-ink: #9fe870;
+    --positive: #9fe870;
+    --danger: #d03238;
+    --danger-ink: #ff7a7f;
+    --warning: #ffd11a;
+    --warning-ink: #ffd11a;
+    --focus: #9fe870;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] {
+      color-scheme: dark;
+      --canvas: #0e0f0c;
+      --surface: #161814;
+      --ink: #e8ebe6;
+      --ink-2: #a0a39e;
+      --muted: #6a6a69;
+      --line: rgb(232 235 230 / 0.12);
+      --brand: #9fe870;
+      --on-brand: #163300;
+      --mint: #1a2e10;
+      --mint-ink: #9fe870;
+      --positive: #9fe870;
+      --danger: #d03238;
+      --danger-ink: #ff7a7f;
+      --warning: #ffd11a;
+      --warning-ink: #ffd11a;
+      --focus: #9fe870;
+    }
+  }
+
+  body { font-feature-settings: "calt" 1; }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-positive: var(--positive);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-focus: var(--focus);
+  --font-sans: 'Inter', Helvetica, Arial, sans-serif;
+}
+
+/* Bases reutilizadas */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50;
+}
+
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+
+@utility nav-link {
+  @apply flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-ink/6 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+}
+
+@utility segmented-item {
+  @apply inline-flex items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold text-ink-2 transition hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+@layer components {
+  /* Botões: pílulas. O primário e o secundário crescem no hover e
+     encolhem no clique (só sem prefers-reduced-motion). */
+  .btn-primary { @apply btn bg-brand text-on-brand motion-safe:hover:scale-105 motion-safe:active:scale-95; }
+  .btn-secondary { @apply btn bg-ink/8 text-ink hover:bg-ink/12 motion-safe:hover:scale-105 motion-safe:active:scale-95; }
+  .btn-ghost { @apply btn text-ink-2 hover:bg-ink/6 hover:text-ink; }
+  .btn-danger { @apply btn bg-danger text-white hover:brightness-110; }
+  /* Dentro de cards, o offset do anel de foco acompanha a superfície. */
+  .card :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) { @apply focus-visible:ring-offset-surface; }
+
+  /* Títulos de página */
+  .page-title { @apply text-3xl font-black leading-[0.95] tracking-tight text-ink md:text-4xl; }
+  .page-subtitle { @apply mt-2 text-sm text-ink-2 md:text-base; }
+  .section-title { @apply text-xl font-semibold tracking-tight text-ink; }
+  .stat-label { @apply text-sm font-semibold text-ink-2; }
+  .card-title { @apply text-[22px] font-semibold leading-tight tracking-tight text-ink; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-wide text-ink-2; }
+  .feature-icon { @apply flex size-12 items-center justify-center rounded-2xl bg-mint text-mint-ink; }
+
+  /* Logo: marca verde + nome */
+  .brand-logo { @apply inline-flex items-center gap-2 rounded-full text-xl font-black tracking-tight text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas; }
+  .brand-mark { @apply inline-flex size-8 items-center justify-center rounded-[10px] bg-brand text-base font-black text-on-brand; }
+
+  /* Formulários: foco com borda escura + anel focus (verde-escuro no claro, verde no escuro; #9fe870 sobre branco teria 1,4:1) */
+  .form-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .form-input { @apply w-full rounded-[10px] border border-muted bg-surface px-4 py-3 text-base text-ink placeholder:text-muted transition focus:border-ink focus:outline-hidden focus:ring-2 focus:ring-focus aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger/40; }
+  .form-error { @apply mt-1 text-xs font-medium text-danger-ink; }
+  .form-help { @apply mt-1 text-xs text-ink-2; }
+
+  /* Cards: cantos amplos, borda fina, sem sombra */
+  .card { @apply rounded-3xl border border-line bg-surface p-5 md:rounded-[30px] md:p-6; }
+  .card-accent { @apply rounded-3xl border border-brand bg-mint p-5 md:rounded-[30px] md:p-6; }
+
+  /* Avisos dentro de formulários e confirmações */
+  .notice-warning { @apply rounded-2xl bg-warning/15 p-3 text-sm text-warning-ink ring-1 ring-warning/50; }
+  .notice-danger { @apply rounded-2xl bg-danger/10 p-3 text-sm text-danger-ink ring-1 ring-danger/30; }
+  .notice-success { @apply rounded-2xl bg-mint p-3 text-sm font-medium text-mint-ink ring-1 ring-brand/60; }
+  .notice-info { @apply rounded-2xl bg-ink/6 p-3 text-sm text-ink ring-1 ring-line; }
+  .link { @apply -mx-1 rounded-md px-1 font-semibold underline underline-offset-2 hover:opacity-80 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus; }
+
+  /* Badges */
+  .badge-income { @apply badge bg-mint text-positive; }
+  .badge-expense { @apply badge bg-danger/10 text-danger-ink; }
+  /* Neutro: rótulos que não são entrada nem saída (ex.: tipo de conta). */
+  .badge-neutral { @apply badge bg-ink/6 text-ink-2; }
+  /* Conta principal: verde sólido, sem semântica de entrada/saída. */
+  .badge-main { @apply badge shrink-0 whitespace-nowrap bg-brand text-on-brand; }
+
+  /* Tabelas */
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-line px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-2; }
+  .table td { @apply border-b border-line px-4 py-3 text-ink-2; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tr:hover td { @apply bg-ink/3; }
+
+  /* Menu lateral */
+  .nav-link-active { @apply nav-link bg-mint text-mint-ink hover:bg-mint hover:text-mint-ink; }
+
+  /* Seletores segmentados (idioma, tema) */
+  .segmented { @apply inline-flex rounded-full bg-ink/6 p-1; }
+  .segmented-item-active { @apply segmented-item bg-surface text-ink ring-1 ring-line; }
+
+  /* Tutorial de primeiro acesso (RF56). O "escurecido" do destaque é um box-shadow enorme
+     em volta do recorte (não é sombra de card); nada disso bloqueia cliques, exceto o fundo
+     da boas-vindas (tour-backdrop). Posições calculadas pelo script de _onboarding.html. */
+  .tour-spotlight { @apply pointer-events-none fixed z-50 rounded-3xl ring-4 ring-brand shadow-[0_0_0_9999px_rgb(0_0_0/0.6)]; }
+  .tour-backdrop { @apply fixed inset-0 z-50 bg-black/60; }
+  .tour-popover { @apply fixed z-50 w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-brand bg-mint p-5 text-ink; }
+  .tour-popover :is(.btn-secondary, .btn-ghost) { @apply focus-visible:ring-offset-mint; }
+  .tour-arrow { @apply pointer-events-none fixed z-50 size-8 text-brand motion-safe:animate-bounce; }
+  /* Dicas contextuais (RF60): só o anel, sem escurecer a página. */
+  .tour-spotlight-soft { @apply shadow-none; }
+
+  /* Avaliações (RF68, RF71, RF75). Estrelas preenchidas em ink e vazias em ink/20 (o brand
+     não tem contraste sobre o claro). rating-input: radios reais (sr-only) dentro dos rótulos;
+     um rótulo fica preenchido quando tem o radio marcado ou quando um rótulo seguinte o tem
+     (:has, sem JavaScript); o foco do teclado aparece no rótulo. */
+  .card-accent :is(.btn-secondary, .btn-ghost) { @apply focus-visible:ring-offset-mint; }
+  .rating-stars { @apply inline-flex shrink-0 items-center gap-0.5; }
+  .rating-input { @apply m-0 min-w-0 border-0 p-0; }
+  .rating-input label { @apply cursor-pointer rounded-lg p-1 text-ink/20 transition hover:text-ink/40 has-focus-visible:ring-2 has-focus-visible:ring-focus; }
+  .rating-input label:has(input:checked),
+  .rating-input label:has(~ label input:checked) { @apply text-ink; }
+}

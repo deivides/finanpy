@@ -7,3 +7,7 @@ omit =
     manage.py
     core/asgi.py
     core/wsgi.py
+
+[report]
+# Minimum coverage (PRD RNF26): `coverage report` fails below it (CI).
+fail_under = 80
