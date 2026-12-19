@@ -1061,7 +1061,7 @@ Foco: todo elemento interativo tem anel de foco visível pelo teclado, `focus-vi
 - [X] O CSS é compilado e servido pelo próprio sistema, sem CDN; a fonte também.
 - [X] `/health/` responde 200 e o container é marcado como saudável; erros 500 chegam por e-mail aos administradores.
 - [X] O CI roda lint, migrations, testes com cobertura em PostgreSQL e `check --deploy` a cada push e pull request.
-- [ ] O backup diário existe e uma restauração foi testada seguindo o `docs/deploy.md`.
+- [X] O backup diário existe e uma restauração foi testada seguindo o `docs/deploy.md`. (pg_dump custom de 53 KB restaurado em projeto compose separado (`finanpy-restore`); schema (85 tabelas) e contagens conferidos contra o original.)
 - [ ] Os limites de tentativas funcionam com vários workers do gunicorn e atrás do Caddy (IP real do cliente).
 
 ---

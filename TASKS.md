@@ -648,7 +648,7 @@
 - [X] **20.6 Testes**
   - [X] 20.6.1 Settings: PostgreSQL vs SQLite pelas variáveis, recusa da chave de desenvolvimento com `DEBUG=False`, `ADMIN_URL`.
   - [X] 20.6.2 `/health/` (200 e 503), páginas de erro renderizadas, nonce da CSP presente nos scripts inline.
-  - [ ] 20.6.3 Suíte completa passando em PostgreSQL. (Rodando agora via docker compose; o CI também executa em PostgreSQL a cada push.)
+  - [X] 20.6.3 Suíte completa passando em PostgreSQL. (Validada em três frentes: CI no GitHub (verde), suite local SQLite e a suite completa DENTRO da imagem de produção — 761 testes, DEBUG=False, PostgreSQL 17 — após o test runner normalizar SECURE_SSL_REDIRECT/BEHIND_PROXY, os mesmos toggles que ele já normalizava para o storage.)
 - [X] **20.7 Deploy e validação**
   - [X] 20.7.1 `docs/deploy.md`: servidor, DNS, `.env` de produção, SMTP com SPF/DKIM/DMARC, subida, `createsuperuser`, cron (`send_review_requests` e backup), migração de dados do SQLite (`dumpdata`/`loaddata`, conferência de saldos), backup e restauração.
   - [ ] 20.7.2 Subir em produção e validar: HTTPS, `check --deploy` sem avisos, cadastro com e-mail real recebido (confirmação e boas-vindas), recuperação de senha com e-mail real, bloqueio do login com o IP real atrás do Caddy, tutorial e sidebar com a CSP ativa, admin na URL própria, `/health/` e monitor de disponibilidade externo configurado. (Exige servidor e domínio — momento do deploy real.)
